@@ -4,17 +4,21 @@
 
 Wayfaro is a private text CV/JD comparison service. React, TypeScript and Vite form
 the English UI; FastAPI, SQLAlchemy, PostgreSQL and a database worker form the backend.
+Long-term direction: Evidence-based CV Tailoring. Tagline: Tailor your CV, not your
+experience. Master CV, full tailoring, editor, export and tracking are roadmap items,
+not implemented scope. Keep company/project/role/date provenance separate when future
+clarification and generation are approved; do not prebuild those models now.
 No public job catalog, ATS connectors, manual job ingestion, ranking, PDF parsing,
 login or permanent CV storage. Do not restore removed product features implicitly.
 
 ## Structure and responsibilities
 
 - `backend/app/api/`: policy, analysis creation/status/deletion, owned tasks, health.
-- `backend/app/models/core.py`: BackgroundJob, AnalysisSession, CVMatchAnalysis only.
+- `backend/app/models/core.py`: BackgroundJob, AnalysisSession, CVMatchAnalysis and non-content request/call accounting models.
 - `backend/app/services/matching/`: Gemini adapter, comparison pipeline, schemas,
   evidence verification, temporary storage, privacy, cleanup and analysis worker.
 - `backend/app/workers/runner.py`: PostgreSQL claim, lease, heartbeat and retry.
-- `backend/alembic/versions/0001_cv_comparison.py`: sole initial revision `cv_initial`.
+- `backend/alembic/versions/0001_cv_comparison.py`: initial revision `cv_initial`; `0002_call_limits.py` adds operational tables.
 - `backend/tests/`: deterministic unit tests, isolated PostgreSQL integration tests,
   migration contracts and separately opted-in live Gemini smoke test.
 - `frontend/src/`: analysis-only React UX. `frontend/tests/`: Node test runner.
@@ -43,7 +47,9 @@ Never put CV/JD text in URLs, logs or queue payloads. Frontend documents, result
 analysis handles stay in memory: no localStorage, sessionStorage or analytics.
 Never automatically resend an ambiguous POST. Preserve anonymous ownership, cookies,
 CSRF, origin checks, consent, expiry, physical deletion and sanitized error handling.
-No actual Gemini calls without explicit approval. Secrets/model come from server
+No actual Gemini calls without explicit approval. Reserve the shared PostgreSQL call
+budget before every external attempt, including retries. Never refund ambiguous calls.
+Request frequency and call budgets are separate; GET/DELETE must remain available. Secrets/model come from server
 GEMINI_API_KEY/GEMINI_MODEL; never expose secrets to VITE_* or logs.
 
 Use exact supporting quotes with Unicode code-point offsets. Repair incorrect offsets

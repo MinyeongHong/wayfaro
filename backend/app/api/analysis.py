@@ -28,6 +28,8 @@ def analysis_policy(response: Response):
 
 @router.post("/analyses", status_code=202, response_model=AnalysisAccepted)
 def create_analysis(body: AnalysisCreate, request: Request, response: Response, db: Session = Depends(get_db)):
+    if not settings.llm_calls_enabled:
+        raise HTTPException(503, "Generation is temporarily disabled")
     if (settings.gemini_api_key is None or not settings.gemini_api_key.get_secret_value().strip()
             or not settings.gemini_model.strip()):
         raise HTTPException(503, "LLM is not configured")

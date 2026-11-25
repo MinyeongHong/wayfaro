@@ -4,7 +4,8 @@ from fastapi.responses import JSONResponse
 
 
 def is_private(path):
-    return path == "/api/v1/analyses" or path.startswith("/api/v1/analyses/")
+    return (path == "/api/v1/analyses" or path.startswith("/api/v1/analyses/")
+            or path.startswith("/api/v1/tasks/"))
 
 
 async def private_validation_error(request, exc: RequestValidationError):

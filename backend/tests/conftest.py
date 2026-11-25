@@ -28,3 +28,25 @@ def sessions():
             db.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
         admin.dispose()
 
+
+@pytest.fixture
+def private_client(sessions, monkeypatch):
+    from fastapi.testclient import TestClient
+    from pydantic import SecretStr
+    from app.api.dependencies import get_db
+    from app.config import settings
+    from app.main import app
+    monkeypatch.setattr(settings, "gemini_api_key", SecretStr("mock-key"))
+    monkeypatch.setattr(settings, "gemini_model", "mock-model")
+    monkeypatch.setattr(settings, "cv_match_cookie_secure", False)
+    monkeypatch.setattr(settings, "request_limit_secret", SecretStr("test-request-secret-32-characters-minimum"))
+    def override():
+        with sessions() as db:
+            yield db
+    app.dependency_overrides[get_db] = override
+    try:
+        with TestClient(app) as client:
+            yield client
+    finally:
+        app.dependency_overrides.clear()
+

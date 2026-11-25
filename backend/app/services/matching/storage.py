@@ -43,13 +43,15 @@ def check_csrf(request, session):
 
 def create_request(db, request, response, body):
     check_origin(request)
-    # Serialize budget checks across API processes without Redis.
-    db.execute(text("SELECT pg_advisory_xact_lock(723914602)"))
     owner = session_for(db, request)
     if owner:
         check_csrf(request, owner)
         csrf = request.headers["x-csrf-token"]
-    else:
+    from app.services.request_limits import enforce_request_limit
+    enforce_request_limit(db.get_bind(), request, owner)
+    # Serialize queue admission separately from request frequency and HTTP budgets.
+    db.execute(text("SELECT pg_advisory_xact_lock(723914602)"))
+    if owner is None:
         token, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
         owner = AnalysisSession(token_hash=digest(token), csrf_hash=digest(csrf),
                                 expires_at=now(db) + timedelta(days=7))
@@ -125,4 +127,8 @@ def cleanup_expired(session_factory, limit=100):
     with session_factory.begin() as db:
         db.execute(delete(AnalysisSession).where(AnalysisSession.expires_at <= now(db),
             ~select(CVMatchAnalysis.id).where(CVMatchAnalysis.session_id == AnalysisSession.id).exists()))
+    from app.services.request_limits import cleanup_rate_events
+    cleanup_rate_events(session_factory)
+    from app.services.llm_budget import cleanup_call_reservations
+    cleanup_call_reservations(session_factory)
     return removed

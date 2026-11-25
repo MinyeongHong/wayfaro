@@ -3,11 +3,8 @@ import uuid
 from datetime import timedelta
 from concurrent.futures import ThreadPoolExecutor
 
-import pytest
 from fastapi.testclient import TestClient
-from pydantic import SecretStr
 from sqlalchemy import func, select
-from app.api.dependencies import get_db
 from app.config import settings
 from app.main import app
 from app.models.core import AnalysisSession, BackgroundJob, CVMatchAnalysis
@@ -19,20 +16,6 @@ from test_match_engine import CV, JD, MockLLM
 BODY = {"cv_text": CV, "jd_text": JD, "consent": True, "policy_version": "cv-match-gemini-1"}
 
 
-@pytest.fixture
-def private_client(sessions, monkeypatch):
-    monkeypatch.setattr(settings, "gemini_api_key", SecretStr("mock-key"))
-    monkeypatch.setattr(settings, "gemini_model", "mock-model")
-    monkeypatch.setattr(settings, "cv_match_cookie_secure", False)
-    def override():
-        with sessions() as db:
-            yield db
-    app.dependency_overrides[get_db] = override
-    try:
-        with TestClient(app) as client:
-            yield client
-    finally:
-        app.dependency_overrides.clear()
 
 
 def create(client):
@@ -58,7 +41,7 @@ def test_private_end_to_end(private_client, sessions):
     with sessions() as db:
         task = db.get(BackgroundJob, uuid.UUID(created["task_id"]))
         assert task.payload == {"analysis_id": created["analysis_id"]}
-        assert set(CVMatchAnalysis.metadata.tables) == {"background_jobs", "analysis_sessions", "cv_match_analyses"}
+        assert set(CVMatchAnalysis.metadata.tables) == {"background_jobs", "analysis_sessions", "cv_match_analyses", "request_rate_events", "llm_call_reservations"}
     process(sessions)
     body = private_client.get(created["status_url"]).json()
     assert body["status"] == "completed" and body["result"]["score"] is None
@@ -269,7 +252,8 @@ def test_http_diagnostics_reach_private_result_and_safe_worker_log(private_clien
             return httpx.Response(200, json=mock_response(extraction_data()))
         return httpx.Response(400, text=f"{CV} {JD} mock-key PRIVATE_PROVIDER_BODY")
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        process(sessions, GeminiMatchLLM(client))
+        from app.services.llm_budget import PostgresCallBudget
+        process(sessions, GeminiMatchLLM(client, budget=PostgresCallBudget(sessions)))
     response = private_client.get(created["status_url"])
     assert response.status_code == 200
     error = response.json()["error"]

@@ -4,6 +4,7 @@ from sqlalchemy import select
 from app.models.core import AnalysisSession, CVMatchAnalysis
 from .llm import MatchError, GeminiMatchLLM
 from .pipeline import run_match
+from app.services.llm_budget import PostgresCallBudget
 from .schemas import POLICY_VERSION
 from .storage import now, remove_analysis
 
@@ -41,7 +42,9 @@ def process_match_task(task_id, token, session_factory, llm=None):
             if analysis is None:
                 return
             cv_text, jd_text = analysis.cv_text, analysis.jd_text
-        result = run_match(cv_text, jd_text, llm or GeminiMatchLLM(), before_call=check_before_call)
+        adapter = llm or GeminiMatchLLM(
+            budget=PostgresCallBudget(session_factory), before_request=check_before_call)
+        result = run_match(cv_text, jd_text, adapter, before_call=check_before_call)
         with session_factory.begin() as db:
             task, analysis = read_live(db)
             if analysis is None:

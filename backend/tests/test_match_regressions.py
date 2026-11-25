@@ -10,7 +10,7 @@ from app.config import settings
 from app.services.matching.llm import GeminiMatchLLM, MatchError, _gemini_schema
 from app.services.matching.pipeline import run_match, verify_evidence
 from app.services.matching.schemas import Comparison, Evidence, Extraction, StrictModel
-from test_match_engine import CV, JD, MockLLM, comparison_data, extraction_data, mock_response, span
+from test_match_engine import StubCallBudget, CV, JD, MockLLM, comparison_data, extraction_data, mock_response, span
 
 
 @pytest.mark.parametrize("original,quote", [
@@ -137,7 +137,7 @@ def test_local_array_limits_reject_oversized_model_output(monkeypatch, schema, p
         return httpx.Response(200, json=mock_response(payload))
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(MatchError, match="LLM_INVALID_OUTPUT"):
-            GeminiMatchLLM(client).generate(schema, "instruction", {})
+            GeminiMatchLLM(client, budget=StubCallBudget()).generate(schema, "instruction", {})
 
 
 def test_schema_transform_preserves_literal_defaults_and_custom_annotations():

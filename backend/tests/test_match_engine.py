@@ -179,7 +179,7 @@ def test_real_adapter_request_contract_with_mock_transport(configured):
         assert "Authorization" not in request.headers
         return httpx.Response(200, json=mock_response(extraction_data()))
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        parsed = GeminiMatchLLM(client).generate(Extraction, "instruction", {"jd_text": JD})
+        parsed = GeminiMatchLLM(client, budget=StubCallBudget()).generate(Extraction, "instruction", {"jd_text": JD})
     assert parsed.requirements[0].id == "r1" and len(seen) == 1
 
 
@@ -188,7 +188,7 @@ def test_adapter_errors_do_not_expose_provider_body(configured, status, retryabl
     with httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(
             status, text=CV, headers={"Retry-After": "120"}))) as client:
         with pytest.raises(MatchError) as captured:
-            GeminiMatchLLM(client).generate(Extraction, "instruction", {})
+            GeminiMatchLLM(client, budget=StubCallBudget()).generate(Extraction, "instruction", {})
     assert captured.value.retryable is retryable
     assert captured.value.retry_after == 120
     assert CV not in str(captured.value)
@@ -207,7 +207,7 @@ def test_adapter_errors_do_not_expose_provider_body(configured, status, retryabl
 def test_adapter_invalid_response(configured, body, code):
     with httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(200, json=body))) as client:
         with pytest.raises(MatchError, match=code):
-            GeminiMatchLLM(client).generate(Extraction, "instruction", {})
+            GeminiMatchLLM(client, budget=StubCallBudget()).generate(Extraction, "instruction", {})
 
 
 def test_network_failure_is_sanitized(configured):
@@ -215,7 +215,7 @@ def test_network_failure_is_sanitized(configured):
         raise httpx.ReadTimeout(CV, request=request)
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(MatchError, match="LLM_READ_TIMEOUT"):
-            GeminiMatchLLM(client).generate(Extraction, "instruction", {})
+            GeminiMatchLLM(client, budget=StubCallBudget()).generate(Extraction, "instruction", {})
 
 
 def test_policy_and_validation_never_echo_input_or_log(caplog):
@@ -285,7 +285,7 @@ def test_thinking_parts_are_not_parsed_or_persisted(configured):
     data = mock_response(extraction_data())
     data["candidates"][0]["content"]["parts"].insert(0, {"thought": True, "text": "PRIVATE_THINKING"})
     with httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(200, json=data))) as client:
-        parsed = GeminiMatchLLM(client).generate(Extraction, "instruction", {})
+        parsed = GeminiMatchLLM(client, budget=StubCallBudget()).generate(Extraction, "instruction", {})
     assert "PRIVATE_THINKING" not in parsed.model_dump_json()
 
 
@@ -296,7 +296,7 @@ def test_model_cannot_inject_url_components(configured, monkeypatch, model):
         pytest.fail("Invalid models must not trigger HTTP calls")
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(MatchError, match="LLM_INVALID_MODEL"):
-            GeminiMatchLLM(client).generate(Extraction, "instruction", {})
+            GeminiMatchLLM(client, budget=StubCallBudget()).generate(Extraction, "instruction", {})
 
 
 def test_models_prefix_is_normalized(configured, monkeypatch):
@@ -315,7 +315,7 @@ def test_legacy_results_remain_readable_but_legacy_consent_is_rejected():
 def test_key_and_documents_are_absent_from_adapter_logs(configured, caplog):
     with caplog.at_level(logging.INFO):
         with httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(200, json=mock_response(extraction_data())))) as client:
-            GeminiMatchLLM(client).generate(Extraction, "instruction", {"jd_text": JD})
+            GeminiMatchLLM(client, budget=StubCallBudget()).generate(Extraction, "instruction", {"jd_text": JD})
     assert "mock-key" not in caplog.text and CV not in caplog.text and JD not in caplog.text
 
 
@@ -326,7 +326,7 @@ def test_missing_gemini_key_does_not_fall_back_to_other_provider(configured, mon
         pytest.fail("Missing Gemini credentials must not trigger any provider call")
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(MatchError, match="LLM_NOT_CONFIGURED"):
-            GeminiMatchLLM(client).generate(Extraction, "instruction", {})
+            GeminiMatchLLM(client, budget=StubCallBudget()).generate(Extraction, "instruction", {})
 
 
 def test_policy_identifies_gemini_and_has_no_openai_storage_claim():
@@ -352,7 +352,7 @@ def test_two_stage_pipeline_through_gemini_mock_http(configured):
             payload = comparison_data()
         return httpx.Response(200, json=mock_response(payload))
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        result = run_match(CV, JD, GeminiMatchLLM(client))
+        result = run_match(CV, JD, GeminiMatchLLM(client, budget=StubCallBudget()))
     assert len(requests) == 2 and result.provider == "gemini"
     assert result.score is None and result.work_eligibility == "NOT_ASSESSED"
     assert result.assessments[0].cv_evidence[0].quote == "Built Python services"
@@ -373,7 +373,7 @@ def test_http_diagnostics_use_status_only(configured, caplog, status, error_type
                                headers={"x-private-provider-header": "PRIVATE_HEADER"})
     with caplog.at_level(logging.INFO), httpx.Client(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(MatchError) as caught:
-            GeminiMatchLLM(client).generate(Extraction, "instruction", {"jd_text": JD})
+            GeminiMatchLLM(client, budget=StubCallBudget()).generate(Extraction, "instruction", {"jd_text": JD})
     error = caught.value
     assert error.http_status == status and error.retryable is retryable
     assert error.diagnostics() == {"code": "LLM_HTTP_ERROR", "http_status": str(status), "error_type": error_type}
@@ -391,7 +391,7 @@ def test_timeout_is_distinct_from_http_error(configured, exception, code, error_
         raise exception(f"mock-key {CV} {JD}", request=request)
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(MatchError) as caught:
-            GeminiMatchLLM(client).generate(Extraction, "instruction", {})
+            GeminiMatchLLM(client, budget=StubCallBudget()).generate(Extraction, "instruction", {})
     assert caught.value.http_status is None and caught.value.retryable
     assert caught.value.diagnostics() == {"code": code, "error_type": error_type}
     assert CV not in str(caught.value) and "mock-key" not in str(caught.value)
@@ -410,7 +410,7 @@ def test_pipeline_reports_safe_failure_stage(configured, stage, failure):
         return httpx.Response(400, text=f"{CV} {JD} mock-key")
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(MatchError) as caught:
-            run_match(CV, JD, GeminiMatchLLM(client))
+            run_match(CV, JD, GeminiMatchLLM(client, budget=StubCallBudget()))
     diagnostic = caught.value.diagnostics()
     assert diagnostic["stage"] == stage
     assert len(requests) == (1 if stage == "extraction" else 2)
@@ -450,4 +450,18 @@ def test_gemini_31_request_omits_candidate_count_and_keeps_local_schema_bounds(c
         assert original["properties"]["requirements"]["maxItems"] == 60
         return httpx.Response(200, json=mock_response(extraction_data()))
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        assert GeminiMatchLLM(client).generate(Extraction, "instruction", {"jd_text": JD}).requirements
+        assert GeminiMatchLLM(client, budget=StubCallBudget()).generate(Extraction, "instruction", {"jd_text": JD}).requirements
+
+
+class StubCallBudget:
+    """Mock HTTP tests inject accounting explicitly; PostgreSQL tests use real reservations."""
+    def __init__(self):
+        self.reservations = []
+        self.completions = []
+
+    def reserve(self, **values):
+        self.reservations.append(values)
+        return len(self.reservations)
+
+    def finish(self, reservation_id, **values):
+        self.completions.append((reservation_id, values))

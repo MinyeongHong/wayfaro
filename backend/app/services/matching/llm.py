@@ -1,6 +1,7 @@
 """Gemini generateContent REST adapter; never expose keys or document text."""
 import copy
 import json
+import logging
 import re
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -9,6 +10,9 @@ import httpx
 from pydantic import ValidationError
 
 from app.config import settings
+from app.services.llm_budget import CallBudgetError, PostgresCallBudget
+
+logger = logging.getLogger(__name__)
 
 
 def _retry_after(value):
@@ -90,8 +94,11 @@ class MatchError(Exception):
 
 
 class GeminiMatchLLM:
-    def __init__(self, client=None):
+    def __init__(self, client=None, *, budget=None, operation="cv_compare", before_request=None):
         self.client = client
+        self.budget = budget if budget is not None else PostgresCallBudget()
+        self.operation = operation
+        self.before_request = before_request
         self.model = settings.gemini_model.strip().removeprefix("models/")
 
     def generate(self, schema, instruction, document):
@@ -104,23 +111,47 @@ class GeminiMatchLLM:
         body = {
             "systemInstruction": {"parts": [{"text": instruction}]},
             "contents": [{"role": "user", "parts": [{"text": json.dumps(document, ensure_ascii=False)}]}],
-            "generationConfig": {"maxOutputTokens": 12000,
+            "generationConfig": {"maxOutputTokens": settings.llm_max_output_tokens,
                                  "responseMimeType": "application/json",
                                  "responseJsonSchema": _gemini_schema(schema)}}
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
         headers = {"x-goog-api-key": key.get_secret_value()}
+        if len(json.dumps(body, ensure_ascii=False).encode("utf-8")) > settings.llm_max_request_bytes:
+            raise MatchError("LLM_REQUEST_TOO_LARGE")
         try:
+            reservation = self.budget.reserve(operation=self.operation, model=self.model,
+                                              output_tokens=settings.llm_max_output_tokens)
+        except CallBudgetError as exc:
+            raise MatchError(exc.code) from None
+
+        def finish(http_status=None):
+            try:
+                self.budget.finish(reservation, http_status=http_status)
+            except Exception:
+                # Keep the reservation charged; do not resend a completed provider call.
+                logger.warning("LLM accounting completion unavailable")
+
+        try:
+            if self.before_request is not None:
+                self.before_request()
             if self.client is None:
                 with httpx.Client(timeout=httpx.Timeout(120, connect=10), follow_redirects=False) as client:
                     response = client.post(url, json=body, headers=headers)
             else:
                 response = self.client.post(url, json=body, headers=headers, timeout=120, follow_redirects=False)
         except httpx.ReadTimeout:
+            finish()
             raise MatchError("LLM_READ_TIMEOUT", retryable=True) from None
         except httpx.TimeoutException:
+            finish()
             raise MatchError("LLM_TIMEOUT", retryable=True) from None
         except httpx.RequestError:
+            finish()
             raise MatchError("LLM_NETWORK_ERROR", retryable=True) from None
+        except Exception:
+            finish()
+            raise
+        finish(response.status_code)
         if not response.is_success:
             retryable = response.status_code in (408, 409, 429, 500, 502, 503, 504)
             raise MatchError("LLM_HTTP_ERROR", retryable=retryable, http_status=response.status_code,

@@ -28,12 +28,24 @@ def test_initial_upgrade_downgrade_and_metadata(monkeypatch):
     config = Config(str(ROOT / 'alembic.ini'))
     config.set_main_option('script_location', str(ROOT / 'alembic'))
     try:
+        command.upgrade(config, 'cv_initial')
+        task_id = uuid.uuid4()
+        with engine.begin() as db:
+            db.execute(text("INSERT INTO background_jobs (id, task_type, payload) VALUES (:id, 'cv_compare', '{}'::jsonb)"), {'id': task_id})
         command.upgrade(config, 'head')
         command.upgrade(config, 'head')
         with engine.connect() as db:
-            assert db.scalar(text('SELECT version_num FROM alembic_version')) == 'cv_initial'
+            assert db.scalar(text('SELECT version_num FROM alembic_version')) == 'call_limits'
             assert set(inspect(db).get_table_names()) == set(Base.metadata.tables) | {'alembic_version'}
             assert compare_metadata(MigrationContext.configure(db), Base.metadata) == []
+        command.downgrade(config, 'cv_initial')
+        with engine.connect() as db:
+            assert db.scalar(text('SELECT version_num FROM alembic_version')) == 'cv_initial'
+            assert db.scalar(text('SELECT id FROM background_jobs WHERE id=:id'), {'id': task_id}) == task_id
+            assert set(inspect(db).get_table_names()) == {'alembic_version', 'background_jobs', 'analysis_sessions', 'cv_match_analyses'}
+        command.upgrade(config, 'head')
+        with engine.connect() as db:
+            assert db.scalar(text('SELECT id FROM background_jobs WHERE id=:id'), {'id': task_id}) == task_id
         command.downgrade(config, 'base')
         with engine.connect() as db:
             assert inspect(db).get_table_names() == ['alembic_version']
