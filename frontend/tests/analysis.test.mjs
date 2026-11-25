@@ -332,3 +332,101 @@ test('DeleteAnalysisDialog preserves accessible labels and disables both actions
   assert(buttons.every(button => button.includes('disabled=""') && button.includes('type="button"')));
   assert(markup.includes('Deleting…'));
 });
+
+test('requirement filters preserve original judgments, counts, evidence and order', () => {
+  const { filterRequirements } = require('./components/analysis/AnalysisResults.js');
+  const data = result();
+  data.requirements.reverse();
+  const before = JSON.stringify(data);
+  function freeze(value) {
+    if (value && typeof value === 'object') {
+      Object.values(value).forEach(freeze);
+      Object.freeze(value);
+    }
+    return value;
+  }
+  freeze(data);
+  assert.deepEqual(filterRequirements(data, 'all').map(item => item.id), ['r2', 'r1']);
+  assert.deepEqual(filterRequirements(data, 'UNVERIFIED').map(item => item.id), ['r2']);
+  assert.deepEqual(filterRequirements(data, 'MATCHED').map(item => item.id), ['r1']);
+  assert.equal(filterRequirements(data, 'MATCHED')[0], data.requirements[1]);
+  render(React.createElement(AnalysisResults, { result: data, snapshot: { cv: CV, jd: JD } }));
+  assert.equal(JSON.stringify(data), before);
+});
+
+test('results expose native requirement filters, unchanged totals and a live visible count', () => {
+  const markup = render(React.createElement(AnalysisResults, { result: result(), snapshot: { cv: CV, jd: JD } }));
+  assert(markup.includes('<fieldset'));
+  assert(markup.includes('Filter requirements'));
+  assert.equal((markup.match(/type="radio"/g) || []).length, 3);
+  const radios = markup.match(/<input\b[^>]*type="radio"[^>]*>/g);
+  assert.equal(radios.filter(input => input.includes('checked=""')).length, 1);
+  assert(radios.find(input => input.includes('value="all"')).includes('checked=""'));
+  assert(markup.includes('All (2)'));
+  assert(markup.includes('Unverified (1)'));
+  assert(markup.includes('Matched (1)'));
+  assert(markup.includes('Showing 2 of 2 requirements.'));
+  assert(markup.includes('id="requirements-shown" role="status"'));
+  assert(markup.includes('original assessment stays unchanged'));
+  assert(markup.includes('They do not guarantee that the interpretation is correct.'));
+  assert(!/\d+%|match score/i.test(markup));
+});
+
+test('empty analysis and zero-category filters do not imply a missing skill', () => {
+  const { filterRequirements } = require('./components/analysis/AnalysisResults.js');
+  const data = result();
+  data.assessments = data.assessments.map(item => ({ ...item, status: 'UNVERIFIED' }));
+  data.matched_count = 0;
+  data.unverified_count = 2;
+  assert.deepEqual(filterRequirements(data, 'MATCHED'), []);
+  assert.equal(filterRequirements(data, 'UNVERIFIED').length, 2);
+  const empty = { ...data, requirements: [], assessments: [], cv_suggestions: [], matched_count: 0, unverified_count: 0 };
+  const markup = render(React.createElement(AnalysisResults, { result: empty, snapshot: { cv: CV, jd: JD } }));
+  assert(markup.includes('No career requirements were identified'));
+  assert(markup.includes('Showing 0 of 0 requirements.'));
+  assert(!markup.includes('type="radio"'));
+  assert(markup.includes('It does not mean you lack the skill'));
+});
+
+test('requirement guidance is actionable while keeping original experience and assessment boundaries', () => {
+  const { RequirementCard } = require('./components/analysis/RequirementCard.js');
+  const data = result();
+  const props = {
+    requirement: data.requirements[0], assessment: data.assessments[0],
+    suggestions: [], snapshot: { cv: CV, jd: JD },
+  };
+  let markup = render(React.createElement(RequirementCard, props));
+  assert(markup.includes('Make this evidence clearer in your CV'));
+  assert(markup.includes('Add numbers only if you can substantiate them'));
+  assert(markup.includes('Review supporting evidence'));
+  assert(markup.includes('<details open=""'));
+  assert(markup.includes('Required'));
+  markup = render(React.createElement(RequirementCard, {
+    ...props, requirement: data.requirements[1], assessment: data.assessments[1],
+  }));
+  assert(markup.includes('Clarify your actual experience'));
+  assert(markup.includes('If you have no relevant experience or are unsure, leave the claim out'));
+  assert(markup.includes('Preferred'));
+  assert(markup.includes('UNVERIFIED'));
+  assert(!markup.includes('MATCHED'));
+  assert(!markup.includes('<textarea'));
+  assert(!markup.includes('Generate'));
+});
+
+test('long evidence collapses by Unicode code points and keeps the exact original quotation', () => {
+  const { EvidenceList } = require('./components/analysis/EvidenceList.js');
+  for (const count of [280, 281]) {
+    const quote = '🚀'.repeat(count);
+    const source = `Intro\r\n${quote}\r\nEnd`;
+    const evidence = span(source, quote);
+    const before = JSON.stringify(evidence);
+    const markup = render(React.createElement(EvidenceList, { title: 'From your CV', source, spans: [evidence] }));
+    assert.equal(markup.includes('Read full quotation'), count > 280);
+    assert(markup.includes(quote));
+    assert.equal(JSON.stringify(evidence), before);
+    if (count > 280) {
+      assert(markup.includes('(281 characters)'));
+      assert(!markup.includes('<details open'));
+    }
+  }
+});

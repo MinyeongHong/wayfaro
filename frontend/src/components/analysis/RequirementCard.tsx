@@ -31,10 +31,32 @@ export function RequirementCard({
         {englishText(assessment.rationale)
           ?? 'This interpretation is not available in English. Review the original evidence and requirement together.'}
       </p>
-      <div className="my-[22px] grid grid-cols-2 gap-5 max-mobile:grid-cols-1">
-        <EvidenceList title="From the job description" spans={requirement.jd_evidence} source={snapshot.jd} />
-        <EvidenceList title="From your CV" spans={assessment.cv_evidence} source={snapshot.cv} />
-      </div>
+      <details open className="my-[22px]">
+        <summary>Review supporting evidence</summary>
+        <div className="mt-4 grid grid-cols-2 gap-5 max-mobile:grid-cols-1">
+          <EvidenceList title="From the job description" spans={requirement.jd_evidence} source={snapshot.jd} />
+          <EvidenceList title="From your CV" spans={assessment.cv_evidence} source={snapshot.cv} />
+        </div>
+      </details>
+      <details className="my-5 rounded border border-line bg-surface px-5 py-4 text-sm">
+        <summary>
+          {assessment.status === 'MATCHED' ? 'Make this evidence clearer in your CV' : 'Clarify your actual experience'}
+        </summary>
+        <p>Use this guidance when editing your own CV. This analysis remains a comparison of the documents you originally submitted.</p>
+        {assessment.status === 'MATCHED' ? (
+          <ol className="list-decimal space-y-2 pl-5">
+            <li>Read the quoted CV passage together with the requirement.</li>
+            <li>Make your own contribution, the work and its scope clear.</li>
+            <li>Include only tools, responsibilities and outcomes supported by your actual experience. Add numbers only if you can substantiate them.</li>
+          </ol>
+        ) : (
+          <ol className="list-decimal space-y-2 pl-5">
+            <li>Check whether you have personally done work relevant to this requirement.</li>
+            <li>If you have, note your role, what you did, the tools you used and the actual outcome.</li>
+            <li>If you have no relevant experience or are unsure, leave the claim out. An unverified result does not establish a missing skill.</li>
+          </ol>
+        )}
+      </details>
       {suggestions.length > 0 && (
         <div className="text-sm [&_p]:max-w-[850px]">
           <h3 className="mb-2 text-sm">What you can do next</h3>

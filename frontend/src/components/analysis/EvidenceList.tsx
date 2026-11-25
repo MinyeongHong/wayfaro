@@ -11,7 +11,12 @@ export function EvidenceList({ title, spans, source }: EvidenceListProps) {
         <figure key={`${span.start}-${span.end}-${index}`}>
           {matchingEvidence(source, span) ? (
             <>
-              <blockquote>{span.quote}</blockquote>
+              {Array.from(span.quote).length > 280 ? (
+                <details>
+                  <summary>Read full quotation ({Array.from(span.quote).length} characters)</summary>
+                  <blockquote className="mt-3">{span.quote}</blockquote>
+                </details>
+              ) : <blockquote>{span.quote}</blockquote>}
               <figcaption>Characters {span.start}–{span.end} · end exclusive</figcaption>
             </>
           ) : (

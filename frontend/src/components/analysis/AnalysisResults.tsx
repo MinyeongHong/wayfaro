@@ -1,11 +1,21 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { MatchResult, SubmittedSnapshot } from '../../analysisTypes';
 import { englishText } from '../../analysisText';
 import { EvidenceList } from './EvidenceList';
 import { RequirementCard } from './RequirementCard';
 
+type RequirementFilter = 'all' | 'UNVERIFIED' | 'MATCHED';
+
+// A display-only selection: preserve the server's order, objects and assessments.
+export function filterRequirements(result: MatchResult, filter: RequirementFilter) {
+  return result.requirements.filter(requirement => filter === 'all'
+    || result.assessments.some(item => item.requirement_id === requirement.id && item.status === filter));
+}
+
 export function AnalysisResults({ result, snapshot }: { result: MatchResult; snapshot: SubmittedSnapshot }) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const [filter, setFilter] = useState<RequirementFilter>('all');
+  const visibleRequirements = filterRequirements(result, filter);
   useEffect(() => { heading.current?.focus(); }, []);
 
   return (
@@ -27,12 +37,43 @@ export function AnalysisResults({ result, snapshot }: { result: MatchResult; sna
         UNVERIFIED means the documents do not establish a match. It does not mean you lack
         the skill. CV gaps and skill gaps are not confirmed in this analysis.
       </p>
+      {result.requirements.length > 0 && (
+        <fieldset className="my-6" aria-describedby="requirements-shown">
+          <legend className="mb-3 text-sm font-semibold">Filter requirements</legend>
+          <div className="flex flex-wrap gap-3">
+            {([
+              ['all', 'All', result.requirements.length],
+              ['UNVERIFIED', 'Unverified', result.unverified_count],
+              ['MATCHED', 'Matched', result.matched_count],
+            ] as const).map(([value, label, count]) => (
+              <label key={value} className="flex cursor-pointer items-center gap-2 rounded border border-line px-3 py-2 text-sm">
+                <input
+                  type="radio"
+                  name="requirement-filter"
+                  value={value}
+                  checked={filter === value}
+                  onChange={() => setFilter(value)}
+                  className="accent-brand"
+                />
+                <span>{label} ({count})</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+      <p id="requirements-shown" role="status" className="text-[13px] text-muted">
+        Showing {visibleRequirements.length} of {result.requirements.length} requirements.
+        Filters only change this view; the original assessment stays unchanged.
+      </p>
       {!result.requirements.length && (
         <p className="rounded-[5px] border border-line bg-surface p-6 max-mobile:p-[18px]">
           No career requirements were identified. Review the job description before drawing conclusions.
         </p>
       )}
-      {result.requirements.map(requirement => (
+      {result.requirements.length > 0 && !visibleRequirements.length && (
+        <p className="notice">No requirements in this view. Choose another filter to review the other requirements.</p>
+      )}
+      {visibleRequirements.map(requirement => (
         <RequirementCard
           key={requirement.id}
           requirement={requirement}
@@ -43,13 +84,17 @@ export function AnalysisResults({ result, snapshot }: { result: MatchResult; sna
       ))}
       <aside className="border-t border-line py-7 text-sm">
         <h2 className="text-[21px]">Keep the context in view</h2>
-        <ul>
-          {result.limitations.map((text, index) => (
-            <li className="my-2" key={index}>
-              {englishText(text) ?? 'Interpretations may be incomplete. Check the original documents.'}
-            </li>
-          ))}
-        </ul>
+        <p>Exact quotations show where evidence comes from. They do not guarantee that the interpretation is correct.</p>
+        <details className="my-5">
+          <summary>Read the analysis limitations</summary>
+          <ul>
+            {result.limitations.map((text, index) => (
+              <li className="my-2" key={index}>
+                {englishText(text) ?? 'Interpretations may be incomplete. Check the original documents.'}
+              </li>
+            ))}
+          </ul>
+        </details>
         <p>
           <strong>Work eligibility: not assessed.</strong>{' '}
           This comparison does not evaluate visas, sponsorship, or permission to work.
