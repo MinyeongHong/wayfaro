@@ -1,36 +1,7 @@
-import { useEffect, useState } from 'react';
-import { AnalysisController } from './analysisController';
-import { AnalysisPage } from './pages/AnalysisPage';
+// 앱 공통 배치입니다. 분석 상태와 lifecycle은 analysis feature가 관리합니다.
+import { AnalysisPage } from './features/analysis/pages/AnalysisPage';
 
 export function App() {
-  const [controller] = useState(() => new AnalysisController());
-
-  useEffect(() => {
-    const onHide = () => {
-      controller.pause();
-      controller.forget();
-    };
-    const onShow = () => controller.activate();
-    const beforeUnload = (event: BeforeUnloadEvent) => {
-      const state = controller.getSnapshot();
-      if (state.cv || state.jd || state.accepted) {
-        event.preventDefault();
-        event.returnValue = '';
-      }
-    };
-
-    window.addEventListener('pagehide', onHide);
-    window.addEventListener('pageshow', onShow);
-    window.addEventListener('beforeunload', beforeUnload);
-    return () => {
-      window.removeEventListener('pagehide', onHide);
-      window.removeEventListener('pageshow', onShow);
-      window.removeEventListener('beforeunload', beforeUnload);
-      controller.pause();
-      controller.forget();
-    };
-  }, [controller]);
-
   return (
     <>
       <a
@@ -46,7 +17,7 @@ export function App() {
         <span className="text-[13px]">Private CV comparison</span>
       </div>
       <main id="main-content" className="page-width min-h-[65vh]">
-        <AnalysisPage controller={controller} />
+        <AnalysisPage />
       </main>
       <footer className="page-width mt-16 flex flex-wrap items-center justify-between gap-5 border-t border-[#dcded6] py-7 text-xs text-[#667267] max-mobile:mt-[45px] max-mobile:gap-2.5">
         <span>Wayfaro</span>

@@ -1,5 +1,6 @@
-import type { Evidence } from '../../analysisTypes';
-import { matchingEvidence } from '../../analysisText';
+// 제출 원문과 일치하는 인용만 표시합니다. 긴 인용문을 접어도 내용과 위치는 유지합니다.
+import type { Evidence } from '../models/analysisTypes';
+import { matchingEvidence } from '../utils/analysisText';
 
 type EvidenceListProps = { title: string; spans: Evidence[]; source: string };
 

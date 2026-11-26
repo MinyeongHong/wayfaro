@@ -1,12 +1,12 @@
-import type { AnalysisPolicy } from '../../analysisTypes';
-import { englishText } from '../../analysisText';
-import { safeUrl } from '../../api';
-import { Button } from '../ui/Button';
+// 정책 로딩/오류와 명시적 동의를 표시합니다. 정책 실패 시 동의 입력을 제공하지 않습니다.
+import type { PolicyState } from '../state/analysisState';
+import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
+import { englishText } from '../utils/analysisText';
+import { safeUrl } from '../../../core/safeUrl';
+import { Button } from '../../../components/ui/Button';
 
 type ConsentPanelProps = {
-  policy: AnalysisPolicy | null;
-  loading: boolean;
-  error: string;
+  state: PolicyState;
   consent: boolean;
   disabled: boolean;
   onConsentChange: (checked: boolean) => void;
@@ -14,18 +14,19 @@ type ConsentPanelProps = {
 };
 
 export function ConsentPanel({
-  policy, loading, error, consent, disabled, onConsentChange, onRetry,
+  state, consent, disabled, onConsentChange, onRetry,
 }: ConsentPanelProps) {
+  const policy = state.status === 'success' ? state.value : null;
   const policyUrl = policy ? safeUrl(policy.provider_policy_url) : null;
 
   return (
     <section className="mt-8 rounded-[5px] border border-[#d8ded0] bg-[#f0f2ea] px-[30px] py-[26px] text-sm max-mobile:p-[22px]" aria-labelledby="consent-title">
       <h2 id="consent-title" className="text-lg">Your documents, handled with care.</h2>
-      {loading ? (
-        <p role="status">Loading the current consent policy…</p>
-      ) : error ? (
+      {state.status === 'loading' ? (
+        <p role="status"><LoadingSpinner /> Loading the current consent policy…</p>
+      ) : state.status === 'failure' ? (
         <div role="alert">
-          <p>{error}</p>
+          <p>{state.message}</p>
           <Button variant="secondary" onClick={onRetry}>Retry policy</Button>
         </div>
       ) : policy && (

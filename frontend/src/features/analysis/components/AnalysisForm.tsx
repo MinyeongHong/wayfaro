@@ -1,32 +1,24 @@
+// 입력과 제출 UI입니다. 사용자 행동을 Event로 전달하고 비동기 처리는 Controller에 맡깁니다.
 import { useState } from 'react';
-import type { AnalysisState } from '../../analysisController';
-import { inputProblem } from '../../analysisText';
-import { Button } from '../ui/Button';
+import type { FormModel, AnalysisDispatch } from '../state/analysisState';
+import { Button } from '../../../components/ui/Button';
 import { ConsentPanel } from './ConsentPanel';
 import { DocumentInput } from './DocumentInput';
+import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 
-type AnalysisFormProps = {
-  state: AnalysisState;
-  onTextChange: (field: 'cv' | 'jd', value: string) => void;
-  onConsentChange: (checked: boolean) => void;
-  onSubmit: () => void;
-  onReloadPolicy: () => void;
-  onAcknowledgeUnknown: () => void;
-};
+type AnalysisFormProps = { model: FormModel; dispatch: AnalysisDispatch };
 
-export function AnalysisForm({
-  state, onTextChange, onConsentChange, onSubmit, onReloadPolicy, onAcknowledgeUnknown,
-}: AnalysisFormProps) {
+export function AnalysisForm({ model, dispatch }: AnalysisFormProps) {
   const [understandDuplicate, setUnderstandDuplicate] = useState(false);
-  const { policy } = state;
-  const problem = policy ? inputProblem(state.cv, state.jd, policy) : null;
-  const submitting = state.phase === 'submitting';
-  const inputDisabled = submitting || state.phase === 'submit_unknown';
+  const { draft, policy, problem, message, mode, deleted, canSubmit, canRefreshPolicy } = model;
+  const submitting = mode === 'submitting';
+  const inputDisabled = mode !== 'editing';
+  const limit = policy.status === 'success' ? policy.value.limits.max_document_characters : undefined;
 
   return (
     <form
       aria-label="Compare your CV and job description"
-      onSubmit={event => { event.preventDefault(); onSubmit(); }}
+      onSubmit={event => { event.preventDefault(); void dispatch({ type: 'AddAnalysis' }); }}
     >
       <div className="grid grid-cols-2 gap-7 max-mobile:grid-cols-1">
         <DocumentInput
@@ -35,10 +27,10 @@ export function AnalysisForm({
           number="01"
           help="Paste the experience you want to compare. Remove personal details you do not need to share."
           placeholder="Paste your CV text here…"
-          value={state.cv}
-          limit={policy?.limits.max_document_characters}
+          value={draft.cv}
+          limit={limit}
           disabled={inputDisabled}
-          onChange={value => onTextChange('cv', value)}
+          onChange={value => dispatch({ type: 'UpdateText', field: 'cv', value })}
         />
         <DocumentInput
           name="jd"
@@ -46,30 +38,28 @@ export function AnalysisForm({
           number="02"
           help="Paste the role and its requirements. This document is used only for your private comparison."
           placeholder="Paste the job description here…"
-          value={state.jd}
-          limit={policy?.limits.max_document_characters}
+          value={draft.jd}
+          limit={limit}
           disabled={inputDisabled}
-          onChange={value => onTextChange('jd', value)}
+          onChange={value => dispatch({ type: 'UpdateText', field: 'jd', value })}
         />
       </div>
       <ConsentPanel
-        policy={policy}
-        loading={state.policyLoading}
-        error={state.policyError}
-        consent={state.consent}
+        state={policy}
+        consent={draft.consent}
         disabled={inputDisabled}
-        onConsentChange={onConsentChange}
-        onRetry={onReloadPolicy}
+        onConsentChange={value => dispatch({ type: 'UpdateConsent', value })}
+        onRetry={() => void dispatch({ type: 'FetchPolicy' })}
       />
-      {state.message && (
-        <p className="notice" role={state.phase === 'deleted' ? 'status' : 'alert'}>
-          {state.message}
+      {message && (
+        <p className="notice" role={deleted ? 'status' : 'alert'}>
+          {message}
         </p>
       )}
-      {problem && (state.cv || state.jd) && (
+      {problem && (draft.cv || draft.jd) && (
         <p className="text-[13px]" id="input-problem">{problem}</p>
       )}
-      {state.phase === 'submit_unknown' ? (
+      {mode === 'submission_unknown' ? (
         <div className="notice [&>button]:mt-[18px]">
           <label className="mt-5 flex items-start gap-3 text-sm">
             <input
@@ -83,7 +73,7 @@ export function AnalysisForm({
             variant="secondary"
             disabled={!understandDuplicate}
             onClick={() => {
-              onAcknowledgeUnknown();
+              dispatch({ type: 'AcknowledgeUnknownSubmission' });
               setUnderstandDuplicate(false);
             }}
           >
@@ -95,16 +85,17 @@ export function AnalysisForm({
           <Button
             type="submit"
             size="large"
-            disabled={submitting || !policy || state.policyLoading || !state.consent || !!problem}
+            disabled={!canSubmit}
           >
+            {submitting && <LoadingSpinner />}
             {submitting ? 'Submitting once…' : 'Compare my documents'}
             <span className="ml-[18px]" aria-hidden="true"> ↗</span>
           </Button>
           <p className="text-[13px] text-muted">No match score. No visa or work-eligibility assessment.</p>
         </div>
       )}
-      {state.phase === 'submit_error' && (
-        <Button variant="text" onClick={onReloadPolicy}>Refresh consent policy</Button>
+      {canRefreshPolicy && (
+        <Button variant="text" onClick={() => void dispatch({ type: 'FetchPolicy' })}>Refresh consent policy</Button>
       )}
     </form>
   );

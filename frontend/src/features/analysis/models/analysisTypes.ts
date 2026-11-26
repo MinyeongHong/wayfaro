@@ -1,3 +1,4 @@
+// 서버와 주고받는 데이터 계약입니다. 화면의 로딩/실패 상태 정의와 분리합니다.
 export interface AnalysisPolicy {
   policy_version: string;
   provider: string;

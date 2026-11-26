@@ -4,13 +4,14 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import fs from 'node:fs';
 const require = createRequire(path.join(process.env.WAYFARO_TEST_BUILD, 'entry.js'));
-const { AnalysisController } = require('./analysisController.js');
-const { analysisApi, csrfCookie, AnalysisApiError } = require('./analysisApi.js');
-const { inputProblem, matchingEvidence, resultEvidenceMatches, englishText } = require('./analysisText.js');
+const { AnalysisController } = require('./features/analysis/controllers/analysisController.js');
+const { analysisRepository, csrfCookie, AnalysisRepositoryError } = require('./features/analysis/repositories/analysisRepository.js');
+const { inputProblem, matchingEvidence, resultEvidenceMatches, englishText } = require('./features/analysis/utils/analysisText.js');
+const { getAnalysisContext, selectAnalysis } = require('./features/analysis/state/analysisState.js');
 const React = require('react');
 const { renderToStaticMarkup: render } = require('react-dom/server');
-const { AnalysisPage } = require('./pages/AnalysisPage.js');
-const { AnalysisResults } = require('./components/analysis/AnalysisResults.js');
+const { AnalysisPage } = require('./features/analysis/pages/AnalysisPage.js');
+const { AnalysisResults } = require('./features/analysis/components/AnalysisResults.js');
 const CV = '🚀 Built Python services for a small team.\r\nCafé reporting project.';
 const JD = 'Required: Python services. Preferred: SQL. Work authorization required.';
 const aid = '00000000-0000-0000-0000-000000000001';
@@ -31,13 +32,13 @@ function view(status = 'pending', error = null) { return { analysis_id: aid, tas
 const settle = () => new Promise(resolve => setImmediate(resolve));
 function deferred() { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; }
 function harness(overrides = {}) {
-  const calls = { create: [], read: [], remove: [] }, timers = new Map(); let index = 0;
-  const api = { policy: async () => policy,
-    create: async (...args) => { calls.create.push(args); return accepted; },
-    read: async (...args) => { calls.read.push(args); return view(); },
-    remove: async (...args) => { calls.remove.push(args); }, ...overrides };
-  const controller = new AnalysisController({ api, csrf: () => undefined, schedule: callback => { timers.set(++index, callback); return index; }, cancel: timer => timers.delete(timer) });
-  return { controller, calls, timers, async ready() { controller.activate(); await settle(); controller.setText('cv', CV); controller.setText('jd', JD); controller.setConsent(true); }, async tick() { const entry = timers.entries().next().value; assert(entry); timers.delete(entry[0]); entry[1](); await settle(); } };
+  const calls = { addAnalysis: [], fetchAnalysis: [], deleteAnalysis: [] }, timers = new Map(); let index = 0;
+  const repository = { getPolicy: async () => policy,
+    addAnalysis: async (...args) => { calls.addAnalysis.push(args); return accepted; },
+    fetchAnalysis: async (...args) => { calls.fetchAnalysis.push(args); return view(); },
+    deleteAnalysis: async (...args) => { calls.deleteAnalysis.push(args); }, ...overrides };
+  const controller = new AnalysisController({ repository, csrf: () => undefined, schedule: callback => { timers.set(++index, callback); return index; }, cancel: timer => timers.delete(timer) });
+  return { controller, calls, timers, async ready() { controller.activate(); await settle(); controller.dispatch({ type: 'UpdateText', field: 'cv', value: CV }); controller.dispatch({ type: 'UpdateText', field: 'jd', value: JD }); controller.dispatch({ type: 'UpdateConsent', value: true }); }, async tick() { const entry = timers.entries().next().value; assert(entry); timers.delete(entry[0]); entry[1](); await settle(); } };
 }
 function mockFetch(t, handler) {
   const previous = globalThis.fetch, previousDocument = globalThis.document;
@@ -48,28 +49,28 @@ function mockFetch(t, handler) {
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } });
 
 test('policy and explicit consent are required; duplicate POST is blocked', async () => {
-  const pending = deferred(), h = harness({ create: async (...args) => { h.calls.create.push(args); return pending.promise; } });
+  const pending = deferred(), h = harness({ addAnalysis: async (...args) => { h.calls.addAnalysis.push(args); return pending.promise; } });
   h.controller.activate(); await settle();
-  h.controller.setText('cv', CV); h.controller.setText('jd', JD);
-  await h.controller.submit(); assert.equal(h.calls.create.length, 0);
-  h.controller.setConsent(true); const request = h.controller.submit(); await h.controller.submit();
-  assert.equal(h.calls.create.length, 1); assert.equal(h.controller.getSnapshot().phase, 'submitting');
+  h.controller.dispatch({ type: 'UpdateText', field: 'cv', value: CV }); h.controller.dispatch({ type: 'UpdateText', field: 'jd', value: JD });
+  await h.controller.dispatch({ type: 'AddAnalysis' }); assert.equal(h.calls.addAnalysis.length, 0);
+  h.controller.dispatch({ type: 'UpdateConsent', value: true }); const request = h.controller.dispatch({ type: 'AddAnalysis' }); await h.controller.dispatch({ type: 'AddAnalysis' });
+  assert.equal(h.calls.addAnalysis.length, 1); assert.equal(h.controller.getSnapshot().flow.step, 'submitting');
   pending.resolve(accepted); await request; await settle();
-  assert.equal(h.controller.getSnapshot().snapshot.cv, CV); h.controller.pause();
+  assert.equal((getAnalysisContext(h.controller.getSnapshot().flow)?.snapshot ?? null).cv, CV); h.controller.pause();
 });
 test('policy failure prevents submission and reloading clears old consent', async () => {
-  const h = harness({ policy: async () => { throw new Error('synthetic failure'); } });
-  await h.ready(); await h.controller.submit();
-  assert.equal(h.calls.create.length, 0); assert(h.controller.getSnapshot().policyError); h.controller.pause();
+  const h = harness({ getPolicy: async () => { throw new Error('synthetic failure'); } });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' });
+  assert.equal(h.calls.addAnalysis.length, 0); assert((h.controller.getSnapshot().policy.status === 'failure' && h.controller.getSnapshot().policy.message)); h.controller.pause();
 });
 test('Unicode characters and submitted snapshot are immutable and offsets are exact', async () => {
   assert(matchingEvidence(CV, span(CV, 'Built Python services')));
   const offset = { ...span(CV, 'Built Python services'), start: CV.indexOf('Built Python services') };
   assert.equal(matchingEvidence(CV, offset), false);
   assert(resultEvidenceMatches({ cv: CV, jd: JD }, result()));
-  const h = harness(); await h.ready(); await h.controller.submit();
-  h.controller.setText('cv', 'replacement');
-  assert.equal(h.controller.getSnapshot().snapshot.cv, CV); assert.equal(h.controller.getSnapshot().cv, CV); h.controller.pause();
+  const h = harness(); await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' });
+  h.controller.dispatch({ type: 'UpdateText', field: 'cv', value: 'replacement' });
+  assert.equal((getAnalysisContext(h.controller.getSnapshot().flow)?.snapshot ?? null).cv, CV); assert.equal(h.controller.getSnapshot().draft.cv, CV); h.controller.pause();
 });
 test('validation uses Unicode points, exact text, byte size and no NUL', () => {
   assert.equal(inputProblem('🚀'.repeat(30), JD, policy), null);
@@ -79,79 +80,88 @@ test('validation uses Unicode points, exact text, byte size and no NUL', () => {
 });
 test('pending, server retry, processing and completion use GET only and stop polling', async () => {
   const states = [view('pending', { code: 'LLM_READ_TIMEOUT' }), view('processing'), view('completed')];
-  const h = harness({ read: async (...args) => { h.calls.read.push(args); return states.shift(); } });
-  await h.ready(); await h.controller.submit(); await settle();
-  assert.equal(h.controller.getSnapshot().view.error.code, 'LLM_READ_TIMEOUT');
-  await h.tick(); assert.equal(h.controller.getSnapshot().view.status, 'processing');
-  await h.tick(); assert.equal(h.controller.getSnapshot().view.status, 'completed');
-  assert.equal(h.timers.size, 0); assert.equal(h.calls.create.length, 1);
-  h.controller.pause(); h.controller.activate(); await settle(); assert.equal(h.calls.read.length, 3); h.controller.pause();
+  const h = harness({ fetchAnalysis: async (...args) => { h.calls.fetchAnalysis.push(args); return states.shift(); } });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); await settle();
+  assert.equal((getAnalysisContext(h.controller.getSnapshot().flow)?.lastView ?? null).error.code, 'LLM_READ_TIMEOUT');
+  await h.tick(); assert.equal((getAnalysisContext(h.controller.getSnapshot().flow)?.lastView ?? null).status, 'processing');
+  await h.tick(); assert.equal((getAnalysisContext(h.controller.getSnapshot().flow)?.lastView ?? null).status, 'completed');
+  assert.equal(h.timers.size, 0); assert.equal(h.calls.addAnalysis.length, 1);
+  h.controller.pause(); h.controller.activate(); await settle(); assert.equal(h.calls.fetchAnalysis.length, 3); h.controller.pause();
 });
 test('failed state stops polling without inventing a retryable field', async () => {
-  const h = harness({ read: async () => view('failed', { code: 'LLM_HTTP_ERROR', http_status: '400', stage: 'extraction' }) });
-  await h.ready(); await h.controller.submit(); await settle();
-  assert.equal(h.controller.getSnapshot().view.status, 'failed'); assert.equal(h.timers.size, 0);
+  const h = harness({ fetchAnalysis: async () => view('failed', { code: 'LLM_HTTP_ERROR', http_status: '400', stage: 'extraction' }) });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); await settle();
+  assert.equal((getAnalysisContext(h.controller.getSnapshot().flow)?.lastView ?? null).status, 'failed'); assert.equal(h.timers.size, 0);
   const markup = render(React.createElement(AnalysisPage, { controller: h.controller }));
   assert(markup.includes('could not be completed')); assert(markup.includes('stage: extraction')); h.controller.pause();
 });
 test('lost POST response is never resent; new submission needs explicit acknowledgement and consent', async () => {
-  const h = harness({ create: async (...args) => { h.calls.create.push(args); throw new AnalysisApiError(null, 'network'); } });
-  await h.ready(); await h.controller.submit(); await h.controller.submit(); h.controller.retryPoll();
-  assert.equal(h.calls.create.length, 1); assert.equal(h.controller.getSnapshot().phase, 'submit_unknown');
-  h.controller.acknowledgeUnknown(); await h.controller.submit(); assert.equal(h.calls.create.length, 1);
-  assert.equal(h.controller.getSnapshot().consent, false); h.controller.pause();
+  const h = harness({ addAnalysis: async (...args) => { h.calls.addAnalysis.push(args); throw new AnalysisRepositoryError(null, 'network'); } });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); await h.controller.dispatch({ type: 'AddAnalysis' }); h.controller.dispatch({ type: 'FetchAnalysis' });
+  assert.equal(h.calls.addAnalysis.length, 1); assert.equal(h.controller.getSnapshot().flow.reason, 'submission_unknown');
+  h.controller.dispatch({ type: 'AcknowledgeUnknownSubmission' }); await h.controller.dispatch({ type: 'AddAnalysis' }); assert.equal(h.calls.addAnalysis.length, 1);
+  assert.equal(h.controller.getSnapshot().draft.consent, false); h.controller.pause();
 });
 test('status connection failure can retry the existing GET without another POST', async () => {
-  let tries = 0; const h = harness({ read: async (...args) => { h.calls.read.push(args); if (!tries++) throw new AnalysisApiError(null, 'network'); return view('completed'); } });
-  await h.ready(); await h.controller.submit(); await settle();
-  assert.equal(h.controller.getSnapshot().phase, 'poll_error'); h.controller.retryPoll(); await settle();
-  assert.equal(h.calls.read.length, 2); assert.equal(h.calls.create.length, 1); assert.equal(h.controller.getSnapshot().view.status, 'completed'); h.controller.pause();
+  let tries = 0; const h = harness({ fetchAnalysis: async (...args) => { h.calls.fetchAnalysis.push(args); if (!tries++) throw new AnalysisRepositoryError(null, 'network'); return view('completed'); } });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); await settle();
+  assert.equal(h.controller.getSnapshot().flow.reason, 'poll'); h.controller.dispatch({ type: 'FetchAnalysis' }); await settle();
+  assert.equal(h.calls.fetchAnalysis.length, 2); assert.equal(h.calls.addAnalysis.length, 1); assert.equal((getAnalysisContext(h.controller.getSnapshot().flow)?.lastView ?? null).status, 'completed'); h.controller.pause();
 });
 test('404 is unavailable, never claimed to be successfully deleted', async () => {
-  const h = harness({ read: async () => { throw new AnalysisApiError(404); } });
-  await h.ready(); await h.controller.submit(); await settle();
-  assert.equal(h.controller.getSnapshot().phase, 'unavailable'); assert(h.controller.getSnapshot().accepted); h.controller.pause();
+  const h = harness({ fetchAnalysis: async () => { throw new AnalysisRepositoryError(404); } });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); await settle();
+  assert.equal(h.controller.getSnapshot().flow.reason, 'unavailable'); assert((getAnalysisContext(h.controller.getSnapshot().flow)?.accepted ?? null)); h.controller.pause();
 });
 test('delete stops late polling, clears sensitive state only after confirmed 204', async () => {
-  const response = deferred(); const h = harness({ read: () => response.promise });
-  await h.ready(); await h.controller.submit(); await h.controller.deleteAnalysis();
+  const response = deferred(); const h = harness({ fetchAnalysis: () => response.promise });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); await h.controller.dispatch({ type: 'DeleteAnalysis' });
   response.resolve(view('completed')); await settle();
-  const state = h.controller.getSnapshot(); assert.equal(state.phase, 'deleted');
-  assert.equal(state.cv, ''); assert.equal(state.jd, ''); assert.equal(state.snapshot, null); assert.equal(state.view, null); assert.equal(state.accepted, null); assert.equal(h.timers.size, 0);
-  assert.equal(h.calls.remove[0][0], aid); assert.equal(h.calls.remove[0][1], token); h.controller.pause();
+  const state = h.controller.getSnapshot(); assert.equal(state.flow.status, 'initial'); assert.equal(state.flow.notice, 'deleted');
+  assert.equal(state.draft.cv, ''); assert.equal(state.draft.jd, ''); assert(!('snapshot' in state.flow)); assert.equal(getAnalysisContext(state.flow), null); assert.equal(selectAnalysis(state).screen.kind, 'form'); assert.equal(h.timers.size, 0);
+  assert.equal(h.calls.deleteAnalysis[0][0], aid); assert.equal(h.calls.deleteAnalysis[0][1], token); h.controller.pause();
 });
 test('failed deletion retains the analysis handle and allows deletion retry', async () => {
-  let tries = 0; const h = harness({ remove: async () => { if (!tries++) throw new AnalysisApiError(403); } });
-  await h.ready(); await h.controller.submit(); await settle(); await h.controller.deleteAnalysis();
-  assert.equal(h.controller.getSnapshot().phase, 'delete_error'); assert(h.controller.getSnapshot().accepted); assert.equal(h.controller.getSnapshot().cv, CV);
-  await h.controller.deleteAnalysis(); assert.equal(h.controller.getSnapshot().phase, 'deleted'); h.controller.pause();
+  let tries = 0; const h = harness({ deleteAnalysis: async () => { if (!tries++) throw new AnalysisRepositoryError(403); } });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); await settle(); await h.controller.dispatch({ type: 'DeleteAnalysis' });
+  assert.equal(h.controller.getSnapshot().flow.reason, 'delete'); assert((getAnalysisContext(h.controller.getSnapshot().flow)?.accepted ?? null)); assert.equal(h.controller.getSnapshot().draft.cv, CV);
+  await h.controller.dispatch({ type: 'DeleteAnalysis' }); assert.equal(h.controller.getSnapshot().flow.notice, 'deleted'); h.controller.pause();
 });
 test('navigation pause aborts requests and resumes only an existing analysis', async () => {
-  const h = harness(); await h.ready(); await h.controller.submit(); await settle();
-  h.controller.pause(); assert.equal(h.timers.size, 0); assert(h.calls.read[0][1].aborted);
-  h.controller.activate(); await settle(); assert.equal(h.calls.read.length, 2); assert.equal(h.calls.create.length, 1); h.controller.pause();
+  const pending = deferred();
+  const h = harness({ fetchAnalysis: async (...args) => {
+    h.calls.fetchAnalysis.push(args);
+    return h.calls.fetchAnalysis.length === 1 ? pending.promise : view();
+  } });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); await settle();
+  h.controller.pause(); assert.equal(h.timers.size, 0); assert(h.calls.fetchAnalysis[0][1].aborted);
+  h.controller.activate(); await settle();
+  assert.equal(h.calls.fetchAnalysis.length, 2); assert.equal(h.calls.addAnalysis.length, 1);
+  pending.resolve(view('completed')); await settle();
+  assert.equal(h.controller.getSnapshot().flow.step, 'queued');
+  assert.equal(h.timers.size, 1); h.controller.pause();
 });
 test('mismatched evidence is not displayed as a completed match', async () => {
   const broken = view('completed'); broken.result.assessments[0].cv_evidence[0].start += 1;
-  const h = harness({ read: async () => broken }); await h.ready(); await h.controller.submit(); await settle();
-  assert.equal(h.controller.getSnapshot().phase, 'poll_error'); assert.equal(h.controller.getSnapshot().view, null); h.controller.pause();
+  const h = harness({ fetchAnalysis: async () => broken }); await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); await settle();
+  assert.equal(h.controller.getSnapshot().flow.reason, 'poll'); assert.equal((getAnalysisContext(h.controller.getSnapshot().flow)?.lastView ?? null), null); h.controller.pause();
 });
 test('first POST has cookies enabled without CSRF; existing-session POST and DELETE send CSRF; GET does not', async t => {
   const calls = []; mockFetch(t, (url, options) => { calls.push({ url, options }); return url.endsWith('/policy') ? json(policy) : options.method === 'DELETE' ? new Response(null, { status: 204 }) : options.method === 'POST' ? json(accepted, 202) : json(view()); });
   const signal = new AbortController().signal;
-  await analysisApi.policy(signal);
-  await analysisApi.create({ cv_text: CV, jd_text: JD, consent: true, policy_version: policy.policy_version }, signal, csrfCookie());
+  await analysisRepository.getPolicy(signal);
+  await analysisRepository.addAnalysis({ cv_text: CV, jd_text: JD, consent: true, policy_version: policy.policy_version }, signal, csrfCookie());
   assert.equal(calls[1].options.headers['X-CSRF-Token'], undefined);
   globalThis.document.cookie = `wayfaro_cv_csrf=${token}`;
-  await analysisApi.create({ cv_text: CV, jd_text: JD, consent: true, policy_version: policy.policy_version }, signal, csrfCookie());
-  await analysisApi.read(aid, signal); await analysisApi.remove(aid, csrfCookie(), signal);
+  await analysisRepository.addAnalysis({ cv_text: CV, jd_text: JD, consent: true, policy_version: policy.policy_version }, signal, csrfCookie());
+  await analysisRepository.fetchAnalysis(aid, signal); await analysisRepository.deleteAnalysis(aid, csrfCookie(), signal);
   assert.equal(calls[2].options.headers['X-CSRF-Token'], token); assert.equal(calls[3].options.headers, undefined); assert.equal(calls[4].options.headers['X-CSRF-Token'], token);
   for (const call of calls) { assert.equal(call.options.credentials, 'include'); assert.equal(call.options.cache, 'no-store'); assert(!call.url.includes(CV)); assert(!call.url.includes(JD)); }
 });
 test('unsupported CV_GAP, score and incomplete result contracts fail closed', async t => {
   let data = view('completed'); mockFetch(t, () => json(data)); const signal = new AbortController().signal;
   for (const change of [value => { value.result.assessments[0].status = 'CV_GAP'; }, value => { value.result.score = 99; }, value => { value.result.assessments.pop(); }]) {
-    data = view('completed'); change(data); await assert.rejects(analysisApi.read(aid, signal), error => error.kind === 'invalid');
+    data = view('completed'); change(data); await assert.rejects(analysisRepository.fetchAnalysis(aid, signal), error => error.kind === 'invalid');
   }
 });
 test('result rendering preserves exact quotes, English chrome and UNVERIFIED uncertainty without aggregate score', () => {
@@ -168,43 +178,44 @@ test('untrusted evidence is escaped as text', () => {
 });
 test('analysis source does not use browser storage, console, analytics, or URL state', () => {
   for (const name of [
-    'App.js', 'analysisController.js', 'analysisApi.js', 'pages/AnalysisPage.js',
-    'components/analysis/AnalysisForm.js', 'components/analysis/ConsentPanel.js',
-    'components/analysis/DocumentInput.js', 'components/analysis/AnalysisStatus.js',
-    'components/analysis/AnalysisResults.js', 'components/analysis/RequirementCard.js',
-    'components/analysis/EvidenceList.js', 'components/analysis/DeleteAnalysisDialog.js',
+    'App.js', 'features/analysis/controllers/analysisController.js', 'features/analysis/repositories/analysisRepository.js',
+    'features/analysis/pages/AnalysisPage.js', 'features/analysis/state/analysisState.js', 'features/analysis/hooks/useAnalysis.js',
+    'features/analysis/components/AnalysisForm.js', 'features/analysis/components/ConsentPanel.js',
+    'features/analysis/components/DocumentInput.js', 'features/analysis/components/AnalysisStatus.js',
+    'features/analysis/components/AnalysisResults.js', 'features/analysis/components/RequirementCard.js',
+    'features/analysis/components/EvidenceList.js', 'features/analysis/components/DeleteAnalysisDialog.js',
   ]) {
     const source = fs.readFileSync(path.join(process.env.WAYFARO_TEST_BUILD, name), 'utf8');
     assert(!/localStorage|sessionStorage|console\.|pushState|replaceState|gtag\(|analytics\./.test(source));
   }
 });
 test('unknown policy notice is not silently translated into old consent text', async () => {
-  const h = harness({ policy: async () => ({ ...policy, notice: '새로운 정책 내용입니다.' }) });
-  await h.ready(); assert.equal(h.controller.getSnapshot().policy, null); assert(h.controller.getSnapshot().policyError); h.controller.pause();
+  const h = harness({ getPolicy: async () => ({ ...policy, notice: '새로운 정책 내용입니다.' }) });
+  await h.ready(); assert.equal(h.controller.getSnapshot().policy.status, 'failure'); assert((h.controller.getSnapshot().policy.status === 'failure' && h.controller.getSnapshot().policy.message)); h.controller.pause();
   assert.equal(englishText('미언급은 실제 역량 부족을 뜻하지 않습니다. CV_GAP과 SKILL_GAP은 확정하지 않습니다.').includes('not evidence of a missing skill'), true);
 });
 
 test('interrupted in-flight POST ignores a late acknowledgement and is not sent again', async () => {
-  const late = deferred(); const h = harness({ create: async (...args) => { h.calls.create.push(args); return late.promise; } });
-  await h.ready(); const pending = h.controller.submit(); h.controller.pause(); h.controller.activate();
+  const late = deferred(); const h = harness({ addAnalysis: async (...args) => { h.calls.addAnalysis.push(args); return late.promise; } });
+  await h.ready(); const pending = h.controller.dispatch({ type: 'AddAnalysis' }); h.controller.pause(); h.controller.activate();
   late.resolve(accepted); await pending; await settle();
-  assert.equal(h.controller.getSnapshot().phase, 'submit_unknown'); assert.equal(h.controller.getSnapshot().accepted, null);
-  assert.equal(h.calls.create.length, 1); assert.equal(h.calls.read.length, 0); h.controller.pause();
+  assert.equal(h.controller.getSnapshot().flow.reason, 'submission_unknown'); assert.equal((getAnalysisContext(h.controller.getSnapshot().flow)?.accepted ?? null), null);
+  assert.equal(h.calls.addAnalysis.length, 1); assert.equal(h.calls.fetchAnalysis.length, 0); h.controller.pause();
 });
 test('input, consent and loading screen state are reflected in accessible rendered controls', async () => {
-  const h = harness(); await h.ready(); h.controller.setConsent(false);
+  const h = harness(); await h.ready(); h.controller.dispatch({ type: 'UpdateConsent', value: false });
   let markup = render(React.createElement(AnalysisPage, { controller: h.controller }));
   assert(markup.includes('Your CV')); assert(markup.includes('Job description')); assert(markup.includes('Temporary retention: up to 24 hours'));
   assert(markup.includes('I agree to send these documents')); assert(/<button(?=[^>]*type="submit")(?=[^>]* disabled="")[^>]*>/.test(markup));
-  h.controller.setConsent(true); markup = render(React.createElement(AnalysisPage, { controller: h.controller }));
+  h.controller.dispatch({ type: 'UpdateConsent', value: true }); markup = render(React.createElement(AnalysisPage, { controller: h.controller }));
   assert(!/<button(?=[^>]*type="submit")(?=[^>]* disabled="")[^>]*>/.test(markup));
-  await h.controller.submit(); await settle(); markup = render(React.createElement(AnalysisPage, { controller: h.controller }));
+  await h.controller.dispatch({ type: 'AddAnalysis' }); await settle(); markup = render(React.createElement(AnalysisPage, { controller: h.controller }));
   assert(markup.includes('Your analysis is queued')); assert(markup.includes('role="status"')); assert(!markup.includes(aid)); h.controller.pause();
 });
 test('existing-session POST uses the browser CSRF cookie', async () => {
   const calls = [];
-  const controller = new AnalysisController({ api: { policy: async () => policy, create: async (...args) => { calls.push(args); return accepted; }, read: async () => view('failed'), remove: async () => {} }, csrf: () => token });
-  controller.activate(); await settle(); controller.setText('cv', CV); controller.setText('jd', JD); controller.setConsent(true); await controller.submit();
+  const controller = new AnalysisController({ repository: { getPolicy: async () => policy, addAnalysis: async (...args) => { calls.push(args); return accepted; }, fetchAnalysis: async () => view('failed'), deleteAnalysis: async () => {} }, csrf: () => token });
+  controller.activate(); await settle(); controller.dispatch({ type: 'UpdateText', field: 'cv', value: CV }); controller.dispatch({ type: 'UpdateText', field: 'jd', value: JD }); controller.dispatch({ type: 'UpdateConsent', value: true }); await controller.dispatch({ type: 'AddAnalysis' });
   assert.equal(calls[0][2], token); controller.pause();
 });
 
@@ -213,29 +224,29 @@ test('the actual Korean policy contract is displayed as faithful English consent
     notice: 'CV와 JD 원문이 비교 분석을 위해 Google Gemini API로 전송됩니다. 입력과 결과는 지정된 기간 동안만 임시 보관하며 영구 저장하지 않습니다.',
     provider_retention_notice: 'Google Gemini의 데이터 사용·보관은 계정·서비스 이용 조건에 따라 달라집니다. 무보관이나 학습 제외를 보장하지 않습니다. 외부 전송은 삭제 요청으로 취소할 수 없습니다.',
     deletion_notice: '만료 즉시 조회와 새 LLM 호출을 차단합니다. Worker가 실행 중이면 주기적으로 DB에서 삭제하며 백업·외부 제공자 보관은 별도입니다.' };
-  const h = harness({ policy: async () => actual }); await h.ready();
+  const h = harness({ getPolicy: async () => actual }); await h.ready();
   const markup = render(React.createElement(AnalysisPage, { controller: h.controller }));
   assert(markup.includes('sent to Google Gemini')); assert(markup.includes('Zero retention and exclusion from training are not guaranteed'));
   assert(!/[가-힣]/u.test(markup)); h.controller.pause();
 });
 test('lost or malformed POST acknowledgements and 5xx responses are not automatically retried', async () => {
-  for (const failure of [new AnalysisApiError(502), new AnalysisApiError(202, 'invalid')]) {
-    const h = harness({ create: async (...args) => { h.calls.create.push(args); throw failure; } });
-    await h.ready(); await h.controller.submit(); h.controller.activate(); await settle(); await h.controller.submit();
-    assert.equal(h.controller.getSnapshot().phase, 'submit_unknown'); assert.equal(h.calls.create.length, 1); h.controller.pause();
+  for (const failure of [new AnalysisRepositoryError(502), new AnalysisRepositoryError(202, 'invalid')]) {
+    const h = harness({ addAnalysis: async (...args) => { h.calls.addAnalysis.push(args); throw failure; } });
+    await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); h.controller.activate(); await settle(); await h.controller.dispatch({ type: 'AddAnalysis' });
+    assert.equal(h.controller.getSnapshot().flow.reason, 'submission_unknown'); assert.equal(h.calls.addAnalysis.length, 1); h.controller.pause();
   }
 });
 test('deletion transport failure is not reported as successful deletion by the API adapter', async t => {
   let count = 0; mockFetch(t, () => { if (!count++) return json({}, 404); return new Response(null, { status: 204 }); });
   const signal = new AbortController().signal;
-  await assert.rejects(analysisApi.remove(aid, token, signal), error => error.status === 404);
-  await analysisApi.remove(aid, token, signal);
+  await assert.rejects(analysisRepository.deleteAnalysis(aid, token, signal), error => error.status === 404);
+  await analysisRepository.deleteAnalysis(aid, token, signal);
 });
 test('status checking may be resumed after a failed deletion without creating a new analysis', async () => {
-  const h = harness({ remove: async () => { throw new AnalysisApiError(null, 'network'); } });
-  await h.ready(); await h.controller.submit(); await settle(); await h.controller.deleteAnalysis();
-  const previous = h.calls.read.length; h.controller.retryPoll(); await settle();
-  assert.equal(h.calls.read.length, previous + 1); assert.equal(h.calls.create.length, 1); h.controller.pause();
+  const h = harness({ deleteAnalysis: async () => { throw new AnalysisRepositoryError(null, 'network'); } });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); await settle(); await h.controller.dispatch({ type: 'DeleteAnalysis' });
+  const previous = h.calls.fetchAnalysis.length; h.controller.dispatch({ type: 'FetchAnalysis' }); await settle();
+  assert.equal(h.calls.fetchAnalysis.length, previous + 1); assert.equal(h.calls.addAnalysis.length, 1); h.controller.pause();
 });
 
 test('the application renders private comparison without public job navigation', () => {
@@ -260,7 +271,7 @@ test('shared Button preserves native button types, disabled state and accessible
 });
 
 test('DocumentInput keeps Unicode counts, original text and linked help without truncating inputs', () => {
-  const { DocumentInput } = require('./components/analysis/DocumentInput.js');
+  const { DocumentInput } = require('./features/analysis/components/DocumentInput.js');
   const value = '🚀 cafe\u0301\r\nPython';
   const markup = render(React.createElement(DocumentInput, {
     name: 'cv', label: 'Your CV', number: '01', help: 'Private text',
@@ -275,19 +286,19 @@ test('DocumentInput keeps Unicode counts, original text and linked help without 
 });
 
 test('ConsentPanel retains loading and error states and suppresses unsafe provider links', () => {
-  const { ConsentPanel } = require('./components/analysis/ConsentPanel.js');
+  const { ConsentPanel } = require('./features/analysis/components/ConsentPanel.js');
   const props = {
-    policy, loading: false, error: '', consent: false, disabled: false,
+    state: { status: 'success', value: policy }, consent: false, disabled: false,
     onConsentChange() {}, onRetry() {},
   };
-  let markup = render(React.createElement(ConsentPanel, { ...props, loading: true }));
+  let markup = render(React.createElement(ConsentPanel, { ...props, state: { status: 'loading' } }));
   assert(markup.includes('role="status"'));
   assert(!markup.includes('type="checkbox"'));
-  markup = render(React.createElement(ConsentPanel, { ...props, error: 'Policy unavailable' }));
+  markup = render(React.createElement(ConsentPanel, { ...props, state: { status: 'failure', message: 'Policy unavailable' } }));
   assert(markup.includes('role="alert"'));
   assert(markup.includes('Retry policy'));
   for (const url of ['javascript:alert(1)', 'https://user:secret@example.com', 'https://bad.example/unsafe path']) {
-    markup = render(React.createElement(ConsentPanel, { ...props, policy: { ...policy, provider_policy_url: url } }));
+    markup = render(React.createElement(ConsentPanel, { ...props, state: { status: 'success', value: { ...policy, provider_policy_url: url } } }));
     assert(!markup.includes('href='));
   }
   markup = render(React.createElement(ConsentPanel, props));
@@ -296,7 +307,7 @@ test('ConsentPanel retains loading and error states and suppresses unsafe provid
 });
 
 test('EvidenceList rejects mismatched Unicode offsets and never displays an unverified quote', () => {
-  const { EvidenceList } = require('./components/analysis/EvidenceList.js');
+  const { EvidenceList } = require('./features/analysis/components/EvidenceList.js');
   const markup = render(React.createElement(EvidenceList, {
     title: 'From your CV', source: CV,
     spans: [{ start: 0, end: 6, quote: 'Invented experience' }],
@@ -306,14 +317,13 @@ test('EvidenceList rejects mismatched Unicode offsets and never displays an unve
 });
 
 test('AnalysisStatus displays retry state and only allowlisted diagnostic values', () => {
-  const { AnalysisStatus } = require('./components/analysis/AnalysisStatus.js');
-  const props = { confirmDelete: false, onRetryPoll() {}, onForget() {}, onConfirmDelete() {} };
-  const state = { phase: 'waiting', message: '', view: { ...view('pending'), error: { code: 'LLM_HTTP_ERROR' } } };
-  let markup = render(React.createElement(AnalysisStatus, { ...props, state }));
+  const { AnalysisStatus } = require('./features/analysis/components/AnalysisStatus.js');
+  const props = { confirmDelete: false, dispatch() {}, onConfirmDelete() {} };
+  let markup = render(React.createElement(AnalysisStatus, { ...props, status: { kind: 'retrying' } }));
   assert(markup.includes('Waiting for a server retry.'));
   assert(markup.includes('do not need to submit again'));
-  state.view = { ...view('failed'), error: { code: 'LLM_HTTP_ERROR', stage: 'comparison', http_status: '503', provider_body: CV, error_type: '<script>private</script>' } };
-  markup = render(React.createElement(AnalysisStatus, { ...props, state }));
+  markup = render(React.createElement(AnalysisStatus, { ...props, status: { kind: 'server_error',
+    error: { code: 'LLM_HTTP_ERROR', stage: 'comparison', http_status: '503', provider_body: CV, error_type: '<script>private</script>' } } }));
   assert(markup.includes('stage: comparison'));
   assert(markup.includes('http_status: 503'));
   assert(!markup.includes(CV));
@@ -321,7 +331,7 @@ test('AnalysisStatus displays retry state and only allowlisted diagnostic values
 });
 
 test('DeleteAnalysisDialog preserves accessible labels and disables both actions while deleting', () => {
-  const { DeleteAnalysisDialog } = require('./components/analysis/DeleteAnalysisDialog.js');
+  const { DeleteAnalysisDialog } = require('./features/analysis/components/DeleteAnalysisDialog.js');
   const markup = render(React.createElement(DeleteAnalysisDialog, {
     busy: true, error: '', onCancel() {}, onDelete() {},
   }));
@@ -334,7 +344,7 @@ test('DeleteAnalysisDialog preserves accessible labels and disables both actions
 });
 
 test('requirement filters preserve original judgments, counts, evidence and order', () => {
-  const { filterRequirements } = require('./components/analysis/AnalysisResults.js');
+  const { filterRequirements } = require('./features/analysis/components/AnalysisResults.js');
   const data = result();
   data.requirements.reverse();
   const before = JSON.stringify(data);
@@ -373,7 +383,7 @@ test('results expose native requirement filters, unchanged totals and a live vis
 });
 
 test('empty analysis and zero-category filters do not imply a missing skill', () => {
-  const { filterRequirements } = require('./components/analysis/AnalysisResults.js');
+  const { filterRequirements } = require('./features/analysis/components/AnalysisResults.js');
   const data = result();
   data.assessments = data.assessments.map(item => ({ ...item, status: 'UNVERIFIED' }));
   data.matched_count = 0;
@@ -389,7 +399,7 @@ test('empty analysis and zero-category filters do not imply a missing skill', ()
 });
 
 test('requirement guidance is actionable while keeping original experience and assessment boundaries', () => {
-  const { RequirementCard } = require('./components/analysis/RequirementCard.js');
+  const { RequirementCard } = require('./features/analysis/components/RequirementCard.js');
   const data = result();
   const props = {
     requirement: data.requirements[0], assessment: data.assessments[0],
@@ -414,7 +424,7 @@ test('requirement guidance is actionable while keeping original experience and a
 });
 
 test('long evidence collapses by Unicode code points and keeps the exact original quotation', () => {
-  const { EvidenceList } = require('./components/analysis/EvidenceList.js');
+  const { EvidenceList } = require('./features/analysis/components/EvidenceList.js');
   for (const count of [280, 281]) {
     const quote = '🚀'.repeat(count);
     const source = `Intro\r\n${quote}\r\nEnd`;
@@ -429,4 +439,232 @@ test('long evidence collapses by Unicode code points and keeps the exact origina
       assert(!markup.includes('<details open'));
     }
   }
+});
+
+test('repeated activation and FetchAnalysis events never duplicate an in-flight poll', async () => {
+  const pending = deferred();
+  const h = harness({ fetchAnalysis: async (...args) => { h.calls.fetchAnalysis.push(args); return pending.promise; } });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' });
+  h.controller.activate(); h.controller.activate();
+  await h.controller.dispatch({ type: 'FetchAnalysis' });
+  assert.equal(h.calls.fetchAnalysis.length, 1);
+  assert.equal(selectAnalysis(h.controller.getSnapshot()).canDelete, true);
+  pending.resolve(view('processing')); await settle();
+  assert.equal(h.controller.getSnapshot().flow.step, 'processing');
+  assert.equal(h.timers.size, 1); h.controller.pause();
+});
+
+test('delete failure preserves the completed result, submitted snapshot and handle', async () => {
+  const completed = view('completed');
+  const h = harness({ fetchAnalysis: async () => completed, deleteAnalysis: async () => { throw new AnalysisRepositoryError(503); } });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); await settle();
+  assert.equal(h.controller.getSnapshot().flow.status, 'success');
+  const context = getAnalysisContext(h.controller.getSnapshot().flow);
+  await h.controller.dispatch({ type: 'DeleteAnalysis' });
+  const state = h.controller.getSnapshot();
+  assert.equal(state.flow.status, 'failure'); assert.equal(state.flow.reason, 'delete');
+  assert.equal(getAnalysisContext(state.flow), context);
+  const selected = selectAnalysis(state);
+  assert.equal(selected.screen.result.result, completed.result);
+  assert.equal(selected.screen.result.snapshot, context.snapshot);
+  assert.equal(selected.screen.handle, context.accepted);
+  assert.equal(selected.canDelete, true); assert.equal(selected.canRetryPoll, true);
+  h.controller.pause();
+});
+
+test('finally from an old poll cannot clear the newer request handle', async () => {
+  const old = deferred(), current = deferred();
+  const h = harness({ fetchAnalysis: async (...args) => {
+    h.calls.fetchAnalysis.push(args);
+    return h.calls.fetchAnalysis.length === 1 ? old.promise : current.promise;
+  } });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' });
+  h.controller.pause(); h.controller.activate();
+  old.reject(new Error('late error')); await settle();
+  assert.equal(h.controller.getSnapshot().flow.status, 'loading');
+  assert.equal(h.timers.size, 0);
+  h.controller.pause();
+  assert(h.calls.fetchAnalysis[1][1].aborted);
+  current.resolve(view('completed')); await settle();
+  assert.notEqual(h.controller.getSnapshot().flow.status, 'success');
+});
+
+test('policy refresh resets consent and ignores an older policy response', async () => {
+  const old = deferred(), current = deferred(); let count = 0;
+  const h = harness({ getPolicy: () => ++count === 1 ? old.promise : current.promise });
+  h.controller.activate();
+  const refresh = h.controller.dispatch({ type: 'FetchPolicy' });
+  assert.equal(h.controller.getSnapshot().draft.consent, false);
+  old.resolve({ ...policy, policy_version: 'stale' }); await settle();
+  assert.equal(h.controller.getSnapshot().policy.status, 'loading');
+  current.resolve(policy); await refresh;
+  assert.equal(h.controller.getSnapshot().policy.status, 'success');
+  assert.equal(h.controller.getSnapshot().policy.value.policy_version, policy.policy_version);
+  h.controller.dispatch({ type: 'UpdateConsent', value: true });
+  await h.controller.dispatch({ type: 'FetchPolicy' });
+  assert.equal(h.controller.getSnapshot().draft.consent, false); h.controller.pause();
+});
+
+test('only allowed events leave submission_unknown; polling cannot trigger another POST', async () => {
+  const h = harness({ addAnalysis: async (...args) => { h.calls.addAnalysis.push(args); throw new AnalysisRepositoryError(null, 'network'); } });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' });
+  h.controller.dispatch({ type: 'UpdateText', field: 'cv', value: 'replacement' });
+  h.controller.dispatch({ type: 'UpdateConsent', value: true });
+  await h.controller.dispatch({ type: 'FetchAnalysis' });
+  await h.controller.dispatch({ type: 'AddAnalysis' });
+  assert.equal(h.controller.getSnapshot().flow.reason, 'submission_unknown');
+  assert.equal(h.controller.getSnapshot().draft.cv, CV);
+  assert.equal(h.calls.addAnalysis.length, 1); assert.equal(h.calls.fetchAnalysis.length, 0);
+  h.controller.dispatch({ type: 'AcknowledgeUnknownSubmission' });
+  assert.equal(h.controller.getSnapshot().draft.consent, false);
+  h.controller.pause();
+});
+
+test('the actual lifecycle connection clears memory, removes listeners and supports StrictMode reconnect', async () => {
+  const { connectAnalysisLifecycle } = require('./features/analysis/hooks/useAnalysis.js');
+  const listeners = new Map();
+  const target = {
+    addEventListener: (type, callback) => listeners.set(type, callback),
+    removeEventListener: (type, callback) => { assert.equal(listeners.get(type), callback); listeners.delete(type); },
+  };
+  const h = harness();
+  let cleanup = connectAnalysisLifecycle(h.controller, target);
+  await h.ready();
+  let prevented = false;
+  const event = { preventDefault() { prevented = true; }, returnValue: undefined };
+  listeners.get('beforeunload')(event);
+  assert(prevented); assert.equal(event.returnValue, '');
+  listeners.get('pagehide')();
+  assert.equal(h.controller.getSnapshot().draft.cv, '');
+  assert.equal(getAnalysisContext(h.controller.getSnapshot().flow), null);
+  listeners.get('pageshow')(); await settle();
+  cleanup(); assert.equal(listeners.size, 0);
+  cleanup = connectAnalysisLifecycle(h.controller, target);
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); await settle();
+  listeners.get('pageshow')(); await settle();
+  assert.equal(h.calls.addAnalysis.length, 1); assert.equal(h.calls.fetchAnalysis.length, 1);
+  cleanup(); assert.equal(h.timers.size, 0); assert.equal(listeners.size, 0);
+  assert.equal(selectAnalysis(h.controller.getSnapshot()).hasPrivateData, false);
+});
+
+test('LoadingSpinner is decorative and respects reduced motion without inventing progress', () => {
+  const { LoadingSpinner } = require('./components/ui/LoadingSpinner.js');
+  const markup = render(React.createElement(LoadingSpinner));
+  assert(markup.includes('aria-hidden="true"'));
+  assert(markup.includes('motion-safe:animate-spin'));
+  assert(!markup.includes('progressbar')); assert(!/\d+%/.test(markup));
+});
+
+test('pagehide revokes an accepted in-flight analysis from memory without resuming its handle', async () => {
+  const { connectAnalysisLifecycle } = require('./features/analysis/hooks/useAnalysis.js');
+  const listeners = new Map();
+  const target = { addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: name => listeners.delete(name) };
+  const pending = deferred();
+  const h = harness({ fetchAnalysis: async (...args) => { h.calls.fetchAnalysis.push(args); return pending.promise; } });
+  const cleanup = connectAnalysisLifecycle(h.controller, target);
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' });
+  listeners.get('pagehide')();
+  assert(h.calls.fetchAnalysis[0][1].aborted);
+  assert.equal(selectAnalysis(h.controller.getSnapshot()).hasPrivateData, false);
+  listeners.get('pageshow')(); pending.resolve(view('completed')); await settle();
+  assert.equal(h.controller.getSnapshot().flow.status, 'initial');
+  assert.equal(getAnalysisContext(h.controller.getSnapshot().flow), null);
+  assert.equal(h.calls.addAnalysis.length, 1); assert.equal(h.calls.fetchAnalysis.length, 1);
+  assert.equal(h.timers.size, 0); cleanup();
+});
+
+test('server final failure is a terminal state and cannot be polled or submitted again implicitly', async () => {
+  const h = harness({ fetchAnalysis: async (...args) => { h.calls.fetchAnalysis.push(args); return view('failed'); } });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); await settle();
+  assert.equal(h.controller.getSnapshot().flow.status, 'failure');
+  assert.equal(h.controller.getSnapshot().flow.reason, 'server');
+  assert.equal(selectAnalysis(h.controller.getSnapshot()).canRetryPoll, false);
+  assert.equal(selectAnalysis(h.controller.getSnapshot()).canDelete, true);
+  await h.controller.dispatch({ type: 'FetchAnalysis' });
+  await h.controller.dispatch({ type: 'AddAnalysis' });
+  h.controller.pause(); h.controller.activate(); await settle();
+  assert.equal(h.calls.fetchAnalysis.length, 1); assert.equal(h.calls.addAnalysis.length, 1);
+  assert.equal(h.timers.size, 0); h.controller.pause();
+});
+
+test('finally from an old AddAnalysis cannot clear the newer submission request', async () => {
+  const old = deferred(), current = deferred();
+  const h = harness({ addAnalysis: async (...args) => {
+    h.calls.addAnalysis.push(args);
+    return h.calls.addAnalysis.length === 1 ? old.promise : current.promise;
+  } });
+  await h.ready();
+  const first = h.controller.dispatch({ type: 'AddAnalysis' });
+  h.controller.pause(); h.controller.activate();
+  h.controller.dispatch({ type: 'AcknowledgeUnknownSubmission' });
+  h.controller.dispatch({ type: 'UpdateConsent', value: true });
+  const second = h.controller.dispatch({ type: 'AddAnalysis' });
+  old.resolve(accepted); await first;
+  assert.equal(h.controller.getSnapshot().flow.step, 'submitting');
+  assert.equal(h.calls.addAnalysis.length, 2); assert.equal(h.calls.fetchAnalysis.length, 0);
+  assert.equal(h.calls.addAnalysis[1][1].aborted, false);
+  h.controller.pause(); assert(h.calls.addAnalysis[1][1].aborted);
+  current.resolve(accepted); await second;
+  assert.equal(h.controller.getSnapshot().flow.reason, 'submission_unknown');
+  assert.equal(h.calls.fetchAnalysis.length, 0);
+});
+
+test('flow factories preserve input context and the original result without mutation', () => {
+  const { analysisFlow } = require('./features/analysis/state/analysisState.js');
+  const snapshot = Object.freeze({ cv: CV, jd: JD });
+  const completed = view('completed');
+  const context = Object.freeze({ accepted, snapshot, lastView: completed });
+  const original = JSON.stringify(context);
+  for (const [factory, step] of [
+    [analysisFlow.queued, 'queued'], [analysisFlow.processing, 'processing'],
+    [analysisFlow.retrying, 'retrying'], [analysisFlow.deleting, 'deleting'],
+  ]) {
+    const flow = factory(context);
+    assert.equal(flow.status, 'loading'); assert.equal(flow.step, step);
+    assert.equal(flow.analysis, context);
+  }
+  assert.equal(analysisFlow.submitting(snapshot).snapshot, snapshot);
+  assert.equal(analysisFlow.submissionUnknown(snapshot).snapshot, snapshot);
+  assert.equal(analysisFlow.submissionUnknown(snapshot, 'Interrupted').message, 'Interrupted');
+  const success = analysisFlow.success(context, completed);
+  assert.equal(success.status, 'success');
+  assert.equal(success.analysis.lastView, completed);
+  assert.equal(success.analysis.snapshot, snapshot);
+  assert.equal(success.analysis.accepted, accepted);
+  for (const factory of [analysisFlow.pollFailed, analysisFlow.unavailable, analysisFlow.serverFailed, analysisFlow.deleteFailed]) {
+    const flow = factory(context, 'Safe message');
+    assert.equal(flow.status, 'failure'); assert.equal(flow.analysis, context);
+  }
+  assert.deepEqual(analysisFlow.initial(), { status: 'initial' });
+  assert.deepEqual(analysisFlow.initial('Notice'), { status: 'initial', message: 'Notice' });
+  assert.equal(analysisFlow.submitRejected('Rejected').message, 'Rejected');
+  assert.equal(analysisFlow.deleted().notice, 'deleted');
+  assert.equal(JSON.stringify(context), original);
+});
+
+test('emitFlow retains draft and policy through submission, polling and failed deletion', async () => {
+  const states = [view('processing'), view('pending', { code: 'LLM_READ_TIMEOUT' }), view('completed')];
+  const h = harness({
+    fetchAnalysis: async () => states.shift(),
+    deleteAnalysis: async () => { throw new AnalysisRepositoryError(403); },
+  });
+  await h.ready();
+  const original = h.controller.getSnapshot();
+  const flows = [];
+  const unsubscribe = h.controller.subscribe(() => {
+    const current = h.controller.getSnapshot();
+    assert.equal(current.draft, original.draft);
+    assert.equal(current.policy, original.policy);
+    flows.push(current.flow);
+  });
+  await h.controller.dispatch({ type: 'AddAnalysis' }); await settle();
+  await h.tick(); await h.tick();
+  assert.deepEqual(flows.map(flow => flow.status === 'loading' ? flow.step : flow.status),
+    ['submitting', 'queued', 'processing', 'retrying', 'success']);
+  const completedContext = getAnalysisContext(h.controller.getSnapshot().flow);
+  await h.controller.dispatch({ type: 'DeleteAnalysis' });
+  assert.equal(h.controller.getSnapshot().flow.reason, 'delete');
+  assert.equal(getAnalysisContext(h.controller.getSnapshot().flow), completedContext);
+  assert.equal(selectAnalysis(h.controller.getSnapshot()).screen.result.result, completedContext.lastView.result);
+  unsubscribe(); h.controller.pause();
 });

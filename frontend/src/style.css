@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* The original palette and 680px mobile boundary, shared by Tailwind utilities. */
+/* 기존 색상과 폰트를 Tailwind 공통 값으로 정의합니다. 모바일 기준은 680px입니다. */
 @theme {
   --color-page: #faf9f5;
   --color-surface: #fffefa;
@@ -12,7 +12,7 @@
   --font-editorial: Georgia, 'Times New Roman', serif;
 }
 
-/* Match the existing inclusive max-width: 680px behavior. */
+/* 기존과 동일하게 너비 680px 이하를 모바일 화면으로 처리합니다. */
 @custom-variant max-mobile (@media (max-width: 680px));
 
 @layer base {
@@ -51,7 +51,7 @@
   }
 }
 
-/* Only repeated visual patterns remain named; page-specific layout lives in JSX. */
+/* 반복되는 표시 패턴만 이름을 붙입니다. 화면별 배치는 해당 JSX에서 확인합니다. */
 @layer components {
   .page-width { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
   .eyebrow { @apply mb-4 text-[11px] font-[650] tracking-[.16em] text-[#587360]; }

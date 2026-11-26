@@ -1,7 +1,8 @@
-import type { AnalysisPolicy, Evidence, MatchResult, SubmittedSnapshot } from './analysisTypes';
+// 정책 문구 표시, 입력 검사와 원문 근거 검증입니다. 원문의 문자와 줄바꿈은 바꾸지 않습니다.
+import type { AnalysisPolicy, Evidence, MatchResult, SubmittedSnapshot } from '../models/analysisTypes';
 
-// Faithful English renderings of the current backend's Korean policy/templates.
-// Unknown policy text is not silently replaced with an old consent notice.
+// 현재 서버의 한국어 정책과 안내문을 의미가 같은 영어 문구로 표시합니다.
+// 알 수 없는 정책을 과거 동의 문구로 대체하지 않습니다.
 const translations: Record<string, string> = {
   'CV와 JD 원문이 비교 분석을 위해 Google Gemini API로 전송됩니다. 입력과 결과는 지정된 기간 동안만 임시 보관하며 영구 저장하지 않습니다.': 'Your CV and job description are sent to Google Gemini for comparison. Inputs and results are kept temporarily for the stated period, not saved permanently.',
   'Google Gemini의 데이터 사용·보관은 계정·서비스 이용 조건에 따라 달라집니다. 무보관이나 학습 제외를 보장하지 않습니다. 외부 전송은 삭제 요청으로 취소할 수 없습니다.': 'Google Gemini’s use and retention of data depend on the account and service terms. Zero retention and exclusion from training are not guaranteed. Deleting your analysis cannot undo an external transfer.',
@@ -18,16 +19,18 @@ export function englishText(text: string): string | null {
   if (translations[text]) return translations[text];
   const question = '공고의 다음 요건에 해당하는 경험이 있나요? 있다면 실제 업무와 범위를 확인해주세요: ';
   if (text.startsWith(question)) return `Do you have experience relevant to this requirement? If so, confirm the actual work and scope: ${text.slice(question.length)}`;
-  // Server/user content in English is preserved; no automatic rewriting or invented translation.
+  // 영어 원문은 그대로 사용합니다. 자동 재작성이나 임의 번역은 하지 않습니다.
   return /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af\u3040-\u30ff\u3400-\u9fff]/u.test(text) ? null : text;
 }
 export function supportedPolicy(policy: AnalysisPolicy): boolean {
   return [policy.notice, policy.provider_retention_notice, policy.deletion_notice].every(text => englishText(text) !== null);
 }
+// 브라우저의 UTF-16 길이가 아니라 Unicode code point 기준으로 정확한 원문 범위를 검사합니다.
 export function matchingEvidence(source: string, span: Evidence): boolean {
   const points = Array.from(source);
   return Number.isSafeInteger(span.start) && Number.isSafeInteger(span.end) && span.start >= 0 && span.end > span.start && span.end <= points.length && points.slice(span.start, span.end).join('') === span.quote;
 }
+// 원문은 변경하지 않고 문자 수, 인코딩과 전송 크기 제한만 확인합니다.
 export function inputProblem(cv: string, jd: string, policy: AnalysisPolicy): string | null {
   for (const [name, text] of [['CV', cv], ['job description', jd]]) {
     const points = Array.from(text);

@@ -14,7 +14,7 @@ const variants: Record<ButtonVariant, string> = {
   dangerText: 'border-transparent bg-transparent text-[#843f36] underline underline-offset-4 enabled:hover:bg-transparent',
 };
 
-// Like a shared Flutter button widget: native events and accessibility props pass through.
+// Flutter의 공통 버튼 Widget에 해당합니다. 기본 이벤트, 접근성 속성과 ref를 실제 버튼에 전달합니다.
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = 'primary', size = 'default', type = 'button', className = '', ...props },
   ref,

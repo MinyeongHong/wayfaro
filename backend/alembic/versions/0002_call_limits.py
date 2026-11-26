@@ -1,6 +1,6 @@
 """Independent request-frequency events and conservatively charged LLM attempts."""
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 from sqlalchemy.dialects.postgresql import UUID
 
 revision = "call_limits"

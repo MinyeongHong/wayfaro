@@ -1,5 +1,6 @@
-import type { Assessment, Requirement, SubmittedSnapshot, Suggestion } from '../../analysisTypes';
-import { englishText } from '../../analysisText';
+// 요구사항 하나의 판정, 근거와 다음 행동을 표시합니다. 원본 CV나 분석 결과를 수정하지 않습니다.
+import type { Assessment, Requirement, SubmittedSnapshot, Suggestion } from '../models/analysisTypes';
+import { englishText } from '../utils/analysisText';
 import { EvidenceList } from './EvidenceList';
 
 type RequirementCardProps = {

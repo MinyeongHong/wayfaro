@@ -1,3 +1,4 @@
+// CV/JD 공통 입력 Widget입니다. 값은 부모가 소유하고 변경을 callback으로 알립니다.
 type DocumentInputProps = {
   name: 'cv' | 'jd';
   label: string;

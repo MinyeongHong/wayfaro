@@ -1,5 +1,5 @@
-// Uses existing direct dependencies (TypeScript/React) and Node's test runner.
-// Compilation contains source code only; all document fixtures are synthetic.
+// 기존 TypeScript/React 의존성과 Node 기본 테스트 실행기를 사용합니다.
+// 소스만 임시 폴더에 변환하며, 테스트 문서는 모두 합성 데이터입니다.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -19,7 +19,7 @@ try {
       const relative = path.relative(path.join(root, 'src'), source).replace(/\.tsx?$/, '.js');
       const destination = path.join(output, relative);
       fs.mkdirSync(path.dirname(destination), { recursive: true });
-      const text = relative === 'config.js' ? "export const API = 'https://api.example.test';" : fs.readFileSync(source, 'utf8');
+      const text = relative === 'core/config.js' ? "export const API = 'https://api.example.test';" : fs.readFileSync(source, 'utf8');
       const result = ts.transpileModule(text, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true }, fileName: source });
       fs.writeFileSync(destination, result.outputText);
     }

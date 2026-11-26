@@ -1,5 +1,7 @@
+// 삭제 확인창입니다. 삭제 호출은 부모에 위임하고 focus, Escape와 진행 중 버튼 상태를 관리합니다.
 import { useEffect, useRef } from 'react';
-import { Button } from '../ui/Button';
+import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
+import { Button } from '../../../components/ui/Button';
 
 type DeleteAnalysisDialogProps = {
   busy: boolean;
@@ -12,6 +14,7 @@ export function DeleteAnalysisDialog({ busy, error, onCancel, onDelete }: Delete
   const dialog = useRef<HTMLDialogElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
 
+  // 열 때 취소 버튼으로 focus를 이동하고 닫힐 때 이전 요소로 복원합니다.
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const element = dialog.current;
@@ -46,6 +49,7 @@ export function DeleteAnalysisDialog({ busy, error, onCancel, onDelete }: Delete
           {error ? 'Close confirmation' : 'Keep analysis'}
         </Button>
         <Button variant="danger" disabled={busy} onClick={onDelete}>
+          {busy && <LoadingSpinner />}
           {busy ? 'Deleting…' : 'Delete analysis'}
         </Button>
       </div>

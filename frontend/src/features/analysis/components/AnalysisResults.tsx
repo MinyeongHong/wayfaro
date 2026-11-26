@@ -1,12 +1,13 @@
+// 분석 결과 Widget입니다. 필터는 화면 표시만 바꾸며 원래 판정과 집계는 유지합니다.
 import { useEffect, useRef, useState } from 'react';
-import type { MatchResult, SubmittedSnapshot } from '../../analysisTypes';
-import { englishText } from '../../analysisText';
+import type { MatchResult, SubmittedSnapshot } from '../models/analysisTypes';
+import { englishText } from '../utils/analysisText';
 import { EvidenceList } from './EvidenceList';
 import { RequirementCard } from './RequirementCard';
 
 type RequirementFilter = 'all' | 'UNVERIFIED' | 'MATCHED';
 
-// A display-only selection: preserve the server's order, objects and assessments.
+// 표시할 항목만 고릅니다. 서버의 원래 순서, 객체와 판정은 변경하지 않습니다.
 export function filterRequirements(result: MatchResult, filter: RequirementFilter) {
   return result.requirements.filter(requirement => filter === 'all'
     || result.assessments.some(item => item.requirement_id === requirement.id && item.status === filter));

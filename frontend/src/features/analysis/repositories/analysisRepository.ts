@@ -1,11 +1,13 @@
-import { API } from './config';
-import type { AnalysisAccepted, AnalysisPolicy, AnalysisView, Evidence, MatchResult } from './analysisTypes';
+// Repository 역할입니다. HTTP, 쿠키/CSRF 및 서버 응답의 구조 검증을 한곳에서 처리합니다.
+import { API } from '../../../core/config';
+import type { AnalysisAccepted, AnalysisPolicy, AnalysisView, Evidence, MatchResult } from '../models/analysisTypes';
 
-export class AnalysisApiError extends Error {
+export class AnalysisRepositoryError extends Error {
   constructor(public status: number | null, public kind: 'http' | 'network' | 'invalid' = 'http') {
     super(kind === 'invalid' ? 'The server returned an unsupported response.' : status === null ? 'The connection was interrupted.' : `Request failed (HTTP ${status}).`);
   }
 }
+
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const string = (value: unknown): value is string => typeof value === 'string';
 const strings = (value: unknown): value is string[] => Array.isArray(value) && value.every(string);
@@ -16,6 +18,7 @@ const statuses = ['pending', 'processing', 'completed', 'failed'];
 const id = (value: unknown): value is string => string(value) && /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(value);
 const date = (value: unknown): value is string => string(value) && Number.isFinite(Date.parse(value));
 
+// 판정 종류, 요구사항별 대응, 근거와 집계의 구조를 검사합니다. 원문 일치 검증은 Controller가 수행합니다.
 function validResult(value: unknown): value is MatchResult {
   if (!record(value) || value.schema_version !== '1' || value.score !== null || value.work_eligibility !== 'NOT_ASSESSED' || !['gemini', 'openai'].includes(String(value.provider)) || !string(value.model) || value.prompt_version !== '1' || !strings(value.limitations)) return false;
   if (!Array.isArray(value.requirements) || !value.requirements.every(item => record(item) && string(item.id) && string(item.text) && ['REQUIRED', 'PREFERRED', 'UNSPECIFIED'].includes(String(item.importance)) && evidenceList(item.jd_evidence) && item.jd_evidence.length > 0)) return false;
@@ -36,37 +39,41 @@ function validView(value: unknown): value is AnalysisView {
   return record(value) && id(value.analysis_id) && id(value.task_id) && statuses.includes(String(value.status)) && date(value.expires_at) && (value.error === null || record(value.error) && Object.values(value.error).every(string)) && (value.result === null || validResult(value.result)) && (value.status !== 'completed' || validResult(value.result));
 }
 
+// 기존 익명 세션의 CSRF 쿠키를 읽습니다. 값 자체를 로그나 저장소에 남기지 않습니다.
 export function csrfCookie(): string | undefined {
   const entry = document.cookie.split(';').map(part => part.trim()).find(part => part.startsWith('wayfaro_cv_csrf='));
   const value = entry?.slice('wayfaro_cv_csrf='.length);
   return value && /^[A-Za-z0-9_-]{20,200}$/.test(value) ? value : undefined;
 }
+// 쿠키를 포함하고 캐시를 막습니다. 통신 실패는 원본 예외 대신 안전한 오류로 전달합니다.
 async function send<T>(path: string, signal: AbortSignal, validate: (value: unknown) => value is T, options: RequestInit = {}): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${API}/api/v1${path}`, { ...options, credentials: 'include', cache: 'no-store', signal });
   } catch {
-    // No original fetch exception, request URL, document or response is retained.
-    throw new AnalysisApiError(null, 'network');
+    // 원본 통신 예외, 요청 주소, 문서와 응답 내용은 오류 객체에 보관하지 않습니다.
+    throw new AnalysisRepositoryError(null, 'network');
   }
-  if (!response.ok) throw new AnalysisApiError(response.status);
+  if (!response.ok) throw new AnalysisRepositoryError(response.status);
   let value: unknown;
-  try { value = await response.json(); } catch { throw new AnalysisApiError(response.status, 'invalid'); }
-  if (!validate(value)) throw new AnalysisApiError(response.status, 'invalid');
+  try { value = await response.json(); } catch { throw new AnalysisRepositoryError(response.status, 'invalid'); }
+  if (!validate(value)) throw new AnalysisRepositoryError(response.status, 'invalid');
   return value;
 }
-export const analysisApi = {
-  policy: (signal: AbortSignal) => send('/analyses/policy', signal, validPolicy),
-  create: (body: { cv_text: string; jd_text: string; consent: true; policy_version: string }, signal: AbortSignal, csrf?: string) => send('/analyses', signal, validAccepted, {
+// 제출/조회/삭제는 각각 하나의 HTTP 요청입니다. 이곳에서 POST를 자동 재시도하지 않습니다.
+export const analysisRepository = {
+  getPolicy: (signal: AbortSignal) => send('/analyses/policy', signal, validPolicy),
+  addAnalysis: (body: { cv_text: string; jd_text: string; consent: true; policy_version: string }, signal: AbortSignal, csrf?: string) => send('/analyses', signal, validAccepted, {
     method: 'POST', headers: { 'Content-Type': 'application/json', ...(csrf ? { 'X-CSRF-Token': csrf } : {}) }, body: JSON.stringify(body),
   }),
-  read: (analysisId: string, signal: AbortSignal) => send(`/analyses/${encodeURIComponent(analysisId)}`, signal, validView),
-  remove: async (analysisId: string, csrf: string, signal: AbortSignal) => {
+  fetchAnalysis: (analysisId: string, signal: AbortSignal) => send(`/analyses/${encodeURIComponent(analysisId)}`, signal, validView),
+  deleteAnalysis: async (analysisId: string, csrf: string, signal: AbortSignal) => {
     let response: Response;
     try {
       response = await fetch(`${API}/api/v1/analyses/${encodeURIComponent(analysisId)}`, { method: 'DELETE', headers: { 'X-CSRF-Token': csrf }, credentials: 'include', cache: 'no-store', signal });
-    } catch { throw new AnalysisApiError(null, 'network'); }
-    if (response.status !== 204) throw new AnalysisApiError(response.status);
+    } catch { throw new AnalysisRepositoryError(null, 'network'); }
+    if (response.status !== 204) throw new AnalysisRepositoryError(response.status);
   },
 };
-export type AnalysisApi = typeof analysisApi;
+
+export type AnalysisRepository = typeof analysisRepository;
