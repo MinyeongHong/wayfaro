@@ -71,16 +71,16 @@ def test_crashed_reservation_stays_charged_and_window_is_rolling(sessions, monke
     assert reserve(budget)
 
 
-def test_worker_retry_charges_each_stage_each_http_attempt(private_client, sessions):
+def test_worker_retry_charges_each_single_http_attempt(private_client, sessions):
     created = create(private_client)
     requests = []
     budget = PostgresCallBudget(sessions)
     def handler(request):
         requests.append(request)
-        if len(requests) == 2:
+        if len(requests) == 1:
             return httpx.Response(503)
         return httpx.Response(200, json=mock_response(
-            extraction_data() if len(requests) in (1, 3) else comparison_data()))
+            {"extraction": extraction_data(), "comparison": comparison_data()}))
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         llm = GeminiMatchLLM(client, budget=budget)
         process(sessions, llm)
@@ -91,7 +91,7 @@ def test_worker_retry_charges_each_stage_each_http_attempt(private_client, sessi
         process(sessions, llm)
     assert private_client.get(created['status_url']).json()['status'] == 'completed'
     with sessions() as db:
-        assert db.scalar(select(func.count()).select_from(LLMCallReservation)) == len(requests) == 4
+        assert db.scalar(select(func.count()).select_from(LLMCallReservation)) == len(requests) == 2
 
 
 def test_exhaustion_blocks_http_but_not_owned_read_delete(private_client, sessions, monkeypatch):

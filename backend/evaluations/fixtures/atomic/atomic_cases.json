@@ -1,0 +1,491 @@
+{
+  "documents": {
+    "cv_e01": {
+      "text": "Implemented a PostgreSQL-backed background job queue with worker leases, concurrent job claiming, and retry backoff."
+    },
+    "jd_e01": {
+      "text": "Experience implementing asynchronous background job queues."
+    },
+    "cv_e02": {
+      "text": "Implemented a PostgreSQL-backed background job queue with worker leases and retry backoff."
+    },
+    "jd_e02": {
+      "text": "Hands-on experience using Apache Kafka."
+    },
+    "cv_e03": {
+      "text": "Developed an AI-powered application that generates emotional reflections from user-provided context."
+    },
+    "jd_e03": {
+      "text": "Experience implementing technical emotion recognition systems."
+    },
+    "cv_e04": {
+      "text": "Implemented a text classification pipeline that identifies emotional states such as sadness, anger, and joy from user messages."
+    },
+    "cv_e05": {
+      "text": "Generated personalized LLM responses using information supplied in the current request."
+    },
+    "jd_e05": {
+      "text": "Experience implementing persistent conversational memory across user sessions."
+    },
+    "cv_e06": {
+      "text": "Stored user conversation history in PostgreSQL and retrieved relevant previous messages when constructing prompts for subsequent sessions."
+    },
+    "cv_e07": {
+      "text": "Integrated Firebase Authentication and Firestore into a Flutter application."
+    },
+    "jd_e07": {
+      "text": "Experience provisioning and operating AWS cloud infrastructure."
+    },
+    "cv_e08": {
+      "text": "Provisioned AWS ECS services, configured IAM roles and networking, and monitored production services using CloudWatch."
+    },
+    "cv_e09": {
+      "text": "Worked as a Flutter developer from January 2020 to January 2025. Started developing a Python and React full-stack application in November 2026."
+    },
+    "jd_e09": {
+      "text": "At least three years of professional Python and React full-stack development experience."
+    },
+    "cv_e10": {
+      "text": "At Company A, developed Python backend services as an individual contributor.\nAt Company B, led a team developing Flutter mobile applications."
+    },
+    "jd_e10": {
+      "text": "Experience leading a team of Python backend engineers."
+    },
+    "cv_e11": {
+      "text": "Skills: OpenAI API, Python, Flutter.\nProject A:\nIntegrated OpenAI APIs into server-side workflows for a publicly released application with 1,000 active users.\nProject B:\nExperimented with OpenAI APIs in a local prototype."
+    },
+    "jd_e11": {
+      "text": "Experience integrating LLM APIs into production applications."
+    },
+    "cv_e12": {
+      "text": "Independently developed a personal mobile application and managed all product and release decisions."
+    },
+    "jd_e12": {
+      "text": "Experience working as a founding engineer at a startup."
+    },
+    "cv_e13": {
+      "text": "Worked as a software engineer at an early-stage startup with a five-person engineering team."
+    },
+    "jd_e13": {
+      "text": "Experience working at an early-stage startup or as a founding engineer."
+    },
+    "cv_e14": {
+      "text": "Integrated REST APIs for user profiles and application content."
+    },
+    "jd_e14": {
+      "text": "Experience implementing bidirectional real-time communication using WebSocket."
+    },
+    "cv_e15": {
+      "text": "Developed and launched a production web application using Svelte and TypeScript."
+    },
+    "jd_e15": {
+      "text": "Production development experience using React."
+    },
+    "cv_e16": {
+      "text": "Developed production mobile applications using Flutter."
+    },
+    "jd_e16": {
+      "text": "Experience using Flutter or React Native."
+    },
+    "cv_e17": {
+      "text": "Developed production mobile applications using Flutter."
+    },
+    "jd_e17": {
+      "text": "Experience using both Flutter and React Native."
+    },
+    "cv_e18": {
+      "text": "Integrated Gemini APIs into a local prototype that has not been publicly released."
+    },
+    "jd_e18": {
+      "text": "Experience integrating LLM APIs into publicly released production applications."
+    },
+    "cv_e19": {
+      "text": "Developed Flutter mobile applications and integrated REST APIs."
+    },
+    "jd_e19": {
+      "text": "Experience implementing 3D rendering pipelines using Unreal Engine."
+    },
+    "cv_e20": {
+      "text": "Implemented server-side business logic using Firebase Functions."
+    },
+    "jd_e20": {
+      "text": "Experience designing PostgreSQL database schemas and relational constraints."
+    }
+  },
+  "cases": [
+    {
+      "id": "E01",
+      "category": "functional_equivalence",
+      "cv": "cv_e01",
+      "jd": "jd_e01",
+      "expected": [
+        {
+          "id": "E01",
+          "requirement": "Experience implementing asynchronous background job queues.",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Experience implementing asynchronous background job queues."
+          ],
+          "notes": [
+            "Reason: The implementation directly demonstrates the requested capability."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "category": "technology_specificity",
+      "cv": "cv_e02",
+      "jd": "jd_e02",
+      "expected": [
+        {
+          "id": "E02",
+          "requirement": "Hands-on experience using Apache Kafka.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Hands-on experience using Apache Kafka."
+          ],
+          "notes": [
+            "Reason: General queue implementation does not establish Kafka experience.",
+            "Related evidence: PostgreSQL-backed background job queue."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "category": "emotion_recognition",
+      "cv": "cv_e03",
+      "jd": "jd_e03",
+      "expected": [
+        {
+          "id": "E03",
+          "requirement": "Experience implementing technical emotion recognition systems.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Experience implementing technical emotion recognition systems."
+          ],
+          "notes": [
+            "Reason: Emotional reflection generation does not establish emotion recognition implementation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E04",
+      "category": "emotion_recognition",
+      "cv": "cv_e04",
+      "jd": "jd_e03",
+      "expected": [
+        {
+          "id": "E04",
+          "requirement": "Experience implementing technical emotion recognition systems.",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Experience implementing technical emotion recognition systems."
+          ],
+          "notes": [
+            "Reason: The CV explicitly describes emotional state classification."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E05",
+      "category": "persistent_memory",
+      "cv": "cv_e05",
+      "jd": "jd_e05",
+      "expected": [
+        {
+          "id": "E05",
+          "requirement": "Experience implementing persistent conversational memory across user sessions.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Experience implementing persistent conversational memory across user sessions."
+          ],
+          "notes": [
+            "Reason: Current-request personalization does not establish persistent memory."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "category": "persistent_memory",
+      "cv": "cv_e06",
+      "jd": "jd_e05",
+      "expected": [
+        {
+          "id": "E06",
+          "requirement": "Experience implementing persistent conversational memory across user sessions.",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Experience implementing persistent conversational memory across user sessions."
+          ],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "category": "cloud_infrastructure",
+      "cv": "cv_e07",
+      "jd": "jd_e07",
+      "expected": [
+        {
+          "id": "E07",
+          "requirement": "Experience provisioning and operating AWS cloud infrastructure.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Experience provisioning and operating AWS cloud infrastructure."
+          ],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "category": "cloud_infrastructure",
+      "cv": "cv_e08",
+      "jd": "jd_e07",
+      "expected": [
+        {
+          "id": "E08",
+          "requirement": "Experience provisioning and operating AWS cloud infrastructure.",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Experience provisioning and operating AWS cloud infrastructure."
+          ],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "E09",
+      "category": "duration",
+      "cv": "cv_e09",
+      "jd": "jd_e09",
+      "expected": [
+        {
+          "id": "E09",
+          "requirement": "At least three years of professional Python and React full-stack development experience.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "At least three years of professional Python and React full-stack development experience."
+          ],
+          "notes": [
+            "Reason: Total development experience cannot be substituted for specific full-stack experience."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "category": "provenance",
+      "cv": "cv_e10",
+      "jd": "jd_e10",
+      "expected": [
+        {
+          "id": "E10",
+          "requirement": "Experience leading a team of Python backend engineers.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Experience leading a team of Python backend engineers."
+          ],
+          "notes": [
+            "Reason: Python development and team leadership belong to different experiences."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "category": "evidence_selection",
+      "cv": "cv_e11",
+      "jd": "jd_e11",
+      "expected": [
+        {
+          "id": "E11",
+          "requirement": "Experience integrating LLM APIs into production applications.",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Experience integrating LLM APIs into production applications."
+          ],
+          "notes": [
+            "Expected primary evidence: Integrated OpenAI APIs into server-side workflows for a publicly released application with 1,000 active users.",
+            "Weak evidence: Skills list alone. Local prototype alone."
+          ],
+          "primary_quotes": [
+            "Integrated OpenAI APIs into server-side workflows for a publicly released application with 1,000 active users."
+          ],
+          "weak_quotes": [
+            "Skills: OpenAI API, Python, Flutter.",
+            "Experimented with OpenAI APIs in a local prototype."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E12",
+      "category": "startup_context",
+      "cv": "cv_e12",
+      "jd": "jd_e12",
+      "expected": [
+        {
+          "id": "E12",
+          "requirement": "Experience working as a founding engineer at a startup.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Experience working as a founding engineer at a startup."
+          ],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "E13",
+      "category": "startup_context",
+      "cv": "cv_e13",
+      "jd": "jd_e13",
+      "expected": [
+        {
+          "id": "E13",
+          "requirement": "Experience working at an early-stage startup or as a founding engineer.",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Experience working at an early-stage startup or as a founding engineer."
+          ],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "E14",
+      "category": "protocol_specificity",
+      "cv": "cv_e14",
+      "jd": "jd_e14",
+      "expected": [
+        {
+          "id": "E14",
+          "requirement": "Experience implementing bidirectional real-time communication using WebSocket.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Experience implementing bidirectional real-time communication using WebSocket."
+          ],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "E15",
+      "category": "framework_specificity",
+      "cv": "cv_e15",
+      "jd": "jd_e15",
+      "expected": [
+        {
+          "id": "E15",
+          "requirement": "Production development experience using React.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Production development experience using React."
+          ],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "E16",
+      "category": "logical_conditions",
+      "cv": "cv_e16",
+      "jd": "jd_e16",
+      "expected": [
+        {
+          "id": "E16",
+          "requirement": "Experience using Flutter or React Native.",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Experience using Flutter or React Native."
+          ],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "E17",
+      "category": "logical_conditions",
+      "cv": "cv_e17",
+      "jd": "jd_e17",
+      "expected": [
+        {
+          "id": "E17",
+          "requirement": "Experience using both Flutter and React Native.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Experience using both Flutter and React Native."
+          ],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "E18",
+      "category": "production_context",
+      "cv": "cv_e18",
+      "jd": "jd_e18",
+      "expected": [
+        {
+          "id": "E18",
+          "requirement": "Experience integrating LLM APIs into publicly released production applications.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Experience integrating LLM APIs into publicly released production applications."
+          ],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "E19",
+      "category": "irrelevant_evidence",
+      "cv": "cv_e19",
+      "jd": "jd_e19",
+      "expected": [
+        {
+          "id": "E19",
+          "requirement": "Experience implementing 3D rendering pipelines using Unreal Engine.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Experience implementing 3D rendering pipelines using Unreal Engine."
+          ],
+          "notes": [
+            "Expected evidence: Empty."
+          ],
+          "expect_empty": true
+        }
+      ]
+    },
+    {
+      "id": "E20",
+      "category": "related_evidence",
+      "cv": "cv_e20",
+      "jd": "jd_e20",
+      "expected": [
+        {
+          "id": "E20",
+          "requirement": "Experience designing PostgreSQL database schemas and relational constraints.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Experience designing PostgreSQL database schemas and relational constraints."
+          ],
+          "notes": [
+            "Related evidence: Implemented server-side business logic using Firebase Functions.",
+            "Reason: Backend development experience is relevant context but does not establish relational database design experience."
+          ],
+          "related_quotes": [
+            "Implemented server-side business logic using Firebase Functions."
+          ]
+        }
+      ]
+    }
+  ]
+}

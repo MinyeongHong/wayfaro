@@ -28,7 +28,7 @@ export interface MatchResult {
   schema_version: '1'; requirements: Requirement[]; assessments: Assessment[];
   excluded_eligibility_evidence: Evidence[]; cv_suggestions: Suggestion[];
   matched_count: number; unverified_count: number; score: null; work_eligibility: 'NOT_ASSESSED';
-  limitations: string[]; provider: 'openai' | 'gemini'; model: string; prompt_version: '1';
+  limitations: string[]; provider: 'openai' | 'gemini'; model: string; prompt_version: '1' | '2' | '3';
 }
 export type AnalysisStatus = 'pending' | 'processing' | 'completed' | 'failed';
 export interface AnalysisAccepted {

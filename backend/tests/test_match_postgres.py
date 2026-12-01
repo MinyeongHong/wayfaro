@@ -1,5 +1,6 @@
 """Live PostgreSQL with mocked LLM; separate from optional paid provider smoke test."""
 import uuid
+import pytest
 from datetime import timedelta
 from concurrent.futures import ThreadPoolExecutor
 
@@ -92,7 +93,7 @@ def test_delete_while_running_does_not_resurrect(private_client, sessions):
             return response
     llm = Deleting()
     process(sessions, llm)
-    assert llm.calls == ["Extraction"]
+    assert llm.calls == ["MatchingSelection"]
     with sessions() as db:
         assert db.scalar(select(func.count()).select_from(CVMatchAnalysis)) == 0
         assert db.get(BackgroundJob, uuid.UUID(created["task_id"])).status == "failed"
@@ -114,7 +115,7 @@ def test_expiry_after_provider_call_discards_result(private_client, sessions):
     class Expiring(MockLLM):
         def generate(self, schema, instruction, document):
             result = super().generate(schema, instruction, document)
-            if len(self.calls) == 2:
+            if len(self.calls) == 1:
                 with sessions.begin() as db:
                     db.get(CVMatchAnalysis, uuid.UUID(created["analysis_id"])).expires_at = now(db) - timedelta(seconds=1)
             return result
@@ -226,11 +227,13 @@ def test_old_pending_consent_never_sends_documents_to_gemini(private_client, ses
         assert analysis.cv_text == CV and analysis.jd_text == JD
 
 
-def test_old_completed_openai_analysis_can_be_read_without_rewriting(private_client, sessions):
+@pytest.mark.parametrize("version", ["1", "2", "3"])
+def test_old_completed_openai_analysis_can_be_read_without_rewriting(private_client, sessions, version):
     from app.services.matching.pipeline import run_match
     created = create(private_client)
     old_result = run_match(CV, JD, MockLLM()).model_dump(mode="json")
     old_result["provider"] = "openai"
+    old_result["prompt_version"] = version
     with sessions.begin() as db:
         analysis = db.get(CVMatchAnalysis, uuid.UUID(created["analysis_id"]))
         analysis.policy_version, analysis.result = "cv-match-1", old_result
@@ -238,18 +241,16 @@ def test_old_completed_openai_analysis_can_be_read_without_rewriting(private_cli
     response = private_client.get(created["status_url"])
     assert response.status_code == 200
     assert response.json()["result"]["provider"] == "openai"
+    assert response.json()["result"]["prompt_version"] == version
 
 
 def test_http_diagnostics_reach_private_result_and_safe_worker_log(private_client, sessions, caplog):
     import httpx
     from app.services.matching.llm import GeminiMatchLLM
-    from test_match_engine import extraction_data, mock_response
     created = create(private_client)
     calls = []
     def handler(request):
         calls.append(request)
-        if len(calls) == 1:
-            return httpx.Response(200, json=mock_response(extraction_data()))
         return httpx.Response(400, text=f"{CV} {JD} mock-key PRIVATE_PROVIDER_BODY")
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         from app.services.llm_budget import PostgresCallBudget
@@ -260,8 +261,8 @@ def test_http_diagnostics_reach_private_result_and_safe_worker_log(private_clien
     assert response.json()["status"] == "failed"
     assert error["code"] == "LLM_HTTP_ERROR"
     assert error["http_status"] == "400" and error["error_type"] == "HTTP_BAD_REQUEST"
-    assert error["stage"] == "comparison"
-    assert "http_status=400" in caplog.text and "stage=comparison" in caplog.text
+    assert "stage" not in error and len(calls) == 1
+    assert "http_status=400" in caplog.text
     for private in (CV, JD, "mock-key", "PRIVATE_PROVIDER_BODY"):
         assert private not in caplog.text and private not in response.text
 
@@ -289,3 +290,20 @@ def test_lease_expiring_during_result_flush_rolls_back(private_client, sessions)
     with sessions() as db:
         assert db.get(CVMatchAnalysis, analysis_id).result is None
         assert db.get(BackgroundJob, task_id).status == 'processing'
+
+
+def test_invalid_evidence_id_never_publishes_partial_result(private_client, sessions, caplog):
+    from test_match_engine import comparison_data
+    created = create(private_client)
+    data = comparison_data()
+    # A valid first assessment must not be saved when a later assessment has an invalid ID.
+    data["assessments"][1]["cv_evidence_ids"] = ["cv_unknown"]
+    process(sessions, MockLLM(comparison=data))
+    response = private_client.get(created["status_url"]).json()
+    assert response["status"] == "pending" and response["result"] is None
+    assert response["error"]["code"] == "EVIDENCE_UNKNOWN_ID"
+    assert response["error"]["stage"] == "comparison"
+    with sessions() as db:
+        analysis = db.get(CVMatchAnalysis, uuid.UUID(created["analysis_id"]))
+        assert analysis.result is None
+    assert CV not in caplog.text and JD not in caplog.text and "cv_unknown" not in caplog.text

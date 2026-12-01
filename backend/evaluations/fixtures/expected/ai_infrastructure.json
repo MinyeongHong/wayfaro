@@ -1,0 +1,86 @@
+[
+  {
+    "id": "B01",
+    "requirement": "At least three years of professional Python and React full-stack development experience.",
+    "importance": "required",
+    "expected_status": "UNVERIFIED"
+  },
+  {
+    "id": "B02",
+    "requirement": "Hands-on experience implementing and operating Apache Kafka in production.",
+    "importance": "required",
+    "expected_status": "UNVERIFIED"
+  },
+  {
+    "id": "B03",
+    "requirement": "Experience managing Kubernetes clusters.",
+    "importance": "required",
+    "expected_status": "UNVERIFIED"
+  },
+  {
+    "id": "B04",
+    "requirement": "Experience provisioning and managing AWS infrastructure.",
+    "importance": "required",
+    "expected_status": "UNVERIFIED"
+  },
+  {
+    "id": "B05",
+    "requirement": "Experience implementing bidirectional real-time communication using WebSocket.",
+    "importance": "required",
+    "expected_status": "UNVERIFIED"
+  },
+  {
+    "id": "B06",
+    "requirement": "Experience developing emotion classification systems that identify emotional states from text, audio, or video.",
+    "importance": "required",
+    "expected_status": "UNVERIFIED"
+  },
+  {
+    "id": "B07",
+    "requirement": "Experience implementing persistent conversational memory that retrieves information from previous user sessions.",
+    "importance": "required",
+    "expected_status": "UNVERIFIED"
+  },
+  {
+    "id": "B08",
+    "requirement": "Experience developing production applications using Next.js.",
+    "importance": "required",
+    "expected_status": "UNVERIFIED"
+  },
+  {
+    "id": "B09",
+    "requirement": "Experience integrating LLM APIs into publicly released production applications.",
+    "importance": "required",
+    "expected_status": "MATCHED"
+  },
+  {
+    "id": "B10",
+    "requirement": "Experience designing PostgreSQL database schemas and migrations.",
+    "importance": "required",
+    "expected_status": "MATCHED"
+  },
+  {
+    "id": "B11",
+    "requirement": "Experience developing 3D applications using Unity.",
+    "importance": "preferred",
+    "expected_status": "UNVERIFIED"
+  },
+  {
+    "id": "B12",
+    "requirement": "Experience integrating text-to-speech APIs.",
+    "importance": "preferred",
+    "expected_status": "UNVERIFIED"
+  },
+  {
+    "id": "B13",
+    "requirement": "Experience working at an early-stage startup.",
+    "importance": "preferred",
+    "expected_status": "MATCHED"
+  },
+  {
+    "id": "B14",
+    "requirement": "Experience developing production Flutter applications.",
+    "importance": "preferred",
+    "expected_status": "MATCHED"
+  }
+]

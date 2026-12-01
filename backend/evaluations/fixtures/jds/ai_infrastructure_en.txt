@@ -1,0 +1,21 @@
+# Senior AI Infrastructure Engineer
+
+## Required Qualifications
+
+- At least three years of professional Python and React full-stack development experience.
+- Hands-on experience implementing and operating Apache Kafka in production.
+- Experience managing Kubernetes clusters.
+- Experience provisioning and managing AWS infrastructure.
+- Experience implementing bidirectional real-time communication using WebSocket.
+- Experience developing emotion classification systems that identify emotional states from text, audio, or video.
+- Experience implementing persistent conversational memory that retrieves information from previous user sessions.
+- Experience developing production applications using Next.js.
+- Experience integrating LLM APIs into publicly released production applications.
+- Experience designing PostgreSQL database schemas and migrations.
+
+## Preferred Qualifications
+
+- Experience developing 3D applications using Unity.
+- Experience integrating text-to-speech APIs.
+- Experience working at an early-stage startup.
+- Experience developing production Flutter applications.

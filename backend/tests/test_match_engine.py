@@ -10,8 +10,10 @@ from fastapi.testclient import TestClient
 from app.config import settings
 from app.main import app
 from app.services.matching.llm import MatchError, GeminiMatchLLM
-from app.services.matching.pipeline import run_match
-from app.services.matching.schemas import AnalysisCreate, Comparison, Extraction, MatchResult
+from app.services.matching.pipeline import run_match, verify_evidence
+from app.services.matching.evidence_units import build_units
+from app.services.matching.schemas import Evidence
+from app.services.matching.schemas import AnalysisCreate, Comparison, Extraction, MatchingSelection, MatchResult
 
 CV = "Built Python services for a small team.\r\nWorked with café 🚀 projects."
 JD = "Required: Python services. Preferred: SQL. Work authorization required."
@@ -40,15 +42,15 @@ def assert_generation_schema(local, transmitted):
 
 def extraction_data():
     return {"requirements": [
-        {"id": "r1", "text": "Python services", "importance": "REQUIRED", "jd_evidence": [span(JD, "Python services")]},
-        {"id": "r2", "text": "SQL", "importance": "PREFERRED", "jd_evidence": [span(JD, "SQL")]}],
-        "excluded_eligibility_evidence": [span(JD, "Work authorization required.")]}
+        {"id": "r1", "text": "Python services", "importance": "REQUIRED", "jd_evidence_ids": ["jd_0001"]},
+        {"id": "r2", "text": "SQL", "importance": "PREFERRED", "jd_evidence_ids": ["jd_0001"]}],
+        "excluded_eligibility_evidence_ids": ["jd_0001"]}
 
 
 def comparison_data():
     return {"assessments": [
-        {"requirement_id": "r1", "status": "MATCHED", "rationale": "Direct CV evidence", "cv_evidence": [span(CV, "Built Python services")]},
-        {"requirement_id": "r2", "status": "UNVERIFIED", "rationale": "Not mentioned; experience remains unknown", "cv_evidence": []}]}
+        {"requirement_id": "r1", "status": "MATCHED", "rationale": "Direct CV evidence", "cv_evidence_ids": ["cv_0001"]},
+        {"requirement_id": "r2", "status": "UNVERIFIED", "rationale": "Not mentioned; experience remains unknown", "cv_evidence_ids": []}]}
 
 
 class MockLLM:
@@ -61,13 +63,13 @@ class MockLLM:
 
     def generate(self, schema, instruction, document):
         self.calls.append(schema.__name__)
-        return schema.model_validate(self.extraction if schema is Extraction else self.comparison)
+        return schema.model_validate({"extraction": self.extraction, "comparison": self.comparison})
 
 
 def test_grounded_matching_and_no_gap_or_score():
     llm = MockLLM()
     result = run_match(CV, JD, llm)
-    assert llm.calls == ["Extraction", "Comparison"]
+    assert llm.calls == ["MatchingSelection"]
     assert (result.matched_count, result.unverified_count) == (1, 1)
     assert result.provider == "gemini"
     assert result.score is None and result.work_eligibility == "NOT_ASSESSED"
@@ -81,66 +83,61 @@ def test_grounded_matching_and_no_gap_or_score():
 def test_forbidden_classifications(status):
     data = comparison_data()
     data["assessments"][1]["status"] = status
-    with pytest.raises(ValidationError):
+    with pytest.raises(MatchError, match="LLM_INVALID_OUTPUT"):
         run_match(CV, JD, MockLLM(comparison=data))
 
 
-@pytest.mark.parametrize("change", ["quote", "coverage", "duplicate", "no_evidence"])
+@pytest.mark.parametrize("change", ["unknown_id", "coverage", "duplicate", "no_evidence"])
 def test_business_rules_reject_invalid_evidence(change):
     data = comparison_data()
-    if change == "quote":
-        data["assessments"][0]["cv_evidence"][0]["quote"] = "Invented experience"
+    if change == "unknown_id":
+        data["assessments"][0]["cv_evidence_ids"][0] = "cv_unknown"
     elif change == "coverage":
         data["assessments"].pop()
     elif change == "duplicate":
         data["assessments"][1]["requirement_id"] = "r1"
     else:
-        data["assessments"][0]["cv_evidence"] = []
+        data["assessments"][0]["cv_evidence_ids"] = []
     with pytest.raises(MatchError):
         run_match(CV, JD, MockLLM(comparison=data))
 
 
 
 def test_business_rules_recover_unique_exact_quote_offset():
-    data = comparison_data()
-    expected = copy.deepcopy(data["assessments"][0]["cv_evidence"][0])
-    data["assessments"][0]["cv_evidence"][0]["end"] += 1
-    result = run_match(CV, JD, MockLLM(comparison=data))
-    recovered = result.assessments[0].cv_evidence[0]
-    assert recovered.model_dump() == expected
-    assert CV[recovered.start:recovered.end] == recovered.quote
+    expected = span(CV, "Built Python services")
+    evidence = Evidence(**{**expected, "end": expected["end"] + 1})
+    verify_evidence([evidence], CV)
+    assert evidence.model_dump() == expected
+
 
 def test_unicode_offsets_are_codepoints_not_utf16():
-    data = comparison_data()
-    data["assessments"][0]["cv_evidence"] = [span(CV, "🚀 projects")]
-    # Structural verification is distinct from semantic accuracy.
-    assert run_match(CV, JD, MockLLM(comparison=data)).matched_count == 1
-    data["assessments"][0]["cv_evidence"][0]["start"] += 1
-    recovered = run_match(CV, JD, MockLLM(comparison=data)).assessments[0].cv_evidence[0]
-    assert recovered.start == CV.index("🚀 projects")
-    assert recovered.end == recovered.start + len("🚀 projects")
-    assert CV[recovered.start:recovered.end] == recovered.quote == "🚀 projects"
+    evidence = Evidence(**span(CV, "🚀 projects"))
+    evidence.start += 1
+    verify_evidence([evidence], CV)
+    assert evidence.start == CV.index("🚀 projects")
+    assert evidence.end == evidence.start + len("🚀 projects")
+    assert CV[evidence.start:evidence.end] == evidence.quote == "🚀 projects"
 
 
 def test_invalid_extraction_and_duplicate_requirements():
-    for kind in ("quote", "duplicate"):
+    for kind in ("unknown_id", "duplicate"):
         data = extraction_data()
-        if kind == "quote":
-            data["requirements"][0]["jd_evidence"][0]["quote"] = "Invented requirement"
+        if kind == "unknown_id":
+            data["requirements"][0]["jd_evidence_ids"][0] = "jd_unknown"
         else:
             data["requirements"][1]["id"] = "r1"
         llm = MockLLM(extraction=data)
         with pytest.raises(MatchError):
             run_match(CV, JD, llm)
-        assert llm.calls == ["Extraction"]
+        assert llm.calls == ["MatchingSelection"]
 
 
-def test_no_requirements_skips_comparison_and_calls_guard():
-    llm = MockLLM(extraction={"requirements": [], "excluded_eligibility_evidence": []})
+def test_no_requirements_returns_empty_result_with_one_call_and_guard():
+    llm = MockLLM(extraction={"requirements": [], "excluded_eligibility_evidence_ids": []}, comparison={"assessments": []})
     guards = []
     result = run_match(CV, JD, llm, before_call=lambda: guards.append(True))
     assert result.assessments == [] and result.score is None
-    assert llm.calls == ["Extraction"] and guards == [True]
+    assert llm.calls == ["MatchingSelection"] and guards == [True]
 
 
 def test_output_schema_is_strict_and_has_no_gap_classification():
@@ -148,7 +145,7 @@ def test_output_schema_is_strict_and_has_no_gap_classification():
         data = schema.model_json_schema()
         assert data["additionalProperties"] is False
         assert set(data["required"]) == set(data["properties"])
-    enum = Comparison.model_json_schema()["$defs"]["Assessment"]["properties"]["status"]["enum"]
+    enum = Comparison.model_json_schema()["$defs"]["AssessmentSelection"]["properties"]["status"]["enum"]
     assert enum == ["MATCHED", "UNVERIFIED"]
 
 
@@ -337,25 +334,22 @@ def test_policy_identifies_gemini_and_has_no_openai_storage_claim():
     assert "store=false" not in policy["provider_retention_notice"]
 
 
-def test_two_stage_pipeline_through_gemini_mock_http(configured):
+def test_single_pipeline_through_gemini_mock_http(configured):
     requests = []
     def handler(request):
         body = json.loads(request.content)
         requests.append(body)
         document = json.loads(body["contents"][0]["parts"][0]["text"])
-        if len(requests) == 1:
-            assert document == {"jd_text": JD}
-            payload = extraction_data()
-        else:
-            assert document["cv_text"] == CV and len(document["requirements"]) == 2
-            assert_generation_schema(Comparison.model_json_schema(), body["generationConfig"]["responseJsonSchema"])
-            payload = comparison_data()
-        return httpx.Response(200, json=mock_response(payload))
+        assert document == {"jd_units": [u.for_llm() for u in build_units(JD, "jd")],
+                            "cv_units": [u.for_llm() for u in build_units(CV, "cv")]}
+        assert_generation_schema(MatchingSelection.model_json_schema(), body["generationConfig"]["responseJsonSchema"])
+        return httpx.Response(200, json=mock_response({"extraction": extraction_data(), "comparison": comparison_data()}))
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         result = run_match(CV, JD, GeminiMatchLLM(client, budget=StubCallBudget()))
-    assert len(requests) == 2 and result.provider == "gemini"
+    assert len(requests) == 1 and result.provider == "gemini"
+    assert result.prompt_version == "3" and result.schema_version == "1"
     assert result.score is None and result.work_eligibility == "NOT_ASSESSED"
-    assert result.assessments[0].cv_evidence[0].quote == "Built Python services"
+    assert result.assessments[0].cv_evidence[0].quote == build_units(CV, "cv")[0].quote
 
 
 @pytest.mark.parametrize("status,error_type,retryable", [
@@ -397,28 +391,23 @@ def test_timeout_is_distinct_from_http_error(configured, exception, code, error_
     assert CV not in str(caught.value) and "mock-key" not in str(caught.value)
 
 
-@pytest.mark.parametrize("stage", ["extraction", "comparison"])
-@pytest.mark.parametrize("failure", ["http", "read_timeout"])
-def test_pipeline_reports_safe_failure_stage(configured, stage, failure):
+@pytest.mark.parametrize("failure", ["http", "timeout"])
+def test_single_http_failure_has_no_misleading_substage(configured, failure):
     requests = []
     def handler(request):
         requests.append(request)
-        if stage == "comparison" and len(requests) == 1:
-            return httpx.Response(200, json=mock_response(extraction_data()))
-        if failure == "read_timeout":
-            raise httpx.ReadTimeout(f"{CV} {JD} mock-key", request=request)
-        return httpx.Response(400, text=f"{CV} {JD} mock-key")
+        if failure == "timeout":
+            raise httpx.ReadTimeout("PRIVATE", request=request)
+        return httpx.Response(400, text="PRIVATE")
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(MatchError) as caught:
             run_match(CV, JD, GeminiMatchLLM(client, budget=StubCallBudget()))
     diagnostic = caught.value.diagnostics()
-    assert diagnostic["stage"] == stage
-    assert len(requests) == (1 if stage == "extraction" else 2)
+    assert "stage" not in diagnostic and len(requests) == 1
     if failure == "http":
         assert diagnostic["http_status"] == "400" and diagnostic["error_type"] == "HTTP_BAD_REQUEST"
     else:
         assert diagnostic["code"] == "LLM_READ_TIMEOUT" and "http_status" not in diagnostic
-    assert f"stage={stage}" in str(caught.value)
     assert CV not in str(caught.value) and JD not in str(caught.value) and "mock-key" not in str(caught.value)
 
 
@@ -426,12 +415,12 @@ def test_pipeline_reports_safe_failure_stage(configured, stage, failure):
 def test_evidence_validation_failure_retains_stage(stage):
     extraction, comparison = extraction_data(), comparison_data()
     if stage == "extraction":
-        extraction["requirements"][0]["jd_evidence"][0]["quote"] = "Invented quote"
+        extraction["requirements"][0]["jd_evidence_ids"][0] = "jd_unknown"
     else:
-        comparison["assessments"][0]["cv_evidence"][0]["quote"] = "Invented quote"
+        comparison["assessments"][0]["cv_evidence_ids"][0] = "cv_unknown"
     with pytest.raises(MatchError) as caught:
         run_match(CV, JD, MockLLM(extraction=extraction, comparison=comparison))
-    assert caught.value.code == "EVIDENCE_MISMATCH" and caught.value.retryable
+    assert caught.value.code == "EVIDENCE_UNKNOWN_ID" and caught.value.retryable
     assert caught.value.diagnostics()["stage"] == stage
 
 

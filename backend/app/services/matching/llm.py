@@ -56,6 +56,15 @@ def _gemini_schema(schema):
     return result
 
 
+def validation_error_code(error):
+    # Only fixed schema field names and error kinds are inspected; never input values.
+    for detail in error.errors(include_input=False, include_context=False, include_url=False):
+        if (detail["type"] in ("too_short", "too_long") and detail["loc"]
+                and detail["loc"][-1] in ("jd_evidence_ids", "cv_evidence_ids", "excluded_eligibility_evidence_ids")):
+            return "EVIDENCE_COUNT_INVALID"
+    return "LLM_INVALID_OUTPUT"
+
+
 def http_error_type(status):
     """Classify the numeric status only; never inspect provider response bodies."""
     explicit = {400: "HTTP_BAD_REQUEST", 401: "HTTP_UNAUTHENTICATED",
@@ -179,5 +188,7 @@ class GeminiMatchLLM:
                 raise MatchError("LLM_INVALID_OUTPUT", retryable=True)
             output = "".join(part["text"] for part in parts if not part.get("thought", False))
             return schema.model_validate_json(output)
-        except (ValueError, TypeError, KeyError, AttributeError, ValidationError):
+        except ValidationError as exc:
+            raise MatchError(validation_error_code(exc), retryable=True) from None
+        except (ValueError, TypeError, KeyError, AttributeError):
             raise MatchError("LLM_INVALID_OUTPUT", retryable=True) from None

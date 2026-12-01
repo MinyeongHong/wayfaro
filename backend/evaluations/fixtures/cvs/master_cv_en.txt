@@ -1,0 +1,133 @@
+# Alex Morgan
+
+Product Engineer | Mobile Developer
+
+## SUMMARY
+
+Product Engineer with over two years of professional experience developing production mobile and web applications.
+
+Experienced with Flutter, Firebase, REST APIs, Svelte, TypeScript, and production LLM integration.
+
+Recently expanded into backend engineering through independent projects using Python, FastAPI, React, PostgreSQL, and asynchronous background processing.
+
+## PROFESSIONAL EXPERIENCE
+
+### Brightleaf Studio
+
+Product Engineer
+
+June 2023 – July 2025
+
+- Developed and maintained production Flutter applications using Dart, BLoC, Freezed, Firebase, and REST APIs.
+- Collaborated with designers and backend engineers to implement consumer-facing product features.
+- Worked at an early-stage software startup with a small cross-functional engineering team.
+- Participated in product planning, feature implementation, testing, release preparation, and production maintenance.
+
+#### Project: Circle
+
+- Developed a Flutter-based social application.
+- Implemented user participation flows, scheduled evaluations, reward distribution, and in-app purchases.
+- Integrated Firebase Authentication and Cloud Firestore.
+- Implemented application-wide localization.
+- Consumed REST APIs for user profiles and application content.
+
+#### Project: Lensbox
+
+- Developed custom camera functionality for Android and iOS.
+- Implemented square camera previews, zoom interactions, and image processing.
+- Resolved device-specific Android camera compatibility issues.
+
+#### Project: Reflectly AI
+
+- Led the end-to-end development and launch of an AI-powered emotional reflection platform.
+- Built the web application using Svelte, TypeScript, Firebase, OpenAI APIs, and OAuth.
+- Implemented server-side LLM workflows using Firebase Functions.
+- Designed structured user inputs that generated personalized emotional and relationship reflections.
+- Generated each reflection using the information provided in the current request.
+- Implemented structured LLM responses, error handling, and payment integration.
+- Maintained the application after its public launch.
+- Reached 500 users and generated €600 in revenue during its first month.
+
+### Northstar Digital
+
+Flutter Developer
+
+August 2022 – February 2023
+
+- Implemented Flutter features using Dart and MobX.
+- Participated in code reviews and production application maintenance.
+- Worked with designers to improve mobile application usability.
+
+## INDEPENDENT PROJECTS
+
+### Proofline
+
+Evidence-Based Document Analysis System
+
+November 2026 – Present
+
+Technologies: Python, FastAPI, React, TypeScript, PostgreSQL, SQLAlchemy, Alembic, Docker, Gemini API.
+
+- Designed and implemented a React frontend and FastAPI backend.
+- Designed PostgreSQL tables, relationships, constraints, and database migrations.
+- Implemented transactional persistence using SQLAlchemy.
+- Built a PostgreSQL-backed background job queue using row locking and SKIP LOCKED.
+- Implemented job claiming, worker leases, heartbeat updates, retry backoff, and terminal failure handling.
+- Implemented a separate worker process to execute asynchronous LLM analysis jobs.
+- Used deterministic evidence validation to verify model-selected source passages.
+- Implemented structured error handling, request limits, and LLM call budgets.
+- Containerized the API, worker, and database using Docker Compose.
+- Configured GitHub Actions for automated testing.
+- Tested the application locally as an independent portfolio project.
+
+### Listing Inspector
+
+AI-Assisted Listing Quality Analysis
+
+September 2026 – November 2026
+
+Technologies: Python, FastAPI, PostgreSQL, SQLAlchemy, Pydantic, Docker.
+
+- Built an API that extracts structured information from raw product descriptions using an LLM.
+- Implemented deterministic validation rules and semantic review.
+- Designed database models for analysis results and detected issues.
+- Implemented transactional persistence and rollback tests.
+- Built synthetic evaluation datasets and regression tests.
+- Deployed the completed application as a portfolio demonstration.
+
+### Quiet Notes
+
+Independent Mobile AI Application
+
+February 2026 – Present
+
+- Developed an AI-powered Flutter application using Dart, BLoC, and Freezed.
+- Implemented server-side LLM workflows using TypeScript and Firebase Functions.
+- Generated reflective questions based on the user's current input.
+- Implemented user authentication and daily usage limits.
+- Released the application for iOS and Android.
+- Managed product, development, and release decisions independently.
+
+## TECHNICAL SKILLS
+
+Mobile: Flutter, Dart, BLoC, Freezed, MobX.
+
+Frontend: Svelte, React, TypeScript, JavaScript, HTML, CSS.
+
+Backend: Python, FastAPI, Firebase Functions, REST APIs, Pydantic.
+
+Database: PostgreSQL, SQLAlchemy, Alembic, Firestore.
+
+Infrastructure: Docker, Docker Compose, PostgreSQL-backed background job queues.
+
+AI: OpenAI API, Gemini API, structured LLM output, prompt design, deterministic validation, synthetic evaluation datasets.
+
+Testing: pytest, unit testing, API integration testing, regression testing, GitHub Actions.
+
+## LANGUAGES
+
+Korean: Native
+
+English: Professional working proficiency
+
+Spanish: A2

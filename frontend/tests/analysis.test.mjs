@@ -668,3 +668,145 @@ test('emitFlow retains draft and policy through submission, polling and failed d
   assert.equal(selectAnalysis(h.controller.getSnapshot()).screen.result.result, completedContext.lastView.result);
   unsubscribe(); h.controller.pause();
 });
+
+// 실제 HTTP 계약과 브라우저의 Window timer 수신자 제약을 함께 검증합니다.
+const browserPending = {
+  analysis_id: '1e64c364-d3fc-4d7d-b015-034c1cb17929',
+  task_id: 'c645d80b-25a3-44dd-b174-23e83ed68f90',
+  status: 'pending', expires_at: '2026-11-27T15:50:38.651790Z', result: null, error: null,
+};
+
+function browserTimers(t) {
+  const originalSet = globalThis.setTimeout, originalClear = globalThis.clearTimeout;
+  const timers = new Map(); let sequence = 0;
+  globalThis.setTimeout = function (callback) {
+    if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation');
+    timers.set(++sequence, callback);
+    return sequence;
+  };
+  globalThis.clearTimeout = function (timer) {
+    if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation');
+    timers.delete(timer);
+  };
+  t.after(() => { globalThis.setTimeout = originalSet; globalThis.clearTimeout = originalClear; });
+  return timers;
+}
+
+async function browserAnalysis(t, responses) {
+  const timers = browserTimers(t), calls = [];
+  const admission = { ...accepted, ...browserPending,
+    status_url: `/api/v1/analyses/${browserPending.analysis_id}` };
+  mockFetch(t, (url, options) => {
+    calls.push({ url, method: options.method ?? 'GET' });
+    if (url.endsWith('/policy')) return json(policy);
+    if (options.method === 'POST') return json(admission, 202);
+    if (options.method === 'DELETE') return new Response(null, { status: 204 });
+    assert(responses.length, 'Unexpected duplicate GET');
+    return json(responses.shift());
+  });
+  const controller = new AnalysisController();
+  controller.activate(); await settle();
+  controller.dispatch({ type: 'UpdateText', field: 'cv', value: CV });
+  controller.dispatch({ type: 'UpdateText', field: 'jd', value: JD });
+  controller.dispatch({ type: 'UpdateConsent', value: true });
+  await controller.dispatch({ type: 'AddAnalysis' }); await settle();
+  return { controller, timers, calls, async tick() {
+    assert.equal(timers.size, 1);
+    const [key, callback] = timers.entries().next().value;
+    timers.delete(key); callback(); await settle();
+  } };
+}
+
+test('real pending JSON polls through browser timers, processing, retry and completion', async t => {
+  const h = await browserAnalysis(t, [browserPending,
+    { ...browserPending, status: 'processing' },
+    { ...browserPending, error: { code: 'LLM_HTTP_ERROR', http_status: '503', stage: 'comparison' } },
+    { ...browserPending, status: 'completed', result: result() }]);
+  assert.equal(h.controller.getSnapshot().flow.step, 'queued');
+  assert.equal(h.timers.size, 1);
+  await h.tick(); assert.equal(h.controller.getSnapshot().flow.step, 'processing');
+  await h.tick(); assert.equal(h.controller.getSnapshot().flow.step, 'retrying');
+  await h.tick(); assert.equal(h.controller.getSnapshot().flow.status, 'success');
+  assert.equal(h.timers.size, 0);
+  assert.equal(h.calls.filter(call => call.method === 'POST').length, 1);
+  assert.equal(h.calls.filter(call => call.method === 'GET' && !call.url.endsWith('/policy')).length, 4);
+});
+
+test('browser timer cancellation preserves deletion and page exit safety', async t => {
+  const h = await browserAnalysis(t, [browserPending]);
+  assert.equal(h.timers.size, 1);
+  await h.controller.dispatch({ type: 'DeleteAnalysis' });
+  assert.equal(h.timers.size, 0);
+  assert.equal(h.controller.getSnapshot().flow.notice, 'deleted');
+  h.controller.pause();
+});
+
+test('browser polling stops at server failure and on page exit', async t => {
+  const h = await browserAnalysis(t, [browserPending,
+    { ...browserPending, status: 'failed', error: { code: 'LLM_HTTP_ERROR' } }]);
+  await h.tick();
+  assert.equal(h.controller.getSnapshot().flow.reason, 'server');
+  assert.equal(h.timers.size, 0);
+  h.controller.pause();
+});
+
+test('real pending contract accepts nulls but rejects malformed dates, IDs and missing fields', async t => {
+  let data = browserPending;
+  mockFetch(t, () => json(data));
+  const signal = new AbortController().signal;
+  assert.deepEqual(await analysisRepository.fetchAnalysis(browserPending.analysis_id, signal), browserPending);
+  for (const change of [v => { v.expires_at = 'invalid'; }, v => { v.analysis_id = 'invalid'; },
+    v => { v.task_id = 'invalid'; }, v => { delete v.result; }, v => { delete v.error; },
+    v => { v.status = 'completed'; }]) {
+    data = { ...browserPending }; change(data);
+    await assert.rejects(analysisRepository.fetchAnalysis(browserPending.analysis_id, signal), e => e.kind === 'invalid');
+  }
+});
+
+test('page exit cancels a scheduled browser poll and clears private state', async t => {
+  const h = await browserAnalysis(t, [browserPending]);
+  assert.equal(h.timers.size, 1);
+  h.controller.pause();
+  h.controller.dispatch({ type: 'ClearScreen' });
+  assert.equal(h.timers.size, 0);
+  assert.equal(h.controller.getSnapshot().draft.cv, '');
+  assert.equal(getAnalysisContext(h.controller.getSnapshot().flow), null);
+});
+
+test('valid UUIDs belonging to a different analysis or task still stop polling', async t => {
+  let data = browserPending;
+  mockFetch(t, () => json(data));
+  for (const field of ['analysis_id', 'task_id']) {
+    data = { ...browserPending, [field]: '11111111-1111-1111-1111-111111111111' };
+    const h = harness({
+      addAnalysis: async () => ({ ...accepted, ...browserPending }),
+      fetchAnalysis: analysisRepository.fetchAnalysis,
+    });
+    await h.ready();
+    await h.controller.dispatch({ type: 'AddAnalysis' }); await settle();
+    assert.equal(h.controller.getSnapshot().flow.reason, 'poll');
+    assert.equal(h.timers.size, 0);
+  }
+});
+
+test('public results accept prompt versions 1, 2 and 3 without changing evidence validation', async t => {
+  let data = view('completed');
+  mockFetch(t, () => json(data));
+  const signal = new AbortController().signal;
+  for (const version of ['1', '2', '3']) {
+    data = view('completed'); data.result.prompt_version = version;
+    const parsed = await analysisRepository.fetchAnalysis(aid, signal);
+    assert.equal(parsed.result.prompt_version, version);
+    assert(resultEvidenceMatches({ cv: CV, jd: JD }, parsed.result));
+  }
+  for (const version of ['4', 1, 2, 3, null]) {
+    data = view('completed'); data.result.prompt_version = version;
+    await assert.rejects(analysisRepository.fetchAnalysis(aid, signal), error => error.kind === 'invalid');
+  }
+  for (const version of ['1', '2', '3']) {
+    data = view('completed'); data.result.prompt_version = version;
+    data.result.assessments[0].cv_evidence[0].quote = 'Invented experience';
+    const parsed = await analysisRepository.fetchAnalysis(aid, signal);
+    assert.equal(resultEvidenceMatches({ cv: CV, jd: JD }, parsed.result), false);
+  }
+});

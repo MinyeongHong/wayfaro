@@ -43,8 +43,9 @@ export class AnalysisController {
   constructor(options: ControllerOptions = {}) {
     this.repository = options.repository ?? analysisRepository;
     this.csrf = options.csrf ?? csrfCookie;
-    this.schedule = options.schedule ?? setTimeout;
-    this.cancel = options.cancel ?? clearTimeout;
+    // 브라우저 timer를 Controller의 this로 호출하지 않도록 감쌉니다.
+    this.schedule = options.schedule ?? ((callback, delay) => setTimeout(callback, delay));
+    this.cancel = options.cancel ?? (timer => clearTimeout(timer));
   }
 
   getSnapshot = () => this.state;

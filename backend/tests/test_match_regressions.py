@@ -10,7 +10,7 @@ from app.config import settings
 from app.services.matching.llm import GeminiMatchLLM, MatchError, _gemini_schema
 from app.services.matching.pipeline import run_match, verify_evidence
 from app.services.matching.schemas import Comparison, Evidence, Extraction, StrictModel
-from test_match_engine import StubCallBudget, CV, JD, MockLLM, comparison_data, extraction_data, mock_response, span
+from test_match_engine import StubCallBudget, CV, JD, MockLLM, comparison_data, extraction_data, mock_response
 
 
 @pytest.mark.parametrize("original,quote", [
@@ -63,16 +63,11 @@ def test_repeated_quote_is_allowed_when_original_offsets_are_exact(original, quo
 
 
 @pytest.mark.parametrize("stage", ["extraction", "comparison"])
-def test_pipeline_returns_recovered_offsets_but_never_changes_quotes(stage):
-    extraction, comparison = extraction_data(), comparison_data()
-    spans = extraction["requirements"][0]["jd_evidence"] if stage == "extraction" else comparison["assessments"][0]["cv_evidence"]
-    quote = spans[0]["quote"]
-    spans[0].update(start=1000, end=1001)
-    result = run_match(CV, JD, MockLLM(extraction, comparison))
+def test_pipeline_resolves_source_ids_to_unchanged_quotes(stage):
+    result = run_match(CV, JD, MockLLM())
     evidence = result.requirements[0].jd_evidence[0] if stage == "extraction" else result.assessments[0].cv_evidence[0]
     original = JD if stage == "extraction" else CV
-    assert evidence.quote == quote
-    assert original[evidence.start:evidence.end] == quote
+    assert original[evidence.start:evidence.end] == evidence.quote
 
 
 @pytest.mark.parametrize("data", [
@@ -120,10 +115,10 @@ def test_transformation_preserves_data_property_named_max_items():
 
 @pytest.mark.parametrize("schema,payload,error_location", [
     (Extraction, {**extraction_data(), "requirements": [extraction_data()["requirements"][0]] * 61}, ("requirements",)),
-    (Extraction, {**extraction_data(), "excluded_eligibility_evidence": [span(JD, "SQL")] * 31}, ("excluded_eligibility_evidence",)),
-    (Extraction, {"requirements": [{**extraction_data()["requirements"][0], "jd_evidence": [span(JD, "SQL")] * 6}], "excluded_eligibility_evidence": []}, ("requirements", 0, "jd_evidence")),
+    (Extraction, {**extraction_data(), "excluded_eligibility_evidence_ids": ["jd_0001"] * 31}, ("excluded_eligibility_evidence_ids",)),
+    (Extraction, {"requirements": [{**extraction_data()["requirements"][0], "jd_evidence_ids": ["jd_0001"] * 6}], "excluded_eligibility_evidence_ids": []}, ("requirements", 0, "jd_evidence_ids")),
     (Comparison, {"assessments": [comparison_data()["assessments"][0]] * 61}, ("assessments",)),
-    (Comparison, {"assessments": [{**comparison_data()["assessments"][0], "cv_evidence": [span(CV, "Built Python services")] * 9}]}, ("assessments", 0, "cv_evidence")),
+    (Comparison, {"assessments": [{**comparison_data()["assessments"][0], "cv_evidence_ids": ["cv_0001"] * 9}]}, ("assessments", 0, "cv_evidence_ids")),
 ])
 def test_local_array_limits_reject_oversized_model_output(monkeypatch, schema, payload, error_location):
     monkeypatch.setattr(settings, "gemini_api_key", SecretStr("mock-key"))
@@ -136,7 +131,7 @@ def test_local_array_limits_reject_oversized_model_output(monkeypatch, schema, p
         assert "maxItems" not in generated["properties"][error_location[0]]
         return httpx.Response(200, json=mock_response(payload))
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(MatchError, match="LLM_INVALID_OUTPUT"):
+        with pytest.raises(MatchError, match="EVIDENCE_COUNT_INVALID" if str(error_location[-1]).endswith("_ids") else "LLM_INVALID_OUTPUT"):
             GeminiMatchLLM(client, budget=StubCallBudget()).generate(schema, "instruction", {})
 
 

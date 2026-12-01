@@ -20,7 +20,7 @@ const date = (value: unknown): value is string => string(value) && Number.isFini
 
 // 판정 종류, 요구사항별 대응, 근거와 집계의 구조를 검사합니다. 원문 일치 검증은 Controller가 수행합니다.
 function validResult(value: unknown): value is MatchResult {
-  if (!record(value) || value.schema_version !== '1' || value.score !== null || value.work_eligibility !== 'NOT_ASSESSED' || !['gemini', 'openai'].includes(String(value.provider)) || !string(value.model) || value.prompt_version !== '1' || !strings(value.limitations)) return false;
+  if (!record(value) || value.schema_version !== '1' || value.score !== null || value.work_eligibility !== 'NOT_ASSESSED' || !['gemini', 'openai'].includes(String(value.provider)) || !string(value.model) || (value.prompt_version !== '1' && value.prompt_version !== '2' && value.prompt_version !== '3') || !strings(value.limitations)) return false;
   if (!Array.isArray(value.requirements) || !value.requirements.every(item => record(item) && string(item.id) && string(item.text) && ['REQUIRED', 'PREFERRED', 'UNSPECIFIED'].includes(String(item.importance)) && evidenceList(item.jd_evidence) && item.jd_evidence.length > 0)) return false;
   const requirementIds = value.requirements.map(item => item.id);
   if (new Set(requirementIds).size !== requirementIds.length) return false;

@@ -1,0 +1,28 @@
+# AI Full-Stack Engineer
+
+We are an early-stage AI startup developing interactive AI companion applications for web and mobile platforms.
+
+## Responsibilities
+
+- Develop and maintain AI-powered web and mobile applications.
+- Design backend APIs, database models, and LLM workflows.
+- Implement conversational AI, user profiles, and persistent memory systems.
+- Integrate multimodal AI services.
+- Collaborate with product and design teams.
+
+## Required Qualifications
+
+- At least three years of full-stack development experience using Python or Node.js together with React or Next.js.
+- Experience developing mobile applications using Flutter or React Native.
+- Experience designing backend architecture and relational database schemas.
+- Practical experience provisioning and operating cloud infrastructure on AWS or GCP.
+- Experience integrating REST APIs.
+- Experience integrating LLM APIs into publicly released production applications.
+
+## Preferred Qualifications
+
+- Experience implementing asynchronous background job queues or message queues, including custom database-backed queues.
+- Understanding of 3D rendering pipelines using Unity, Three.js, or Unreal Engine.
+- Knowledge of speech synthesis, technical emotion recognition, or persistent AI memory systems.
+- Experience working at an early-stage startup or as a founding engineer.
+- Professional communication skills in both Korean and English.

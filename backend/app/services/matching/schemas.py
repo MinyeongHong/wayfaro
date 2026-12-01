@@ -49,9 +49,17 @@ class Requirement(StrictModel):
     jd_evidence: list[Evidence] = Field(min_length=1, max_length=5)
 
 
+# Internal generation contracts select request-local IDs, not source strings/positions.
+class RequirementSelection(StrictModel):
+    id: str = Field(min_length=1, max_length=80)
+    text: str = Field(min_length=1, max_length=2000)
+    importance: Literal["REQUIRED", "PREFERRED", "UNSPECIFIED"]
+    jd_evidence_ids: list[str] = Field(min_length=1, max_length=5)
+
+
 class Extraction(StrictModel):
-    requirements: list[Requirement] = Field(max_length=60)
-    excluded_eligibility_evidence: list[Evidence] = Field(max_length=30)
+    requirements: list[RequirementSelection] = Field(max_length=60)
+    excluded_eligibility_evidence_ids: list[str] = Field(max_length=30)
 
 
 class Assessment(StrictModel):
@@ -61,8 +69,21 @@ class Assessment(StrictModel):
     cv_evidence: list[Evidence] = Field(max_length=8)
 
 
+class AssessmentSelection(StrictModel):
+    requirement_id: str
+    status: Literal["MATCHED", "UNVERIFIED"]
+    rationale: str = Field(min_length=1, max_length=2000)
+    cv_evidence_ids: list[str] = Field(max_length=8)
+
+
 class Comparison(StrictModel):
-    assessments: list[Assessment] = Field(max_length=60)
+    assessments: list[AssessmentSelection] = Field(max_length=60)
+
+
+class MatchingSelection(StrictModel):
+    """One provider response, with separate extraction and assessment objects."""
+    extraction: Extraction
+    comparison: Comparison
 
 
 class Suggestion(StrictModel):
@@ -86,7 +107,7 @@ class MatchResult(StrictModel):
     limitations: list[str]
     provider: Literal["openai", "gemini"]
     model: str
-    prompt_version: Literal["1"]
+    prompt_version: Literal["1", "2", "3"]
 
 
 class AnalysisAccepted(StrictModel):

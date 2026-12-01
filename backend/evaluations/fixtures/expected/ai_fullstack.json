@@ -1,0 +1,68 @@
+[
+  {
+    "id": "A01",
+    "requirement": "At least three years of full-stack development experience using Python or Node.js together with React or Next.js.",
+    "importance": "required",
+    "expected_status": "UNVERIFIED"
+  },
+  {
+    "id": "A02",
+    "requirement": "Experience developing mobile applications using Flutter or React Native.",
+    "importance": "required",
+    "expected_status": "MATCHED"
+  },
+  {
+    "id": "A03",
+    "requirement": "Experience designing backend architecture and relational database schemas.",
+    "importance": "required",
+    "expected_status": "MATCHED"
+  },
+  {
+    "id": "A04",
+    "requirement": "Practical experience provisioning and operating cloud infrastructure on AWS or GCP.",
+    "importance": "required",
+    "expected_status": "UNVERIFIED"
+  },
+  {
+    "id": "A05",
+    "requirement": "Experience integrating REST APIs.",
+    "importance": "required",
+    "expected_status": "MATCHED"
+  },
+  {
+    "id": "A06",
+    "requirement": "Experience integrating LLM APIs into publicly released production applications.",
+    "importance": "required",
+    "expected_status": "MATCHED"
+  },
+  {
+    "id": "A07",
+    "requirement": "Experience implementing asynchronous background job queues or message queues, including custom database-backed queues.",
+    "importance": "preferred",
+    "expected_status": "MATCHED"
+  },
+  {
+    "id": "A08",
+    "requirement": "Understanding of 3D rendering pipelines using Unity, Three.js, or Unreal Engine.",
+    "importance": "preferred",
+    "expected_status": "UNVERIFIED"
+  },
+  {
+    "id": "A09",
+    "requirement": "Knowledge of speech synthesis, technical emotion recognition, or persistent AI memory systems.",
+    "importance": "preferred",
+    "expected_status": "UNVERIFIED"
+  },
+  {
+    "id": "A10",
+    "requirement": "Experience working at an early-stage startup or as a founding engineer.",
+    "importance": "preferred",
+    "expected_status": "MATCHED"
+  },
+  {
+    "id": "A11",
+    "requirement": "Professional communication skills in both Korean and English.",
+    "importance": "preferred",
+    "expected_status": "MATCHED"
+  }
+]

@@ -1,5 +1,7 @@
 # Wayfaro
 
+**English** | [한국어](README.ko.md)
+
 Private, evidence-based CV and job description comparison.
 
 Paste a CV and a job description, review the current external-AI consent policy,
@@ -9,7 +11,8 @@ SQLAlchemy and PostgreSQL are the only application infrastructure.
 
 ## Scope and result semantics
 
-Gemini extracts required/preferred requirements and compares exact document evidence.
+A single Gemini call extracts all JD career requirements independently of CV relevance,
+then classifies each requirement and selects supporting or related CV evidence.
 Results distinguish `MATCHED` and `UNVERIFIED`: unverified means the CV does not
 establish the requirement, not that the person lacks the skill. Suggestions highlight
 existing evidence or ask confirmation; they never confirm CV_GAP/SKILL_GAP.
@@ -23,19 +26,21 @@ only; local Pydantic limits remain enforced.
 
 ## Database transition — read before starting
 
-The migration history has been replaced with **one initial revision `cv_initial`**.
-It creates only `background_jobs`, `analysis_sessions` and `cv_match_analyses` (plus
-Alembic's version table). This history is **incompatible with existing databases**.
-Do not run the new application, worker or `alembic upgrade head` against an old
-schema. Do not use `alembic stamp` to conceal the mismatch.
+The current migration chain is `cv_initial` → `call_limits` (head).
+`cv_initial` creates `background_jobs`, `analysis_sessions` and `cv_match_analyses`;
+`call_limits` adds request-frequency and LLM-call accounting tables.
 
-The existing development database has not been reset. Resetting it requires separate
-approval after confirming the PostgreSQL instance, database name, connected clients
-and deletion scope. No other database or Docker volume may be removed. Stop old API
-and worker processes before a separately approved reset. Old job compatibility is
-not supported. Repository history is the recovery source for the old code/schema.
+The earlier Discovery migration history was replaced and is **incompatible with
+old Discovery databases**. Do not upgrade or stamp an old schema to conceal this
+mismatch. Existing compatible development databases should be retained; no reset
+is required for the single-call engine or prompt version 3.
 
-Only after a compatible empty development database is available, start the stack:
+Any database deletion or recreation requires separate approval identifying the
+PostgreSQL instance, database, connected clients and deletion scope. Do not remove
+other databases or Docker volumes. Old Discovery job compatibility is not supported.
+Repository history is the recovery source for the old code/schema.
+
+For a new installation with a compatible empty database, start the stack:
 
 ```sh
 docker compose up --build
@@ -116,7 +121,8 @@ attempt limit, with exponential backoff starting at five seconds, capped at one 
 No Redis, Celery or legacy task handlers are present.
 
 Gemini diagnostics expose only safe codes, numeric HTTP status and the failing
-`extraction`/`comparison` stage. ReadTimeout is distinct from HTTP errors. Provider
+`extraction`/`comparison` validation stage when known. A single provider call failure
+does not falsely attribute a substage. ReadTimeout is distinct from HTTP errors. Provider
 response bodies, authentication headers, documents and keys are never diagnostic
 content. HTTP 400 alone does not prove a particular schema incompatibility.
 
@@ -135,7 +141,7 @@ docker exec "$wayfaro_test_container" pg_isready -U wayfaro_test -d wayfaro_test
 # Wait for readiness before testing.
 TEST_DATABASE_URL=postgresql+psycopg://wayfaro_test:local-test-only@127.0.0.1:55432/wayfaro_test \
   RUN_GEMINI_SMOKE=0 PYTHONPATH=backend .venv/bin/python -m pytest -q -rs backend/tests
-.venv/bin/ruff check backend/app backend/tests --select E4,E7,E9,F
+.venv/bin/ruff check backend/app backend/tests backend/evaluations --select E4,E7,E9,F
 docker stop "$wayfaro_test_container"
 ```
 
@@ -158,18 +164,64 @@ be enabled without approval. Default tests use mock LLMs and mock HTTP transport
 
 ## Reading the code
 
-Start with `models/core.py`, `api/analysis.py`, `services/matching/schemas.py`,
-`storage.py`, `workers/runner.py`, matching `worker.py`, `pipeline.py`, `llm.py` and
-`privacy.py`. For the UI: `App.tsx`, `AnalysisPage.tsx`, `analysisController.ts`,
-`analysisApi.ts`, `analysisText.ts`, then `components/analysis/AnalysisResults.tsx`.
+Backend paths are relative to `backend/app/`. Start with `models/core.py`,
+`api/analysis.py`, `services/matching/schemas.py`, matching `storage.py`,
+`workers/runner.py`, matching `worker.py`, `pipeline.py`, `llm.py` and `privacy.py`.
 
-## Latest local verification
+For the frontend, start with `frontend/src/App.tsx`, then follow
+`features/analysis/pages/AnalysisPage.tsx`, `hooks/useAnalysis.ts`,
+`controllers/analysisController.ts`, `state/analysisState.ts`,
+`repositories/analysisRepository.ts`, `models/analysisTypes.ts`,
+`utils/analysisText.ts` and `components/AnalysisResults.tsx`.
+See the [frontend reading guide (Korean)](frontend/README.md).
 
-Private-comparison cleanup: backend **123 passed, 26 skipped**, no failures.
-Twenty-five skipped tests require isolated PostgreSQL; Docker socket access was denied
-in the execution environment. One intentionally skipped test is the live Gemini call.
-Offline migration DDL/contract and single-head checks passed; actual PostgreSQL
-upgrade/downgrade and worker integration still require execution in a permitted environment.
-Two deprecation warnings concern FastAPI/Starlette TestClient and Alembic configuration.
-Node 22 frontend: **27 passed**, TypeScript and Vite production build passed. Ruff and
-`git diff --check` passed. No development DB reset or real Gemini call was performed.
+## Recorded verification — 2026-11-27
+
+- User-run backend suite including isolated PostgreSQL integration: **256 passed,
+  1 skipped**.
+- Agent environment: backend **215 passed, 42 skipped**. Forty-one PostgreSQL tests
+  required a dedicated `TEST_DATABASE_URL`; the other skip was the live Gemini test.
+- Frontend: **57 passed**; TypeScript, Vite production build, Ruff and
+  `git diff --check` passed.
+- Existing deprecation warnings concern FastAPI/Starlette TestClient and Alembic
+  configuration. These are recorded results, not tests rerun for this translation.
+
+### Single-call Evidence ID matching (prompt version 3)
+
+New analyses use Python-generated, request-local `cv_…` and `jd_…` evidence units.
+Gemini extracts requirements and selects IDs; it does not generate source quotations
+or character offsets. Python resolves IDs to exact original slices and runs the
+existing evidence verifier before publishing any result. Public `start/end/quote`
+and API `schema_version: "1"` are unchanged. Stored prompt versions 1 and 2 remain
+readable; new results record `prompt_version: "3"`. Production and evaluation both
+call the same `run_match()` engine, without replay or a separate evaluation prompt.
+Related CV evidence may accompany UNVERIFIED, but does not establish a match.
+Unrelated evidence is not required; an empty evidence list remains valid for UNVERIFIED.
+
+Units follow original lines. Blank lines and explicit bullets start structural
+blocks; wrapped lines retain the block relationship. Lines longer than 1,200 Python
+code points split near whitespace or at the bound. No normalization, whitespace
+compression or line-ending changes are applied, and non-whitespace source coverage
+is checked. Repeated text receives distinct position-based IDs. `block_id` is only
+structural context, not verified company/project/role ownership. Irregular copied
+PDF text may still have ambiguous reading order. No PDF parser is included.
+
+Unknown, wrong-source, duplicate and excess evidence references fail the attempt.
+Safe diagnostics use fixed codes: `EVIDENCE_UNKNOWN_ID`, `EVIDENCE_WRONG_SOURCE`,
+`EVIDENCE_DUPLICATE_ID`, `EVIDENCE_COUNT_INVALID`, `EVIDENCE_RANGE_MISMATCH` and
+`EVIDENCE_INPUT_TOO_LARGE`; serialized provider request overflow retains
+`LLM_REQUEST_TOO_LARGE`. Documents, quotes, offsets and model responses are never
+included in these errors. Existing bounded retries and external-call budgets apply.
+
+Exact provenance does not establish semantic correctness: a valid ID may still be
+irrelevant, requirements may be misread, and separate experiences may be incorrectly
+combined by the model. Multilingual mock tests verify contracts and source handling,
+not actual Gemini judgment. Clarification and tailoring are not implemented.
+
+
+### Prompt v3 baseline review
+
+The single-call engine and prompt version 3 are the current baseline. Production
+and evaluation use the same `run_match()`. The two 2026-11-27 live runs and their
+limitations are summarized in [the evaluation baseline notes](backend/evaluations/README.md#prompt-v3-baseline--2026-11-27).
+This baseline is not a guarantee of semantic accuracy or provider availability.

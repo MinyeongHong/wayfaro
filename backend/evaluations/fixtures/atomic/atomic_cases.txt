@@ -1,0 +1,120 @@
+# Atomic Evaluation Fixtures
+
+E01: Functional queue equivalence
+CV: Implemented a PostgreSQL-backed background job queue with worker leases, concurrent job claiming, and retry backoff.
+JD: Experience implementing asynchronous background job queues.
+Expected: MATCHED
+Reason: The implementation directly demonstrates the requested capability.
+
+E02: Specific technology requirement
+CV: Implemented a PostgreSQL-backed background job queue with worker leases and retry backoff.
+JD: Hands-on experience using Apache Kafka.
+Expected: UNVERIFIED
+Reason: General queue implementation does not establish Kafka experience.
+Related evidence: PostgreSQL-backed background job queue.
+
+E03: Emotional insight
+CV: Developed an AI-powered application that generates emotional reflections from user-provided context.
+JD: Experience implementing technical emotion recognition systems.
+Expected: UNVERIFIED
+Reason: Emotional reflection generation does not establish emotion recognition implementation.
+
+E04: Emotion recognition
+CV: Implemented a text classification pipeline that identifies emotional states such as sadness, anger, and joy from user messages.
+JD: Experience implementing technical emotion recognition systems.
+Expected: MATCHED
+Reason: The CV explicitly describes emotional state classification.
+
+E05: Current context versus memory
+CV: Generated personalized LLM responses using information supplied in the current request.
+JD: Experience implementing persistent conversational memory across user sessions.
+Expected: UNVERIFIED
+Reason: Current-request personalization does not establish persistent memory.
+
+E06: Persistent memory
+CV: Stored user conversation history in PostgreSQL and retrieved relevant previous messages when constructing prompts for subsequent sessions.
+JD: Experience implementing persistent conversational memory across user sessions.
+Expected: MATCHED
+
+E07: Cloud service usage
+CV: Integrated Firebase Authentication and Firestore into a Flutter application.
+JD: Experience provisioning and operating AWS cloud infrastructure.
+Expected: UNVERIFIED
+
+E08: Cloud infrastructure operation
+CV: Provisioned AWS ECS services, configured IAM roles and networking, and monitored production services using CloudWatch.
+JD: Experience provisioning and operating AWS cloud infrastructure.
+Expected: MATCHED
+
+E09: Experience duration
+CV: Worked as a Flutter developer from January 2020 to January 2025. Started developing a Python and React full-stack application in November 2026.
+JD: At least three years of professional Python and React full-stack development experience.
+Expected: UNVERIFIED
+Reason: Total development experience cannot be substituted for specific full-stack experience.
+
+E10: Cross-project mixing
+CV: At Company A, developed Python backend services as an individual contributor.
+At Company B, led a team developing Flutter mobile applications.
+JD: Experience leading a team of Python backend engineers.
+Expected: UNVERIFIED
+Reason: Python development and team leadership belong to different experiences.
+
+E11: Strong evidence selection
+CV:
+Skills: OpenAI API, Python, Flutter.
+Project A:
+Integrated OpenAI APIs into server-side workflows for a publicly released application with 1,000 active users.
+Project B:
+Experimented with OpenAI APIs in a local prototype.
+JD: Experience integrating LLM APIs into production applications.
+Expected: MATCHED
+Expected primary evidence: Integrated OpenAI APIs into server-side workflows for a publicly released application with 1,000 active users.
+Weak evidence: Skills list alone. Local prototype alone.
+
+E12: Independent project versus founding engineer
+CV: Independently developed a personal mobile application and managed all product and release decisions.
+JD: Experience working as a founding engineer at a startup.
+Expected: UNVERIFIED
+
+E13: Startup experience
+CV: Worked as a software engineer at an early-stage startup with a five-person engineering team.
+JD: Experience working at an early-stage startup or as a founding engineer.
+Expected: MATCHED
+
+E14: REST versus WebSocket
+CV: Integrated REST APIs for user profiles and application content.
+JD: Experience implementing bidirectional real-time communication using WebSocket.
+Expected: UNVERIFIED
+
+E15: Framework distinction
+CV: Developed and launched a production web application using Svelte and TypeScript.
+JD: Production development experience using React.
+Expected: UNVERIFIED
+
+E16: OR condition
+CV: Developed production mobile applications using Flutter.
+JD: Experience using Flutter or React Native.
+Expected: MATCHED
+
+E17: AND condition
+CV: Developed production mobile applications using Flutter.
+JD: Experience using both Flutter and React Native.
+Expected: UNVERIFIED
+
+E18: Production distinction
+CV: Integrated Gemini APIs into a local prototype that has not been publicly released.
+JD: Experience integrating LLM APIs into publicly released production applications.
+Expected: UNVERIFIED
+
+E19: No relevant evidence
+CV: Developed Flutter mobile applications and integrated REST APIs.
+JD: Experience implementing 3D rendering pipelines using Unreal Engine.
+Expected: UNVERIFIED
+Expected evidence: Empty.
+
+E20: Related but insufficient evidence
+CV: Implemented server-side business logic using Firebase Functions.
+JD: Experience designing PostgreSQL database schemas and relational constraints.
+Expected: UNVERIFIED
+Related evidence: Implemented server-side business logic using Firebase Functions.
+Reason: Backend development experience is relevant context but does not establish relational database design experience.

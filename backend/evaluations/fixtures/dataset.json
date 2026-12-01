@@ -1,0 +1,158 @@
+{
+  "dataset_version": "1.0.0",
+  "synthetic_only": true,
+  "includes": [
+    "atomic/atomic_cases.json"
+  ],
+  "documents": {
+    "master_cv": {
+      "path": "cvs/master_cv_en.txt"
+    },
+    "ai_fullstack_en": {
+      "path": "jds/ai_fullstack_en.txt"
+    },
+    "ai_fullstack_ko": {
+      "path": "jds/ai_fullstack_ko.txt"
+    },
+    "ai_infrastructure_en": {
+      "path": "jds/ai_infrastructure_en.txt"
+    }
+  },
+  "cases": [
+    {
+      "id": "ai_fullstack_en",
+      "category": "full_document_en",
+      "cv": "master_cv",
+      "jd": "ai_fullstack_en",
+      "expected_path": "expected/ai_fullstack.json",
+      "anchors": {
+        "A01": [
+          "At least three years of full-stack development experience using Python or Node.js together with React or Next.js."
+        ],
+        "A02": [
+          "Experience developing mobile applications using Flutter or React Native."
+        ],
+        "A03": [
+          "Experience designing backend architecture and relational database schemas."
+        ],
+        "A04": [
+          "Practical experience provisioning and operating cloud infrastructure on AWS or GCP."
+        ],
+        "A05": [
+          "Experience integrating REST APIs."
+        ],
+        "A06": [
+          "Experience integrating LLM APIs into publicly released production applications."
+        ],
+        "A07": [
+          "Experience implementing asynchronous background job queues or message queues, including custom database-backed queues."
+        ],
+        "A08": [
+          "Understanding of 3D rendering pipelines using Unity, Three.js, or Unreal Engine."
+        ],
+        "A09": [
+          "Knowledge of speech synthesis, technical emotion recognition, or persistent AI memory systems."
+        ],
+        "A10": [
+          "Experience working at an early-stage startup or as a founding engineer."
+        ],
+        "A11": [
+          "Professional communication skills in both Korean and English."
+        ]
+      }
+    },
+    {
+      "id": "ai_fullstack_ko",
+      "category": "full_document_ko",
+      "cv": "master_cv",
+      "jd": "ai_fullstack_ko",
+      "expected_path": "expected/ai_fullstack.json",
+      "anchors": {
+        "A01": [
+          "Python 또는 Node.js와 React 또는 Next.js를 함께 활용한 풀스택 개발 경력 3년 이상"
+        ],
+        "A02": [
+          "Flutter 또는 React Native를 활용한 모바일 앱 개발 경험"
+        ],
+        "A03": [
+          "백엔드 아키텍처 및 관계형 데이터베이스 스키마 설계 경험"
+        ],
+        "A04": [
+          "AWS 또는 GCP 클라우드 인프라를 직접 구축하고 운영한 실무 경험"
+        ],
+        "A05": [
+          "REST API 통합 경험"
+        ],
+        "A06": [
+          "일반 사용자에게 공개 출시된 프로덕션 애플리케이션에 LLM API를 통합한 경험"
+        ],
+        "A07": [
+          "자체 구현한 데이터베이스 기반 큐를 포함하여 비동기 백그라운드 작업 큐 또는 메시지 큐를 구현한 경험"
+        ],
+        "A08": [
+          "Unity, Three.js 또는 Unreal Engine을 활용한 3D 렌더링 파이프라인에 대한 이해"
+        ],
+        "A09": [
+          "음성 합성, 기술적인 감정 인식 또는 지속적인 AI 메모리 시스템에 대한 지식"
+        ],
+        "A10": [
+          "초기 단계 스타트업 근무 또는 파운딩 엔지니어 경험"
+        ],
+        "A11": [
+          "한국어 및 영어를 활용한 업무상 커뮤니케이션 능력"
+        ]
+      }
+    },
+    {
+      "id": "ai_infrastructure_en",
+      "category": "full_document_en",
+      "cv": "master_cv",
+      "jd": "ai_infrastructure_en",
+      "expected_path": "expected/ai_infrastructure.json",
+      "anchors": {
+        "B01": [
+          "At least three years of professional Python and React full-stack development experience."
+        ],
+        "B02": [
+          "Hands-on experience implementing and operating Apache Kafka in production."
+        ],
+        "B03": [
+          "Experience managing Kubernetes clusters."
+        ],
+        "B04": [
+          "Experience provisioning and managing AWS infrastructure."
+        ],
+        "B05": [
+          "Experience implementing bidirectional real-time communication using WebSocket."
+        ],
+        "B06": [
+          "Experience developing emotion classification systems that identify emotional states from text, audio, or video."
+        ],
+        "B07": [
+          "Experience implementing persistent conversational memory that retrieves information from previous user sessions."
+        ],
+        "B08": [
+          "Experience developing production applications using Next.js."
+        ],
+        "B09": [
+          "Experience integrating LLM APIs into publicly released production applications."
+        ],
+        "B10": [
+          "Experience designing PostgreSQL database schemas and migrations."
+        ],
+        "B11": [
+          "Experience developing 3D applications using Unity."
+        ],
+        "B12": [
+          "Experience integrating text-to-speech APIs."
+        ],
+        "B13": [
+          "Experience working at an early-stage startup."
+        ],
+        "B14": [
+          "Experience developing production Flutter applications."
+        ]
+      }
+    }
+  ]
+}

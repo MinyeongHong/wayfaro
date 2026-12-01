@@ -10,3 +10,7 @@ dist/
 !.env.example
 .DS_Store
 *.tsbuildinfo
+
+# Generated synthetic evaluation runs (fixtures remain version controlled).
+backend/evaluations/reports/*
+!backend/evaluations/reports/.gitkeep
