@@ -168,7 +168,7 @@ test('result rendering preserves exact quotes, English chrome and UNVERIFIED unc
   const markup = render(React.createElement(AnalysisResults, { result: result(), snapshot: { cv: CV, jd: JD } }));
   assert(markup.includes('Built Python services')); assert(markup.includes('From your CV')); assert(markup.includes('From the job description'));
   assert(markup.includes('It does not mean you lack the skill')); assert(markup.includes('Work eligibility: not assessed'));
-  assert(!/match score|\d+%/i.test(markup)); assert(markup.includes('Do you have experience with SQL?'));
+  assert(!/match score|\d+%/i.test(markup)); assert(!markup.includes('Do you have experience with SQL?'));
 });
 test('untrusted evidence is escaped as text', () => {
   const cv = '<script>alert(1)</script> '.repeat(2); const data = result();
@@ -192,7 +192,7 @@ test('analysis source does not use browser storage, console, analytics, or URL s
 test('unknown policy notice is not silently translated into old consent text', async () => {
   const h = harness({ getPolicy: async () => ({ ...policy, notice: '새로운 정책 내용입니다.' }) });
   await h.ready(); assert.equal(h.controller.getSnapshot().policy.status, 'failure'); assert((h.controller.getSnapshot().policy.status === 'failure' && h.controller.getSnapshot().policy.message)); h.controller.pause();
-  assert.equal(englishText('미언급은 실제 역량 부족을 뜻하지 않습니다. CV_GAP과 SKILL_GAP은 확정하지 않습니다.').includes('not evidence of a missing skill'), true);
+  assert.equal(englishText('CV와 JD 원문이 비교 분석을 위해 Google Gemini API로 전송됩니다. 입력과 결과는 지정된 기간 동안만 임시 보관하며 영구 저장하지 않습니다.').includes('Google Gemini'), true);
 });
 
 test('interrupted in-flight POST ignores a late acknowledgement and is not sent again', async () => {
@@ -378,7 +378,7 @@ test('results expose native requirement filters, unchanged totals and a live vis
   assert(markup.includes('Showing 2 of 2 requirements.'));
   assert(markup.includes('id="requirements-shown" role="status"'));
   assert(markup.includes('original assessment stays unchanged'));
-  assert(markup.includes('They do not guarantee that the interpretation is correct.'));
+  assert(markup.includes('Exact quotations verify source text, not the interpretation.'));
   assert(!/\d+%|match score/i.test(markup));
 });
 
@@ -398,29 +398,21 @@ test('empty analysis and zero-category filters do not imply a missing skill', ()
   assert(markup.includes('It does not mean you lack the skill'));
 });
 
-test('requirement guidance is actionable while keeping original experience and assessment boundaries', () => {
+test('requirement cards retain evidence but remove legacy guidance and repetitive rationale', () => {
   const { RequirementCard } = require('./features/analysis/components/RequirementCard.js');
   const data = result();
-  const props = {
-    requirement: data.requirements[0], assessment: data.assessments[0],
-    suggestions: [], snapshot: { cv: CV, jd: JD },
-  };
-  let markup = render(React.createElement(RequirementCard, props));
-  assert(markup.includes('Make this evidence clearer in your CV'));
-  assert(markup.includes('Add numbers only if you can substantiate them'));
-  assert(markup.includes('Review supporting evidence'));
-  assert(markup.includes('<details open=""'));
-  assert(markup.includes('Required'));
-  markup = render(React.createElement(RequirementCard, {
-    ...props, requirement: data.requirements[1], assessment: data.assessments[1],
-  }));
-  assert(markup.includes('Clarify your actual experience'));
-  assert(markup.includes('If you have no relevant experience or are unsure, leave the claim out'));
-  assert(markup.includes('Preferred'));
-  assert(markup.includes('UNVERIFIED'));
-  assert(!markup.includes('MATCHED'));
-  assert(!markup.includes('<textarea'));
-  assert(!markup.includes('Generate'));
+  for (const index of [0, 1]) {
+    const markup = render(React.createElement(RequirementCard, {
+      requirement: data.requirements[index], assessment: data.assessments[index], snapshot: { cv: CV, jd: JD },
+    }));
+    assert(markup.includes(data.assessments[index].status));
+    assert(markup.includes('Review supporting evidence'));
+    assert(!markup.includes('Make this evidence clearer'));
+    assert(!markup.includes('What you can do next'));
+    assert(!markup.includes('Clarify your actual experience'));
+    assert(!markup.includes('Relevant evidence.'));
+    assert(!markup.includes('Characters '));
+  }
 });
 
 test('long evidence collapses by Unicode code points and keeps the exact original quotation', () => {
@@ -809,4 +801,78 @@ test('public results accept prompt versions 1, 2 and 3 without changing evidence
     const parsed = await analysisRepository.fetchAnalysis(aid, signal);
     assert.equal(resultEvidenceMatches({ cv: CV, jd: JD }, parsed.result), false);
   }
+});
+
+function resultV4() {
+  const data = result();
+  data.schema_version = '2'; data.prompt_version = '4';
+  data.responsibilities = [{ id: 'd1', text: 'Support business reporting.', jd_evidence: [span(JD, 'Python services')] }];
+  delete data.cv_suggestions;
+  for (const item of data.assessments) delete item.rationale;
+  return data;
+}
+
+test('v4 responses are accepted and responsibilities participate in exact evidence verification', async t => {
+  let data = { ...view('completed'), result: resultV4() };
+  mockFetch(t, () => json(data));
+  const signal = new AbortController().signal;
+  const parsed = await analysisRepository.fetchAnalysis(aid, signal);
+  assert(resultEvidenceMatches({ cv: CV, jd: JD }, parsed.result));
+  data.result.responsibilities[0].jd_evidence[0].quote = 'Invented responsibility';
+  const untrusted = await analysisRepository.fetchAnalysis(aid, signal);
+  assert.equal(resultEvidenceMatches({ cv: CV, jd: JD }, untrusted.result), false);
+});
+
+test('v4 rejects responsibilities matching fields, invalid versions, duplicate IDs and legacy generation fields', async t => {
+  let data;
+  mockFetch(t, () => json(data));
+  const signal = new AbortController().signal;
+  for (const change of [
+    r => { r.schema_version = '1'; }, r => { r.prompt_version = '3'; },
+    r => { r.responsibilities[0].status = 'MATCHED'; },
+    r => { r.responsibilities[0].importance = 'REQUIRED'; },
+    r => { r.responsibilities[0].cv_evidence = []; },
+    r => { r.responsibilities.push(r.responsibilities[0]); },
+    r => { r.responsibilities[0].jd_evidence = []; },
+    r => { delete r.responsibilities; },
+    r => { r.cv_suggestions = []; }, r => { r.assessments[0].rationale = 'Generated claim'; },
+    r => { r.question = 'Generated question'; }, r => { r.rationale = 'Generated rationale'; },
+  ]) {
+    data = { ...view('completed'), result: resultV4() }; change(data.result);
+    await assert.rejects(analysisRepository.fetchAnalysis(aid, signal), e => e.kind === 'invalid');
+  }
+});
+
+test('v4 responsibility evidence mismatch prevents success and further polling', async () => {
+  const data = resultV4();
+  data.responsibilities[0].jd_evidence[0].start += 1;
+  const h = harness({ fetchAnalysis: async () => ({ ...view('completed'), result: data }) });
+  await h.ready(); await h.controller.dispatch({ type: 'AddAnalysis' }); await settle();
+  assert.equal(h.controller.getSnapshot().flow.reason, 'poll');
+  assert.equal(h.timers.size, 0);
+});
+
+test('results provide accessible local tabs, one limits notice, no suggestions or offsets', () => {
+  const markup = render(React.createElement(AnalysisResults, { result: resultV4(), snapshot: { cv: CV, jd: JD } }));
+  assert.equal((markup.match(/role="tab"/g) || []).length, 2);
+  assert.equal((markup.match(/role="tabpanel"/g) || []).length, 2);
+  assert.equal((markup.match(/aria-selected="true"/g) || []).length, 1);
+  assert(markup.includes('Requirements') && markup.includes('Responsibilities'));
+  assert(markup.includes('1 responsibility identified.'));
+  assert.equal((markup.match(/UNVERIFIED means/g) || []).length, 1);
+  assert(!markup.includes('Characters ') && !markup.includes('end exclusive'));
+  assert(!markup.includes('What you can do next') && !markup.includes('Make this evidence clearer'));
+});
+
+test('responsibility list preserves German source and has no assessment or importance', () => {
+  const { ResponsibilityList } = require('./features/analysis/components/AnalysisResults.js');
+  const source = 'Sie verwalten Benutzerkonten.\r\n';
+  const items = [{ id: 'd1', text: 'Benutzerkonten verwalten', jd_evidence: [span(source, 'Sie verwalten Benutzerkonten.')] }];
+  const markup = render(React.createElement(ResponsibilityList, { items, source }));
+  assert(markup.includes('Sie verwalten Benutzerkonten.'));
+  assert(!/MATCHED|UNVERIFIED|Required|Preferred|Characters/.test(markup));
+  const empty = render(React.createElement(ResponsibilityList, { items: [], source }));
+  assert(empty.includes('No responsibilities were identified'));
+  const legacy = render(React.createElement(ResponsibilityList, { items: [], source, legacy: true }));
+  assert(legacy.includes('not extracted in this older analysis'));
 });

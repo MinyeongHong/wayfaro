@@ -1,6 +1,6 @@
-"""Versioned contracts. The first engine cannot assert a CV or skill gap."""
+"""Legacy read contracts and current analysis contracts; no confirmed CV or skill gaps."""
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -57,22 +57,40 @@ class RequirementSelection(StrictModel):
     jd_evidence_ids: list[str] = Field(min_length=1, max_length=5)
 
 
+class ResponsibilitySelection(StrictModel):
+    id: str = Field(min_length=1, max_length=80)
+    text: str = Field(min_length=1, max_length=2000)
+    jd_evidence_ids: list[str] = Field(min_length=1, max_length=5)
+
+
+class Responsibility(StrictModel):
+    id: str = Field(min_length=1, max_length=80)
+    text: str = Field(min_length=1, max_length=2000)
+    jd_evidence: list[Evidence] = Field(min_length=1, max_length=5)
+
+
 class Extraction(StrictModel):
+    responsibilities: list[ResponsibilitySelection] = Field(max_length=60)
     requirements: list[RequirementSelection] = Field(max_length=60)
     excluded_eligibility_evidence_ids: list[str] = Field(max_length=30)
 
 
-class Assessment(StrictModel):
+class LegacyAssessment(StrictModel):
     requirement_id: str
     status: Literal["MATCHED", "UNVERIFIED"]
     rationale: str = Field(min_length=1, max_length=2000)
     cv_evidence: list[Evidence] = Field(max_length=8)
 
 
+class Assessment(StrictModel):
+    requirement_id: str
+    status: Literal["MATCHED", "UNVERIFIED"]
+    cv_evidence: list[Evidence] = Field(max_length=8)
+
+
 class AssessmentSelection(StrictModel):
     requirement_id: str
     status: Literal["MATCHED", "UNVERIFIED"]
-    rationale: str = Field(min_length=1, max_length=2000)
     cv_evidence_ids: list[str] = Field(max_length=8)
 
 
@@ -86,7 +104,7 @@ class MatchingSelection(StrictModel):
     comparison: Comparison
 
 
-class Suggestion(StrictModel):
+class LegacySuggestion(StrictModel):
     requirement_id: str
     kind: Literal["HIGHLIGHT_EXISTING_EVIDENCE", "ASK_CONFIRMATION"]
     text: str
@@ -94,12 +112,12 @@ class Suggestion(StrictModel):
     question: str | None
 
 
-class MatchResult(StrictModel):
+class LegacyMatchResult(StrictModel):
     schema_version: Literal["1"]
     requirements: list[Requirement]
-    assessments: list[Assessment]
+    assessments: list[LegacyAssessment]
     excluded_eligibility_evidence: list[Evidence]
-    cv_suggestions: list[Suggestion]
+    cv_suggestions: list[LegacySuggestion]
     matched_count: int
     unverified_count: int
     score: None
@@ -108,6 +126,26 @@ class MatchResult(StrictModel):
     provider: Literal["openai", "gemini"]
     model: str
     prompt_version: Literal["1", "2", "3"]
+
+
+class MatchResult(StrictModel):
+    schema_version: Literal["2"]
+    prompt_version: Literal["4"]
+    requirements: list[Requirement]
+    responsibilities: list[Responsibility]
+    assessments: list[Assessment]
+    excluded_eligibility_evidence: list[Evidence]
+    matched_count: int
+    unverified_count: int
+    score: None
+    work_eligibility: Literal["NOT_ASSESSED"]
+    limitations: list[str]
+    provider: Literal["gemini"]
+    model: str
+
+
+# Old persisted JSON is read as-is; new results never contain suggestions or rationale.
+AnalysisResult = Annotated[LegacyMatchResult | MatchResult, Field(discriminator="schema_version")]
 
 
 class AnalysisAccepted(StrictModel):
@@ -124,5 +162,5 @@ class AnalysisView(StrictModel):
     task_id: UUID
     status: str
     expires_at: datetime
-    result: MatchResult | None
+    result: AnalysisResult | None
     error: dict[str, str] | None

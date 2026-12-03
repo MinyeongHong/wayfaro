@@ -4,12 +4,12 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
-from pydantic import SecretStr
+from pydantic import SecretStr, TypeAdapter
 
 from app.config import settings
 from app.services.matching.evidence_units import build_units
 from app.services.matching.llm import GeminiMatchLLM, MatchError
-from app.services.matching.schemas import MatchingSelection, MatchResult
+from app.services.matching.schemas import MatchingSelection, AnalysisResult
 from evaluations.schemas import FIXTURES, Expected, document_text, fixture_file, load_dataset
 from evaluations.evaluator import align_requirements, classification, evaluate, metric
 from evaluations.reporting import console_summary, make_report, write_report
@@ -28,9 +28,8 @@ class AtomicLLM:
         assert schema is MatchingSelection
         return {'extraction': {'requirements': [{'id': 'generated-arbitrary-id', 'text': 'Paraphrased mock requirement',
             'importance': 'UNSPECIFIED', 'jd_evidence_ids': [unit['id'] for unit in document['jd_units']]}],
-            'excluded_eligibility_evidence_ids': []},
-            'comparison': {'assessments': [{'requirement_id': 'generated-arbitrary-id', 'status': self.status,
-            'rationale': 'Mock only', 'cv_evidence_ids': self.ids if self.ids is not None else
+            'responsibilities': [], 'excluded_eligibility_evidence_ids': []},
+            'comparison': {'assessments': [{'requirement_id': 'generated-arbitrary-id', 'status': self.status, 'cv_evidence_ids': self.ids if self.ids is not None else
             [unit['id'] for unit in document['cv_units'][:1]]}]}}
 
 
@@ -257,10 +256,10 @@ def test_all_prompt_versions_remain_evaluable():
     cv = document_text(dataset.documents[case.cv], FIXTURES)
     jd = document_text(dataset.documents[case.jd], FIXTURES)
     result = run_match(cv, jd, AtomicLLM())
-    for version in ['1', '2', '3']:
-        payload = result.model_dump()
-        payload['prompt_version'] = version
-        parsed = MatchResult.model_validate(payload)
+    for version in ['1', '2', '3', '4']:
+        from test_match_engine import legacy_payload
+        payload = result.model_dump() if version == '4' else legacy_payload(result, version)
+        parsed = TypeAdapter(AnalysisResult).validate_python(payload)
         assert evaluate(case, parsed, cv, jd)['classification_counts'] == {'TP': 1}
 
 
@@ -370,7 +369,7 @@ def test_json_report_preserves_versions_expected_actual_and_numeric_usage(tmp_pa
     write_report(report, path)
     parsed = json.loads(path.read_text())
     assert parsed['dataset_version'] == '1.0.0'
-    assert parsed['prompt_versions'] == ['3'] and parsed['schema_versions'] == ['1']
+    assert parsed['prompt_versions'] == ['4'] and parsed['schema_versions'] == ['2']
     assert parsed['cases'][0]['expected'][0]['status'] == 'MATCHED'
     assert parsed['cases'][0]['actual']['assessments'][0]['status'] == 'MATCHED'
     assert 'quote' not in parsed['cases'][0]['actual']['assessments'][0]
@@ -493,9 +492,9 @@ def test_single_pipeline_runs_all_23_cases_once_with_budget_and_progress(monkeyp
         payload = {'extraction': {'requirements': [{
             'id': item.id, 'text': item.requirement, 'importance': item.importance or 'UNSPECIFIED',
             'jd_evidence_ids': [u.id for u in jd_units if any(q in u.quote for q in item.jd_quotes)],
-        } for item in case.expected], 'excluded_eligibility_evidence_ids': []},
+        } for item in case.expected], 'responsibilities': [], 'excluded_eligibility_evidence_ids': []},
             'comparison': {'assessments': [{
-                'requirement_id': item.id, 'status': item.expected_status, 'rationale': 'Mock, not semantic evaluation',
+                'requirement_id': item.id, 'status': item.expected_status,
                 'cv_evidence_ids': [cv_units[0].id] if item.expected_status == 'MATCHED' else [],
             } for item in case.expected]}}
         return httpx.Response(200, json={'candidates': [{'finishReason': 'STOP', 'content': {
@@ -515,7 +514,7 @@ def test_single_pipeline_runs_all_23_cases_once_with_budget_and_progress(monkeyp
     assert len(report['cases']) == 23 and report['dataset_counts']['requirements'] == 56
     assert report['metrics']['operations']['retries'] == 0
     assert report['configuration']['estimated_max_http_calls'] == 23
-    assert report['configuration']['prompt_version'] == '3'
+    assert report['configuration']['prompt_version'] == '4'
     assert report['configuration']['pipeline'] == 'single'
     assert destination.name.endswith('.json')
     for record in report['cases']:

@@ -36,12 +36,19 @@ class Expected(Contract):
     notes: list[str] = []
 
 
+class ExpectedResponsibility(Contract):
+    id: str
+    text: str
+    jd_quotes: list[str] = Field(min_length=1)
+
+
 class Case(Contract):
     id: str = Field(pattern=r'^[A-Za-z0-9_-]+$')
     category: str
     cv: str
     jd: str
     expected: list[Expected] = []
+    responsibilities: list[ExpectedResponsibility] | None = None
     expected_path: str | None = None
     anchors: dict[str, list[str]] = {}
     scope: str = 'Declared expected requirements; other extracted items require review.'
@@ -99,13 +106,19 @@ def load_dataset(root=FIXTURES):
                 'jd_quotes': case.anchors.get(entry['id'], [])}) for entry in entries]
             if set(case.anchors) != {item.id for item in case.expected}:
                 raise ValueError('Expectation anchors must match declared IDs')
-        if not case.expected or len({item.id for item in case.expected}) != len(case.expected):
+        if (not case.expected and case.responsibilities is None) or len({item.id for item in case.expected}) != len(case.expected):
             raise ValueError('Empty or duplicate expected requirement')
         cv = document_text(dataset.documents[case.cv], root)
         jd = document_text(dataset.documents[case.jd], root)
         for text in (cv, jd):
             if not 30 <= len(text) <= 40000 or '\x00' in text:
                 raise ValueError('Invalid evaluation document length')
+        if case.responsibilities is not None:
+            if len({item.id for item in case.responsibilities}) != len(case.responsibilities):
+                raise ValueError('Duplicate expected responsibility')
+            for item in case.responsibilities:
+                for quote in item.jd_quotes:
+                    unique_span(jd, quote)
         for item in case.expected:
             for quote in item.jd_quotes:
                 unique_span(jd, quote)

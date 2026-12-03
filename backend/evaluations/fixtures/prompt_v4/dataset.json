@@ -1,0 +1,369 @@
+{
+  "dataset_version": "prompt-v4-focused-1.0.0",
+  "synthetic_only": true,
+  "includes": [],
+  "documents": {
+    "v4_cv_01": {
+      "text": "Built Salesforce Flow automations to route incoming sales leads."
+    },
+    "v4_jd_02": {
+      "text": "Experience with Salesforce Flow, reports, dashboards."
+    },
+    "v4_cv_03": {
+      "text": "Built Salesforce Flow automations, configured sales reports, and created management dashboards."
+    },
+    "v4_cv_04": {
+      "text": "Provisioned and operated AWS ECS services, IAM roles and production monitoring."
+    },
+    "v4_jd_05": {
+      "text": "Experience with cloud platforms such as AWS, GCP, Azure."
+    },
+    "v4_cv_06": {
+      "text": "Developed and maintained Python backend services professionally, including testing and debugging."
+    },
+    "v4_jd_07": {
+      "text": "Proficiency in at least one of Python, Java, Go."
+    },
+    "v4_cv_08": {
+      "text": "Developed Flutter apps for three years. Used Python, FastAPI and PostgreSQL in a recent one-month personal project."
+    },
+    "v4_jd_09": {
+      "text": "Three years of backend development using Python, FastAPI, PostgreSQL."
+    },
+    "v4_cv_10": {
+      "text": "Used Docker to run a local frontend demo. No other infrastructure work is described."
+    },
+    "v4_jd_11": {
+      "text": "Experience with PostgreSQL, MongoDB, S3, Kubernetes, Docker, etc."
+    },
+    "v4_cv_12": {
+      "text": "Implemented Salesforce Flow approval automation and maintained it for a sales operations team."
+    },
+    "v4_jd_13": {
+      "text": "Practical CRM automation experience (for example Salesforce Flow / approval processes)."
+    },
+    "v4_cv_14": {
+      "text": "Built Salesforce reports for a local prototype; dashboard delivery and stakeholder review are not described."
+    },
+    "v4_jd_15": {
+      "text": "Hands-on reporting and dashboard delivery (Salesforce Reports / Dashboards), including stakeholder review."
+    },
+    "v4_cv_16": {
+      "text": "Administered Sales Cloud and built Salesforce Flow automations for a sales team.\nCreated users and configured permission sets.\nImported customer records and resolved duplicate data.\nGathered requirements with sales stakeholders."
+    },
+    "v4_jd_17": {
+      "text": "Wir entwickeln Software für interne Vertriebsteams.\n\nSie administrieren unsere Salesforce-Umgebung.\nSie automatisieren Geschäftsprozesse mit Salesforce Flow.\nSie erstellen Reports und Dashboards für die Fachbereiche.\nSie verwalten Benutzerkonten und Berechtigungen.\nSie führen Datenimporte durch.\nSie überwachen die Datenqualität und bearbeiten Dubletten.\nSie stimmen Anforderungen mit den Fachbereichen ab.\nSie unterstützen Anwender bei technischen Fragen.\nSie begleiten die Einführung neuer Releases.\nSie dokumentieren Konfigurationen und Arbeitsabläufe.\n\nErfahrung mit Salesforce Flow, Reports und Dashboards.\nErfahrung mit Sales Cloud und/oder Service Cloud.\nKenntnisse in Benutzer- und Berechtigungsverwaltung.\nErfahrung mit Datenimporten und Datenqualität.\nFähigkeit, Anforderungen mit Fachbereichen abzustimmen.\nEine Salesforce Administrator Zertifizierung.\nErfahrung mit dokumentierten Release-Prozessen.\nGute Deutschkenntnisse für den Anwendersupport.\n\nEine gültige Arbeitserlaubnis ist erforderlich.\nWir bieten flexible Arbeitszeiten.\nNach einem Gespräch folgt eine praktische Aufgabe."
+    },
+    "v4_cv_18": {
+      "text": "Supported an internal sales team and documented incoming service requests."
+    },
+    "v4_jd_19": {
+      "text": "Wir unterstützen ein internes Vertriebsteam.\nSie pflegen Salesforce-Benutzerkonten.\nSie dokumentieren Supportanfragen.\nWir bieten Weiterbildung und flexible Arbeitszeiten."
+    }
+  },
+  "cases": [
+    {
+      "id": "V401",
+      "category": "cumulative_partial",
+      "cv": "v4_cv_01",
+      "jd": "v4_jd_02",
+      "expected": [
+        {
+          "id": "V401_q1",
+          "requirement": "Experience with Salesforce Flow, reports, dashboards.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Experience with Salesforce Flow, reports, dashboards."
+          ]
+        }
+      ],
+      "responsibilities": []
+    },
+    {
+      "id": "V402",
+      "category": "cumulative_complete",
+      "cv": "v4_cv_03",
+      "jd": "v4_jd_02",
+      "expected": [
+        {
+          "id": "V402_q1",
+          "requirement": "Experience with Salesforce Flow, reports, dashboards.",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Experience with Salesforce Flow, reports, dashboards."
+          ]
+        }
+      ],
+      "responsibilities": []
+    },
+    {
+      "id": "V403",
+      "category": "illustrative_list",
+      "cv": "v4_cv_04",
+      "jd": "v4_jd_05",
+      "expected": [
+        {
+          "id": "V403_q1",
+          "requirement": "Experience with cloud platforms such as AWS, GCP, Azure.",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Experience with cloud platforms such as AWS, GCP, Azure."
+          ]
+        }
+      ],
+      "responsibilities": []
+    },
+    {
+      "id": "V404",
+      "category": "natural_alternative",
+      "cv": "v4_cv_06",
+      "jd": "v4_jd_07",
+      "expected": [
+        {
+          "id": "V404_q1",
+          "requirement": "Proficiency in at least one of Python, Java, Go.",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Proficiency in at least one of Python, Java, Go."
+          ]
+        }
+      ],
+      "responsibilities": []
+    },
+    {
+      "id": "V405",
+      "category": "shared_duration",
+      "cv": "v4_cv_08",
+      "jd": "v4_jd_09",
+      "expected": [
+        {
+          "id": "V405_q1",
+          "requirement": "Three years of backend development using Python, FastAPI, PostgreSQL.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Three years of backend development using Python, FastAPI, PostgreSQL."
+          ]
+        }
+      ],
+      "responsibilities": []
+    },
+    {
+      "id": "V406",
+      "category": "ambiguous_technology_scope",
+      "cv": "v4_cv_10",
+      "jd": "v4_jd_11",
+      "expected": [
+        {
+          "id": "V406_q1",
+          "requirement": "Experience with PostgreSQL, MongoDB, S3, Kubernetes, Docker, etc.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Experience with PostgreSQL, MongoDB, S3, Kubernetes, Docker, etc."
+          ]
+        }
+      ],
+      "responsibilities": []
+    },
+    {
+      "id": "V407",
+      "category": "parenthetical_examples",
+      "cv": "v4_cv_12",
+      "jd": "v4_jd_13",
+      "expected": [
+        {
+          "id": "V407_q1",
+          "requirement": "Practical CRM automation experience (for example Salesforce Flow / approval processes).",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Practical CRM automation experience (for example Salesforce Flow / approval processes)."
+          ]
+        }
+      ],
+      "responsibilities": []
+    },
+    {
+      "id": "V408",
+      "category": "slash_shared_scope",
+      "cv": "v4_cv_14",
+      "jd": "v4_jd_15",
+      "expected": [
+        {
+          "id": "V408_q1",
+          "requirement": "Hands-on reporting and dashboard delivery (Salesforce Reports / Dashboards), including stakeholder review.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Hands-on reporting and dashboard delivery (Salesforce Reports / Dashboards), including stakeholder review."
+          ]
+        }
+      ],
+      "responsibilities": []
+    },
+    {
+      "id": "V409",
+      "category": "german_duties_and_requirements",
+      "cv": "v4_cv_16",
+      "jd": "v4_jd_17",
+      "expected": [
+        {
+          "id": "V409_q1",
+          "requirement": "Erfahrung mit Salesforce Flow, Reports und Dashboards.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Erfahrung mit Salesforce Flow, Reports und Dashboards."
+          ]
+        },
+        {
+          "id": "V409_q2",
+          "requirement": "Erfahrung mit Sales Cloud und/oder Service Cloud.",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Erfahrung mit Sales Cloud und/oder Service Cloud."
+          ]
+        },
+        {
+          "id": "V409_q3",
+          "requirement": "Kenntnisse in Benutzer- und Berechtigungsverwaltung.",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Kenntnisse in Benutzer- und Berechtigungsverwaltung."
+          ]
+        },
+        {
+          "id": "V409_q4",
+          "requirement": "Erfahrung mit Datenimporten und Datenqualität.",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Erfahrung mit Datenimporten und Datenqualität."
+          ]
+        },
+        {
+          "id": "V409_q5",
+          "requirement": "Fähigkeit, Anforderungen mit Fachbereichen abzustimmen.",
+          "expected_status": "MATCHED",
+          "jd_quotes": [
+            "Fähigkeit, Anforderungen mit Fachbereichen abzustimmen."
+          ]
+        },
+        {
+          "id": "V409_q6",
+          "requirement": "Eine Salesforce Administrator Zertifizierung.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Eine Salesforce Administrator Zertifizierung."
+          ]
+        },
+        {
+          "id": "V409_q7",
+          "requirement": "Erfahrung mit dokumentierten Release-Prozessen.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Erfahrung mit dokumentierten Release-Prozessen."
+          ]
+        },
+        {
+          "id": "V409_q8",
+          "requirement": "Gute Deutschkenntnisse für den Anwendersupport.",
+          "expected_status": "UNVERIFIED",
+          "jd_quotes": [
+            "Gute Deutschkenntnisse für den Anwendersupport."
+          ]
+        }
+      ],
+      "responsibilities": [
+        {
+          "id": "V409_d1",
+          "text": "Sie administrieren unsere Salesforce-Umgebung.",
+          "jd_quotes": [
+            "Sie administrieren unsere Salesforce-Umgebung."
+          ]
+        },
+        {
+          "id": "V409_d2",
+          "text": "Sie automatisieren Geschäftsprozesse mit Salesforce Flow.",
+          "jd_quotes": [
+            "Sie automatisieren Geschäftsprozesse mit Salesforce Flow."
+          ]
+        },
+        {
+          "id": "V409_d3",
+          "text": "Sie erstellen Reports und Dashboards für die Fachbereiche.",
+          "jd_quotes": [
+            "Sie erstellen Reports und Dashboards für die Fachbereiche."
+          ]
+        },
+        {
+          "id": "V409_d4",
+          "text": "Sie verwalten Benutzerkonten und Berechtigungen.",
+          "jd_quotes": [
+            "Sie verwalten Benutzerkonten und Berechtigungen."
+          ]
+        },
+        {
+          "id": "V409_d5",
+          "text": "Sie führen Datenimporte durch.",
+          "jd_quotes": [
+            "Sie führen Datenimporte durch."
+          ]
+        },
+        {
+          "id": "V409_d6",
+          "text": "Sie überwachen die Datenqualität und bearbeiten Dubletten.",
+          "jd_quotes": [
+            "Sie überwachen die Datenqualität und bearbeiten Dubletten."
+          ]
+        },
+        {
+          "id": "V409_d7",
+          "text": "Sie stimmen Anforderungen mit den Fachbereichen ab.",
+          "jd_quotes": [
+            "Sie stimmen Anforderungen mit den Fachbereichen ab."
+          ]
+        },
+        {
+          "id": "V409_d8",
+          "text": "Sie unterstützen Anwender bei technischen Fragen.",
+          "jd_quotes": [
+            "Sie unterstützen Anwender bei technischen Fragen."
+          ]
+        },
+        {
+          "id": "V409_d9",
+          "text": "Sie begleiten die Einführung neuer Releases.",
+          "jd_quotes": [
+            "Sie begleiten die Einführung neuer Releases."
+          ]
+        },
+        {
+          "id": "V409_d10",
+          "text": "Sie dokumentieren Konfigurationen und Arbeitsabläufe.",
+          "jd_quotes": [
+            "Sie dokumentieren Konfigurationen und Arbeitsabläufe."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V410",
+      "category": "responsibilities_without_requirements",
+      "cv": "v4_cv_18",
+      "jd": "v4_jd_19",
+      "expected": [],
+      "responsibilities": [
+        {
+          "id": "V410_d1",
+          "text": "Sie pflegen Salesforce-Benutzerkonten.",
+          "jd_quotes": [
+            "Sie pflegen Salesforce-Benutzerkonten."
+          ]
+        },
+        {
+          "id": "V410_d2",
+          "text": "Sie dokumentieren Supportanfragen.",
+          "jd_quotes": [
+            "Sie dokumentieren Supportanfragen."
+          ]
+        }
+      ]
+    }
+  ]
+}

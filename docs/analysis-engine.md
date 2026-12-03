@@ -1,0 +1,82 @@
+# Analysis engine / 분석 엔진
+
+## Prompt v4
+
+```text
+POST /analyses -> PostgreSQL queue -> Worker
+  -> run_match(cv_text, jd_text, adapter)
+     -> build_units(CV/JD)
+     -> ONE budgeted Gemini call: MatchingSelection
+        extraction: requirements + responsibilities + excluded eligibility IDs
+        comparison: requirement assessments (MATCHED / UNVERIFIED + CV IDs)
+     -> strict Pydantic validation
+     -> resolve_ids + verify_evidence (source-specific exact quotes/code-point offsets)
+     -> coverage/duplicate checks, responsibilities ordered by JD position
+     -> MatchResult: schema 2 / prompt 4
+  -> fenced result persistence -> owned GET -> React tabs
+```
+
+The queue, lease, heartbeat, retry, ownership, consent, CSRF, Origin, retention,
+deletion, request limits and per-external-attempt budget remain unchanged. One engine
+attempt makes at most one external generation request; Worker retries remain bounded.
+Production and evaluation both call the same `run_match()`, with no LLM judge or replay.
+
+Requirements are candidate qualifications. They retain importance, classification
+and CV evidence. Responsibilities describe future duties, retain JD order and evidence,
+and have no importance, assessment or CV evidence. Company introductions, benefits,
+hiring steps and work authorization are not duties. Work eligibility is NOT_ASSESSED.
+
+Interpret cumulative, alternative, illustrative and ambiguous lists contextually.
+No punctuation parser infers AND/OR. Atomic extraction must preserve shared level,
+duration, scope, alternatives and examples. A valid source ID proves provenance,
+not semantic sufficiency. False matches can pass deterministic validation and must
+be measured by semantic evaluation/manual review.
+
+Schema 2 has no generated rationale, suggestions or confirmation questions. React
+shows one limits notice, Requirements/Responsibilities tabs and exact quotations.
+Offsets remain in the API and validation but are not rendered. Tabs are local state;
+no API request is needed to switch. Legacy schema 1 / prompt 1–3 remains a separate
+read-only model, including its original rationale/suggestions. These are validated
+but not displayed; missing legacy responsibilities are labelled as not extracted.
+
+No migration: the result remains in the existing JSON column. New clients must
+support schema 2 before new results are displayed. API paths and anonymous session
+contracts are unchanged. Existing v3 reports and fixtures are preserved.
+
+Future Experience Clarification and CV Tailoring are separate stages, not implemented.
+Future tailoring should use the complete original JD as well as extracted requirements
+and responsibilities, retaining provenance and user control. This direction adds no
+permanent CV storage, new data model or additional generation call now.
+
+## 한국어
+
+단일 호출에서 자격요건과 입사 후 업무를 별도로 추출합니다. 요건에는 기존 중요도·판정·CV 근거를
+유지하며 업무에는 JD 근거만 부여합니다. 쉼표·슬래시·괄호만으로 논리 관계를 정하지 않고 문맥,
+동사·수식어·기술 범주·수준·공통 경력 기간을 함께 해석하도록 지시합니다. 의미가 불명확하고
+충분한 근거가 없으면 UNVERIFIED이며, 대안·예시를 전부 필수 조건으로 바꾸지 않습니다.
+
+Python은 원문 단위 생성, ID·출처·개수·원문 일치와 판정 coverage를 결정론적으로 검증합니다.
+이 검증만으로 기술적 동등성이나 의미적 충족을 확정하지 않습니다. 의미 검증을 위한 추가
+LLM 호출은 없으며 Offline mock과 Live semantic evaluation을 구분합니다.
+
+신규 결과는 schema 2 / prompt 4이고 제안·확인 질문·rationale을 생성하지 않습니다.
+기존 schema 1 / prompt 1–3은 별도 legacy 모델로 그대로 읽으며 원본 JSON을 재작성하지 않습니다.
+UI는 legacy 제안·질문을 숨기고 업무가 추출되지 않았던 결과임을 구분합니다. offset은 검증과
+API에는 남고 화면에서는 숨깁니다. 탭은 로컬 상태이며 Controller·polling 정책은 바꾸지 않습니다.
+
+결과 저장은 기존 JSON 컬럼을 사용하므로 migration이 없습니다. API 경로, 개인정보 보호,
+소유권·CSRF·만료·삭제, Worker/Queue, 재시도, 요청 및 호출 예산은 유지합니다.
+향후 Clarification/Tailoring은 별도 단계이며, Tailoring은 추출 결과뿐 아니라 전체 원본 JD도
+사용해야 합니다. 이번 작업에 해당 기능이나 영구 CV 저장 모델을 추가하지 않습니다.
+
+## Baseline and future generation boundary / 기준 버전과 생성 경계
+
+Prompt v4 is the recorded baseline; see the [reviewed live results and limitations](../backend/evaluations/README.md#prompt-v4-baseline).
+MATCHED is not a factual source for adding experience in future tailoring. Generation
+must trace facts to original or user-confirmed experience, preserve company/project/role/date
+provenance and require user review. Exact evidence validation does not establish semantic relevance.
+
+v4 baseline의 [실제 평가와 한계](../backend/evaluations/README.md#prompt-v4-baseline-ko)를
+보존합니다. MATCHED는 새 경력 추가를 허용하는 사실 근거가 아닙니다. 향후 생성은
+원본 또는 사용자 확인 경험에 근거하고 경력 소속과 사용자 검토를 유지해야 합니다.
+정확 인용 검증 자체는 의미적 관련성을 증명하지 않습니다.

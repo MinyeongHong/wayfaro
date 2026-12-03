@@ -76,3 +76,21 @@ native `<dialog>`를 유지합니다. Node 기반 렌더링 테스트로 label·
 브라우저 검증에는 합성 문서와 mock/test backend를 사용합니다.
 스타일 확인을 위해 실제 Gemini 분석을 실행하지 않습니다.
 키보드 탐색, dialog 취소와 focus 복원, 긴 인용문, disabled 상태 및 680px 전후를 확인합니다.
+
+## Prompt v4 결과 화면
+
+- `AnalysisResults`는 Requirements/Responsibilities 탭과 기존 요건 필터를 관리합니다.
+  탭은 로컬 UI 상태이며 Controller·Repository 호출이나 polling을 만들지 않습니다.
+- `RequirementCard`는 중요도·판정·JD/CV 근거만 표시합니다. 개선 제안·질문·카드별 rationale은
+  제거했으며 결과의 해석 한계는 상단에서 한 번 표시합니다.
+- 같은 파일의 `ResponsibilityList`는 JD 순서의 업무와 JD 근거만 표시합니다. 업무에는
+  MATCHED/UNVERIFIED·중요도·CV 근거가 없습니다. 업무가 없으면 empty state를 표시합니다.
+- `EvidenceList`는 정확한 quote를 표시하며 character offset은 숨깁니다. Unicode code-point
+  검증과 제출 당시 원문 snapshot은 계속 사용합니다.
+- Repository는 schema 2 / prompt 4와 legacy schema 1 / prompt 1–3을 구분합니다. legacy의
+  제안·rationale도 읽고 근거를 검증하지만 화면에 렌더링하지 않습니다. 이전 결과에는 업무가
+  추출되지 않았다는 문구를 표시합니다.
+- 탭은 tablist/tab/tabpanel, selected state와 roving tabIndex를 사용합니다. 좌우 화살표와
+  Home/End로 이동합니다. 실제 모바일 배치와 키보드 focus는 브라우저에서 추가 확인합니다.
+
+[Analysis architecture / 분석 구조](../docs/analysis-engine.md)

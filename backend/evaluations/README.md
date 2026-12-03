@@ -8,7 +8,7 @@
 
 A synthetic-data-only evaluation tool that executes the same `app.services.matching.pipeline.run_match()` used in production.
 
-Prompt version 3 extracts JD requirements and compares them against a CV in a single Gemini call. There are no separate evaluation prompts, replay mechanisms, A/B engines, or `--pipeline` selection options.
+Prompt version 4 extracts qualifications and duties separately and assesses only qualifications in a single Gemini call. There are no separate evaluation prompts, replay mechanisms, A/B engines, or `--pipeline` selection options.
 
 Worker, Queue, and Polling are not executed during evaluation. The production architecture remains unchanged.
 
@@ -23,6 +23,7 @@ Worker, Queue, and Polling are not executed during evaluation. The production ar
 - `fixtures/dataset.json`: Dataset 1.0.0 and references to shared documents and expected assessments.
 - `fixtures/atomic/atomic_cases.json`: Executable representation of the original E01–E20 cases.
 - `reports/`: Generated JSON reports are excluded from Git. Historical reports are preserved, and only `.gitkeep` is tracked.
+- `baselines/`: Reviewed public baseline artifacts; see [publication notes](baselines/README.md).
 
 The dataset contains 23 cases and 56 expected requirements:
 
@@ -42,9 +43,9 @@ Python validates:
 - Exact source ranges.
 - Assessment coverage for each extracted requirement.
 
-The public `schema_version: "1"` and `start/end/quote` contracts remain unchanged. Results record `prompt_version: "3"`.
+New results use schema 2 / prompt 4 with responsibilities and without suggestions or rationale. Exact source offsets remain in the API; the UI hides them. Legacy schema 1 / prompt 1–3 is read unchanged.
 
-Previous prompt versions 1 and 2 remain supported for retrieval and evaluation. Historical experiment identifiers retain their original meaning.
+Previous prompt versions 1, 2 and 3 remain supported for retrieval and evaluation. Historical experiment identifiers retain their original meaning.
 
 The prompt instructs the model to extract all JD requirements independently of their relevance to the CV or whether they are satisfied.
 
@@ -93,7 +94,7 @@ Semantic preservation of AND/OR conditions, duration, proficiency levels, and ex
 
 #### Evidence Evaluation
 
-Evidence ranges are checked exactly for every occurrence, including evidence reused in suggestions.
+Evidence ranges are checked exactly for every occurrence, including legacy suggestions when evaluating schema 1; duties have separate range metrics.
 
 Primary evidence coverage, related evidence coverage, and weak-only selection are evaluated only for uniquely aligned requirements with explicit evidence annotations.
 
@@ -262,11 +263,13 @@ An exit code of `0` does not indicate that quality criteria have been satisfied.
 
 Korean JD preferred-requirement omissions, missing related evidence, semantic evidence suitability, and cross-experience attribution risks must be evaluated against the current prompt.
 
-Performance from previous evaluation reports does not automatically transfer to prompt version 3.
+Performance from previous reports does not establish semantic accuracy for prompt version 4.
+
+<a id="prompt-v3-baseline"></a>
 
 ### 7. Prompt v3 Baseline — 2026-11-27
 
-The current baseline uses:
+The preserved historical v3 baseline uses:
 
 | Component | Version |
 |---|---|
@@ -280,8 +283,8 @@ The following results were obtained by directly comparing two stored reports wit
 
 Both executions used 23 cases, one repetition, one attempt, and an HTTP cap of 23. Neither execution used retries.
 
-- Run 1: `reports/20261127T163540604717Z.json`
-- Run 2: `reports/20261127T165044439096Z.json`
+- Run 1: [Public baseline JSON](baselines/prompt_v3_run_1.json)
+- Run 2: [Public baseline JSON](baselines/prompt_v3_run_2.json)
 
 | Metric | Run 1 | Run 2 |
 |---|---|---|
@@ -399,7 +402,7 @@ Browser verification may generate additional external API calls. Use synthetic d
 - [ ] Verify GET polling continues after pending or processing responses.
 - [ ] Verify `Status check interrupted` does not appear immediately after a valid pending response.
 - [ ] Verify retrying states are distinguishable from terminal failures.
-- [ ] Verify completed responses contain `prompt_version: "3"` and `schema_version: "1"`, and render correctly.
+- [ ] Verify completed responses contain `prompt_version: "4"` and `schema_version: "2"`, and render correctly.
 - [ ] Verify automatic polling stops after completion or terminal failure.
 - [ ] Verify UNVERIFIED and related evidence are not presented as confirmed matches or skill deficiencies.
 - [ ] Compare CV and JD evidence against the original documents.
@@ -418,7 +421,7 @@ Browser verification may generate additional external API calls. Use synthetic d
 
 Production과 동일한 `app.services.matching.pipeline.run_match()`를 실행하는 합성 데이터 전용 평가 도구입니다.
 
-Prompt version 3은 한 번의 Gemini 호출로 JD 요구사항을 추출하고 CV와 비교합니다. 별도의 평가용 prompt, replay, A/B 엔진, `--pipeline` 선택 옵션은 없습니다.
+Prompt version 4는 한 번의 Gemini 호출로 요건과 업무를 따로 추출하고 요건만 CV와 비교합니다. 별도의 평가용 prompt, replay, A/B 엔진, `--pipeline` 선택 옵션은 없습니다.
 
 Worker, Queue, Polling은 평가에서 실행하지 않으며 운영 아키텍처는 그대로 유지합니다.
 
@@ -433,6 +436,7 @@ Worker, Queue, Polling은 평가에서 실행하지 않으며 운영 아키텍�
 - `fixtures/dataset.json`: Dataset 1.0.0 및 공유 문서와 기대 판정 참조.
 - `fixtures/atomic/atomic_cases.json`: 원본 E01~E20의 실행용 변환.
 - `reports/`: 생성 JSON은 Git에서 제외합니다. 과거 보고서는 보존하며 `.gitkeep`만 추적합니다.
+- `baselines/`: 검토한 공개 baseline artifact입니다. [공개 검토 기록](baselines/README.md)을 참고하세요.
 
 Dataset은 23개 사례와 56개 기대 요구사항으로 구성됩니다.
 
@@ -452,9 +456,9 @@ Python은 다음 항목을 검증합니다.
 - 정확한 원문 범위.
 - 추출된 요구사항별 assessment coverage.
 
-공개 `schema_version: "1"`과 `start/end/quote` 계약은 유지하며 `prompt_version: "3"`을 기록합니다.
+신규 결과는 schema 2 / prompt 4이며 업무를 추가하고 제안·rationale을 제거했습니다. 정확한 offset은 API에 유지하고 화면에서 숨깁니다. Legacy schema 1 / prompt 1–3은 그대로 읽습니다.
 
-이전 prompt version 1과 2도 조회 및 평가할 수 있습니다. 과거 보고서의 실험 ID는 기존 의미를 유지합니다.
+이전 prompt version 1, 2, 3도 조회 및 평가할 수 있습니다. 과거 보고서의 실험 ID는 기존 의미를 유지합니다.
 
 Prompt는 CV의 관련성이나 충족 여부와 독립적으로 모든 JD 요구사항을 추출하도록 지시합니다.
 
@@ -503,7 +507,7 @@ AND/OR 조건, 경력 기간, 수준, 경험의 소속이 의미적으로 보존
 
 #### Evidence 평가
 
-Suggestion에서 재사용된 근거를 포함하여 모든 evidence 출현의 원문 범위를 정확하게 검사합니다.
+요건 근거와 legacy schema 1 제안의 원문 범위를 검사합니다. 업무의 원문 범위는 별도 지표로 집계합니다.
 
 Primary evidence coverage, related evidence coverage, weak-only 선택은 명시적인 기대 evidence annotation이 있는 유일 연결만 평가합니다.
 
@@ -672,7 +676,9 @@ Live 평가 중 라이브러리 로그를 억제하고 종료 후 복구합니�
 
 한국어 JD 우대사항 누락, 관련 경험 미선택, 근거의 의미적 적합성, 서로 다른 경험의 혼합 위험은 현재 prompt를 기준으로 실제 평가해야 합니다.
 
-과거 평가 보고서의 성능은 prompt version 3에 자동으로 승계되지 않습니다.
+과거 평가 결과는 prompt version 4의 의미 판단 개선을 보장하지 않습니다.
+
+<a id="prompt-v3-baseline-ko"></a>
 
 ### 7. Prompt v3 기준 버전 (2026-11-27)
 
@@ -690,8 +696,8 @@ Live 평가 중 라이브러리 로그를 억제하고 종료 후 복구합니�
 
 두 실행 모두 23개 사례, 반복 1회, 시도 1회, HTTP 상한 23회로 실행됐으며 재시도는 없었습니다.
 
-- 실행 1: `reports/20261127T163540604717Z.json`
-- 실행 2: `reports/20261127T165044439096Z.json`
+- 실행 1: [공개 baseline JSON](baselines/prompt_v3_run_1.json)
+- 실행 2: [공개 baseline JSON](baselines/prompt_v3_run_2.json)
 
 | 지표 | 실행 1 | 실행 2 |
 |---|---|---|
@@ -710,4 +716,193 @@ Live 평가 중 라이브러리 로그를 억제하고 종료 후 복구합니�
 | HTTP latency 중앙값 | 2.29초 | 2.42초 |
 | HTTP latency 범위, 실패 포함 | 0.97~120.01초 | 0.56~19.16초 |
 
-#### 지
+## Prompt v4 regression evaluation / v4 회귀 평가
+
+`--dataset baseline` (default) retains the original Dataset 1.0.0: 23 cases / 56 requirements.
+`--dataset focused` uses [new synthetic v4 fixtures](fixtures/prompt_v4/README.md): 10 cases,
+16 requirements and 12 responsibilities. `--dataset full` combines both: 33 cases / 72 expected
+requirements; only the 10 focused cases have duty annotations. No original fixture or v3
+baseline report has been changed. Browser CV/JD content was not assumed available.
+
+New outputs contain schema 2 / prompt 4. Responsibilities have no classification, importance
+or CV evidence. `metrics.responsibilities` reports source-range validity, unique JD-anchor
+coverage, missing/ambiguous duties and empty cases independently of requirement classification.
+Unannotated duties in the baseline are not assumed absent. Qualification FP/FN and alignment
+rules are unchanged. Partial matching of comma lists can still pass source validation: only
+live semantic evaluation/manual review can establish whether v4 interprets the list correctly.
+
+Offline validation (no DB or generation):
+
+```bash
+RUN_GEMINI_SMOKE=0 PYTHONPATH=. ../.venv/bin/python -m evaluations.runner \
+  --dataset focused --max-cases 10 --max-http-calls 10
+RUN_GEMINI_SMOKE=0 PYTHONPATH=. ../.venv/bin/python -m evaluations.runner \
+  --dataset full --max-cases 33 --max-http-calls 33
+RUN_GEMINI_SMOKE=0 PYTHONPATH=. ../.venv/bin/pytest -q tests/test_prompt_v4.py tests/test_evaluation.py
+```
+
+Live is NOT automatic. After explicit approval, keep the same model and isolated migrated
+`EVALUATION_DATABASE_URL`, then run from `backend/`:
+
+```bash
+# Focused: at most 10 HTTP calls, no retries.
+RUN_GEMINI_EVALUATION=1 PYTHONPATH=. ../.venv/bin/python - <<'PY'
+import os
+import sys
+from dotenv import load_dotenv
+load_dotenv('../.env', override=False)
+os.execv(sys.executable, [sys.executable, '-m', 'evaluations.runner', '--live',
+    '--dataset', 'focused', '--repeats', '1', '--max-attempts', '1',
+    '--max-cases', '10', '--max-http-calls', '10'])
+PY
+```
+
+For full evaluation, replace `focused` with `full` and both `10` limits with `33`.
+Existing per-minute/day/output-token budgets still apply; do not reset them to force completion.
+The schema change and larger response may affect output tokens, latency and truncation.
+No claim of improved semantic accuracy is made before live evaluation.
+
+기존 baseline 23개와 신규 focused 10개를 보존·구분합니다. 업무 coverage와 evidence integrity는
+요구사항 분류의 분모에 넣지 않습니다. 독립 요건으로 분리한 결과가 기존 composite anchor와
+모호하게 연결되면 manual review로 남기며 임의의 정답률을 만들지 않습니다. Mock 테스트는
+형식·근거·버전 호환성을 검증할 뿐 모델의 실제 자연어 해석 정확성을 증명하지 않습니다.
+새 업무/관련성 추출을 검증한 다음에만 성능 개선 여부를 판단해야 합니다.
+
+See [architecture / 분석 구조](../../docs/analysis-engine.md). Future tailoring should use the
+complete original JD alongside extracted requirements and duties; tailoring/clarification
+are not implemented here.
+
+<a id="prompt-v4-baseline"></a>
+## Prompt v4 baseline — 2026-12-03
+
+The current single-call engine is the v4 baseline (`gemini-3.1-flash-lite`, result
+schema 2). The reviewed [focused report](baselines/prompt_v4_focused.json) and
+[full report](baselines/prompt_v4_full.json) retain the original metrics and failures.
+Both runs use one attempt per case, no retries. The [v3 baselines](#prompt-v3-baseline)
+and all original reports/fixtures remain unchanged.
+
+| Run / case population | Completion | Classification accuracy | Precision | Recall | Requirement extraction alignment | Requirement exact ranges |
+|---|---|---|---|---|---|---|
+| v3 run 1, original 23 | 21/23 | 53/54 | 23/23 | 23/24 | 54/54 | 178/178 |
+| v3 run 2, original 23 | 20/23 | 53/53 | 23/23 | 23/23 | 53/53 | 187/187 |
+| v4 Full, original 23 subset | 22/23 | 54/55 | 24/25 | 24/24 | 55/55 | 109/109 |
+| v4 Focused, new 10 | 9/10 | 14/14 | 7/7 | 7/7 | 14/15 | 29/29 |
+| v4 Full, new 10 subset | 10/10 | 15/15 | 8/8 | 8/8 | 15/16 | 31/31 |
+| v4 Full, all 33 (descriptive only) | 32/33 | 69/70 | 32/33 | 32/32 | 70/71 | 140/140 |
+
+Full confusion counts are TP=32, TN=37, FP=1, FN=0; original subset TP=24,
+TN=30, FP=1, FN=0; new subset TP=8, TN=7, FP=0, FN=0. Do not compare the
+33-case aggregate accuracy directly with v3's 23-case accuracy as evidence of
+improvement. Even the original-case subsets have different provider failures and
+therefore different scored populations; these are observations, not a controlled
+semantic superiority claim.
+
+**Denominators.** Completion includes every selected case. Classification includes
+only completed requirements with unique full source alignment (MATCHED positive).
+Extraction alignment includes declared expected requirements in completed runs:
+original dataset has 56 declared requirements, focused has 16, combined has 72;
+failed cases are excluded. V408's split requirement is ambiguous, not a missing
+requirement, and excluded from classification. Missing=0 does not imply full unique
+alignment. Exact ranges count evaluated evidence spans, including multiple spans per
+requirement, not requirements or semantic correctness. Responsibility coverage uses
+only explicitly annotated duties in completed cases, independently of classification.
+Zero denominators are N/A, not zero accuracy.
+
+Focused responsibility coverage is 12/12 and exact ranges 13/13; Full coverage is
+12/12 and exact ranges 24/24. In Full, 14 ranges come from the new cases and 10
+from original cases without duty gold annotations. Those unannotated cases cannot
+establish responsibility coverage or precision. Expected-empty duty cases pass 6/7
+in Focused and 7/8 in Full. Coverage 12/12 does not measure incorrect additions.
+
+**Observed errors and review limits.**
+
+- `ai_fullstack_ko / A09`: Full produces a false positive for technical emotion
+  recognition; v3 classified this requirement UNVERIFIED. Exact source evidence
+  does not establish technical equivalence.
+- `V408`: both v4 runs split one annotated requirement into two, causing alignment
+  ambiguity, and repeat the same qualification as a responsibility. Automatic
+  accuracy excludes this item; manual review is required.
+- `V410`: Full additionally labels an organization-introduction sentence as a duty.
+  Focused does not exhibit that addition. Correct 12/12 coverage hides this error.
+- `E20`: Full, like both v3 baselines, selects none of the annotated related evidence
+  (0/1) despite the correct UNVERIFIED classification. Evidence gold annotations are
+  sparse (Full primary 1/1, related 0/1); they cannot establish broad relevance quality.
+- User-reported private Salesforce browser case: Flow-only evidence was used to
+  mark a combined Flow/Reports/Dashboards requirement MATCHED. This is a separate
+  qualitative observation, not a dataset score or independently replayed report.
+  No private CV/JD text is stored or published here. V401's synthetic success does
+  not prove resolution of the private case.
+- Deterministic evidence integrity checks exact original ranges. They do not prove
+  semantic relevance, completeness, employment provenance or full requirement fulfilment.
+  The small synthetic dataset and limited gold annotations do not represent real-world
+  multilingual CV/JD distributions.
+
+**Operations.** Focused uses 10 HTTP calls, completes 9 cases, and times out on V407;
+completed-case latency is 0.95–5.59s. Full uses 33 calls, completes 32 cases, and times
+out on E01; completed-case latency is 0.99–77.54s. Totals including failures are
+138.94s / 347.49s. No HTTP 503 occurs in these v4 runs. Historical v3 runs include
+HTTP 503 and a read timeout, with completed latency 1.08–78.70s and 1.10–19.19s.
+Provider variability is observed; these reports do not identify its cause or isolate
+network, load, model execution or prompt effects. Timings are not service guarantees.
+
+**Future tailoring boundary.** MATCHED is an analysis judgment, not factual permission
+to add an experience, skill, role, outcome or number to a CV. Future tailoring must
+use original CV/user-confirmed experience with explicit provenance and user review,
+as well as the complete original JD. Tailoring and clarification remain unimplemented.
+
+<a id="prompt-v4-baseline-ko"></a>
+## Prompt v4 baseline — 한국어
+
+현재 단일 호출 엔진을 v4 baseline으로 기록합니다. 모델은 `gemini-3.1-flash-lite`,
+결과 schema는 2입니다. [Focused 공개 보고서](baselines/prompt_v4_focused.json)와
+[Full 공개 보고서](baselines/prompt_v4_full.json)는 기존 수치와 실패를 그대로 보존합니다.
+위 표는 기존 23개와 신규 10개를 분리한 실제 집계이며, 모든 실행은 사례당 1회·재시도 0입니다.
+
+- v3 실행 1: 완료 21/23, 정확도 53/54, Precision 23/23, Recall 23/24, 추출 alignment
+  54/54, 요건 evidence integrity 178/178. 실행 2: 완료 20/23, 정확도 53/53,
+  Precision 23/23, Recall 23/23, alignment 53/53, integrity 187/187.
+- v4 Full 기존 23개: 완료 22/23, 정확도 54/55, Precision 24/25, Recall 24/24,
+  alignment 55/55, 요건 integrity 109/109. TP24/TN30/FP1/FN0입니다.
+- 신규 10개: Focused 완료 9/10·정확도 14/14·Precision 7/7·Recall 7/7·alignment
+  14/15·요건 integrity 29/29. Full에서는 완료 10/10·정확도 15/15·Precision 8/8·
+  Recall 8/8·alignment 15/16·요건 integrity 31/31입니다.
+- Full 전체: 완료 32/33, 정확도 69/70, Precision 32/33, Recall 32/32,
+  TP32/TN37/FP1/FN0, 추출 alignment 70/71, 요건 integrity 140/140입니다.
+  데이터셋이 다른 aggregate accuracy를 직접적인 개선 근거로 사용하지 않습니다.
+  기존 사례만 비교해도 공급자 실패에 따른 평가 대상 차이가 남습니다.
+
+**평가 범위와 분모:** 완료율은 선택한 모든 사례입니다. 판정 지표는 완료되고 원문
+근거로 유일하게 연결된 요건만 포함하며 MATCHED가 positive입니다. 추출 alignment는
+완료 사례의 기대 요건이 분모입니다(전체 기대량은 기존 56개·신규 16개·총 72개).
+실패 사례와 V408의 모호한 연결은 판정 분모에서 제외됩니다. 누락 0도 완전한 유일
+연결을 의미하지 않습니다. Evidence integrity는 요건 수가 아닌 검증한 span 수이며
+의미적 관련성이나 전체 요건 충족을 보장하지 않습니다. 분모 0은 N/A입니다.
+
+업무 coverage는 명시적으로 주석된 기대 업무만 별도 평가합니다. Focused 12/12·
+업무 integrity 13/13, Full 12/12·24/24입니다. Full의 span 중 14개는 신규 사례,
+10개는 업무 gold가 없는 기존 사례입니다. 기존 사례의 업무 coverage/precision은
+확정할 수 없습니다. 업무가 없어야 하는 사례는 Focused 6/7, Full 7/8 통과이므로
+coverage 12/12만으로 불필요한 업무 추가가 없다고 판단할 수 없습니다.
+
+**알려진 한계:**
+
+- `ai_fullstack_ko A09`: 기술적 감정 인식 관련 FP가 Full에 발생했습니다. v3에서는
+  UNVERIFIED였습니다. 정확 인용이 기술적 동등성의 증명은 아닙니다.
+- 실제 Salesforce 브라우저 사례: Flow 근거만으로 Reports/Dashboards까지 포함한
+  요건을 MATCHED 처리한 사용자 관찰입니다. 평가 점수에 포함하거나 재현을 주장하지
+  않습니다. 실제 CV/JD 원문은 보관·공개하지 않습니다. 합성 V401 성공이 해결을 증명하지 않습니다.
+- V408: 두 실행 모두 요건 분할로 alignment ambiguity가 발생하고 같은 내용을 업무로도
+  추출했습니다. 정확도 분모에서 빠지므로 별도 수동 검토가 필요합니다.
+- V410: Full에서 조직 소개 문장을 업무로 오분류했습니다. Focused에는 해당 추가가 없습니다.
+- E20: 두 v3와 v4 Full 모두 관련 근거 0/1 선택입니다. 올바른 UNVERIFIED와 관련 근거
+  선택 품질은 별개입니다. Full primary gold 1/1·related gold 0/1 등 주석 범위가 좁고,
+  작은 합성 데이터셋만으로 실제 다국어 문서의 일반화 성능을 확정할 수 없습니다.
+
+Focused는 10회 호출 중 V407 read timeout, Full은 33회 중 E01 read timeout입니다.
+완료 사례 시간은 각각 0.95–5.59초 / 0.99–77.54초이며 실패를 포함한 합계는
+138.94초 / 347.49초입니다. 이번 v4 두 실행에는 503이 없지만 v3에는 503과 timeout이
+있었습니다. 변동성은 관찰되지만 원인을 네트워크·모델·부하·프롬프트로 단정하지 않습니다.
+
+향후 Tailoring에서 MATCHED 자체를 새 경력·기술·성과·수치를 추가하는 사실 근거로
+사용하면 안 됩니다. 원본 CV와 사용자 확인 경험의 소속·근거, 전체 원본 JD 및 사용자
+검토가 필요합니다. Clarification/Tailoring은 아직 구현하지 않습니다.

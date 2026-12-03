@@ -83,19 +83,19 @@ def test_multilingual_pipeline_resolves_only_original_units(cv, jd):
             assert schema is MatchingSelection
             return {'extraction': {"requirements": [{"id": "r1", "text": "Python", "importance": "REQUIRED",
                 "jd_evidence_ids": [document["jd_units"][0]["id"]]}],
-                "excluded_eligibility_evidence_ids": []},
-                'comparison': {"assessments": [{"requirement_id": "r1", "status": "MATCHED", "rationale": "Mock only",
+                "responsibilities": [], "excluded_eligibility_evidence_ids": []},
+                'comparison': {"assessments": [{"requirement_id": "r1", "status": "MATCHED",
                 "cv_evidence_ids": [unit["id"] for unit in document["cv_units"]]}]}}
 
     result = run_match(cv, jd, SelectionLLM())
-    assert result.prompt_version == "3" and result.schema_version == "1"
+    assert result.prompt_version == "4" and result.schema_version == "2"
     assert result.assessments[0].status == "MATCHED"
     for span in result.assessments[0].cv_evidence:
         assert cv[span.start:span.end] == span.quote
     for span in result.requirements[0].jd_evidence:
         assert jd[span.start:span.end] == span.quote
     assert len(result.assessments[0].cv_evidence) == len(build_units(cv, "cv"))
-    assert MatchResult.model_validate(result.model_copy(update={"prompt_version": "1"}).model_dump())
+    assert MatchResult.model_validate(result.model_dump())
 
 
 def test_prompts_preserve_policy_and_context_without_employment_inference():
@@ -161,7 +161,7 @@ def test_unit_metadata_overflow_is_rejected_before_budget_or_http(monkeypatch):
 
 def test_internal_schemas_cannot_generate_quotes_or_offsets():
     from pydantic import ValidationError
-    payload = {"assessments": [{"requirement_id": "r1", "status": "MATCHED", "rationale": "x",
+    payload = {"assessments": [{"requirement_id": "r1", "status": "MATCHED",
         "cv_evidence_ids": ["cv_0001"], "cv_evidence": [{"start": 0, "end": 1, "quote": "x"}]}]}
     with pytest.raises(ValidationError):
         Comparison.model_validate(payload)
@@ -179,4 +179,4 @@ def test_public_evidence_limits_remain_enforced():
     with pytest.raises(ValidationError):
         Requirement(id="r", text="x", importance="REQUIRED", jd_evidence=[evidence] * 6)
     with pytest.raises(ValidationError):
-        Assessment(requirement_id="r", status="MATCHED", rationale="x", cv_evidence=[evidence] * 9)
+        Assessment(requirement_id="r", status="MATCHED", cv_evidence=[evidence] * 9)

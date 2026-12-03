@@ -85,13 +85,14 @@ SAFE_CODES = {
     'LLM_INVALID_OUTPUT', 'LLM_INCOMPLETE', 'EVALUATION_CALL_LIMIT',
     'EVIDENCE_UNKNOWN_ID', 'EVIDENCE_WRONG_SOURCE', 'EVIDENCE_DUPLICATE_ID',
     'EVIDENCE_COUNT_INVALID', 'EVIDENCE_RANGE_MISMATCH', 'EVIDENCE_INPUT_TOO_LARGE',
-    'EVIDENCE_MISMATCH', 'DUPLICATE_REQUIREMENT', 'ASSESSMENT_COVERAGE', 'MATCH_WITHOUT_EVIDENCE',
+    'EVIDENCE_MISMATCH', 'DUPLICATE_RESPONSIBILITY', 'DUPLICATE_REQUIREMENT', 'ASSESSMENT_COVERAGE', 'MATCH_WITHOUT_EVIDENCE',
 }
 
 
 def safe_failure(error):
     code = error.code if isinstance(error, MatchError) and error.code in SAFE_CODES else 'EVALUATION_INTERNAL_ERROR'
-    kind = ('call_limit' if code == 'EVALUATION_CALL_LIMIT' else
+    kind = ('responsibility_structure' if code == 'DUPLICATE_RESPONSIBILITY' else
+            'call_limit' if code == 'EVALUATION_CALL_LIMIT' else
             'evidence_validation' if code.startswith('EVIDENCE_') or code == 'MATCH_WITHOUT_EVIDENCE' else
             'requirement_structure' if code in ('DUPLICATE_REQUIREMENT', 'ASSESSMENT_COVERAGE') else
             'provider' if code.startswith('LLM_') else 'internal')
@@ -163,6 +164,7 @@ def validate_live_database(url):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--live', action='store_true')
+    parser.add_argument('--dataset', choices=['baseline', 'focused', 'full'], default='baseline')
     parser.add_argument('--case-id', action='append', default=[])
     parser.add_argument('--category', action='append', default=[])
     parser.add_argument('--repeats', type=int, default=1)
@@ -175,14 +177,24 @@ def main(argv=None):
         parser.error('Execution limits out of bounds')
     try:
         dataset = load_dataset()
+        if args.dataset in ('focused', 'full'):
+            focused = load_dataset(FIXTURES / 'prompt_v4')
+            if args.dataset == 'focused':
+                dataset = focused
+            else:
+                if dataset.documents.keys() & focused.documents.keys() or {c.id for c in dataset.cases} & {c.id for c in focused.cases}:
+                    raise ValueError('Conflicting dataset references')
+                dataset.documents.update(focused.documents)
+                dataset.cases.extend(focused.cases)
+                dataset.dataset_version += '+' + focused.dataset_version
         counts = {'cases': len(dataset.cases), 'requirements': sum(len(case.expected) for case in dataset.cases),
                   'documents': len(dataset.documents), 'categories': dict(Counter(c.category for c in dataset.cases))}
         print(f'Validated dataset {dataset.dataset_version}: {counts["cases"]} cases, {counts["requirements"]} requirements.')
-        config = {'mode': 'live' if args.live else 'fixture_validation',
+        config = {'dataset': args.dataset, 'mode': 'live' if args.live else 'fixture_validation',
                   'case_ids': args.case_id, 'categories': args.category, 'repeats': args.repeats,
                   'max_cases': args.max_cases, 'max_http_calls': args.max_http_calls,
                   'max_attempts': args.max_attempts, 'pipeline': 'single',
-                  'prompt_version': '3'}
+                  'prompt_version': '4'}
         records = []
         model = None
         if args.live:

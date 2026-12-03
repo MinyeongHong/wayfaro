@@ -10,7 +10,7 @@ def actual_summary(result):
     # Keep normalized requirement text, statuses and ranges; omit rationale and source quotes.
     def ranges(items):
         return [{'start': item.start, 'end': item.end} for item in items]
-    return {'prompt_version': result.prompt_version, 'schema_version': result.schema_version,
+    summary = {'prompt_version': result.prompt_version, 'schema_version': result.schema_version,
             'requirements': [{'index': index, 'importance': item.importance, 'text': item.text,
                               'jd_ranges': ranges(item.jd_evidence)}
                              for index, item in enumerate(result.requirements)],
@@ -19,9 +19,16 @@ def actual_summary(result):
                              'status': item.status, 'cv_ranges': ranges(item.cv_evidence)}
                             for item in result.assessments]}
 
+    if result.schema_version == '2':
+        summary['responsibilities'] = [{'index': index, 'text': item.text,
+                                       'jd_ranges': ranges(item.jd_evidence)}
+                                      for index, item in enumerate(result.responsibilities)]
+    return summary
+
 
 def make_report(dataset, records, config, model):
     counts, extraction, evidence, failures = Counter(), Counter(), Counter(), Counter()
+    duties = Counter()
     for record in records:
         if record['failure']:
             failures[record['failure']['kind']] += 1
@@ -30,6 +37,7 @@ def make_report(dataset, records, config, model):
             counts.update(evaluation['classification_counts'])
             extraction.update(evaluation['extraction'])
             evidence.update(evaluation['evidence_counts'])
+            duties.update(evaluation.get('responsibility_counts', {}))
     completed = sum(record['failure'] is None for record in records)
     return {'report_version': '1', 'dataset_version': dataset.dataset_version,
             'model': model, 'prompt_versions': sorted({r['actual']['prompt_version'] for r in records if r['actual']}),
@@ -47,6 +55,10 @@ def make_report(dataset, records, config, model):
                     'classification_disagreements': counts['FP'] + counts['FN'],
                     'unresolved_expected_requirements': extraction['expected'] - extraction['aligned'],
                     'ambiguous_expected_requirements': extraction['expected'] - extraction['aligned'] - extraction['missing']},
+                'responsibilities': {**dict(duties),
+                    'coverage': metric(duties['aligned'], duties['expected']),
+                    'exact_ranges': metric(duties['range_valid'], duties['range_total']),
+                    'expected_empty': metric(duties['empty_correct'], duties['empty_total'])},
                 'conditions': {'automatic_score': None, 'policy': 'Manual review only; no lexical equivalence score.'},
                 'evidence': {'exact_ranges': metric(evidence['range_valid'], evidence['range_total']),
                     'primary_selection': metric(evidence['primary_selected'], evidence['primary_total']),
@@ -65,6 +77,7 @@ def make_report(dataset, records, config, model):
                     'classification': 'Only completed, uniquely fully source-aligned requirements with valid evidence; MATCHED positive.',
                     'extraction': 'Declared requirements and extracted requirements in completed pipeline runs only.',
                     'evidence': 'Exact ranges: all evaluated spans. Gold selection: annotated spans in uniquely aligned requirements only.',
+                    'responsibilities': 'Coverage uses explicitly annotated duties only; exact ranges use all returned duty spans. Never included in requirement classification.',
                     'operations': 'All selected case repetitions, including failed runs.',
                     'zero': 'null means N/A. Unaligned additions are not confirmed hallucinations.',
                     'conditions': 'AND/OR, level, duration and employment provenance require manual semantic review.'}}}

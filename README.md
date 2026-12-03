@@ -14,8 +14,10 @@ SQLAlchemy and PostgreSQL are the only application infrastructure.
 A single Gemini call extracts all JD career requirements independently of CV relevance,
 then classifies each requirement and selects supporting or related CV evidence.
 Results distinguish `MATCHED` and `UNVERIFIED`: unverified means the CV does not
-establish the requirement, not that the person lacks the skill. Suggestions highlight
-existing evidence or ask confirmation; they never confirm CV_GAP/SKILL_GAP.
+establish the requirement, not that the person lacks the skill. Responsibilities are
+extracted separately with JD evidence only, without matching or importance. Generic
+suggestions, confirmation questions and generated rationales are not part of new results.
+CV_GAP/SKILL_GAP are never confirmed.
 There is no aggregate score. Work eligibility remains `NOT_ASSESSED`.
 
 Pydantic validates results locally. Evidence must match exact original text and
@@ -33,7 +35,7 @@ The current migration chain is `cv_initial` → `call_limits` (head).
 The earlier Discovery migration history was replaced and is **incompatible with
 old Discovery databases**. Do not upgrade or stamp an old schema to conceal this
 mismatch. Existing compatible development databases should be retained; no reset
-is required for the single-call engine or prompt version 3.
+is required for the single-call engine or prompt version 4.
 
 Any database deletion or recreation requires separate approval identifying the
 PostgreSQL instance, database, connected clients and deletion scope. Do not remove
@@ -186,14 +188,15 @@ See the [frontend reading guide (Korean)](frontend/README.md).
 - Existing deprecation warnings concern FastAPI/Starlette TestClient and Alembic
   configuration. These are recorded results, not tests rerun for this translation.
 
-### Single-call Evidence ID matching (prompt version 3)
+### Single-call Evidence ID analysis (prompt version 4)
 
 New analyses use Python-generated, request-local `cv_…` and `jd_…` evidence units.
 Gemini extracts requirements and selects IDs; it does not generate source quotations
 or character offsets. Python resolves IDs to exact original slices and runs the
-existing evidence verifier before publishing any result. Public `start/end/quote`
-and API `schema_version: "1"` are unchanged. Stored prompt versions 1 and 2 remain
-readable; new results record `prompt_version: "3"`. Production and evaluation both
+existing evidence verifier before publishing any result. New results use
+`schema_version: "2"` / `prompt_version: "4"`, adding responsibilities and removing
+suggestions and rationale. Exact `start/end/quote` is retained internally and in the API,
+but offsets are hidden in the UI. Legacy schema 1 / prompt versions 1–3 remain readable. Production and evaluation both
 call the same `run_match()` engine, without replay or a separate evaluation prompt.
 Related CV evidence may accompany UNVERIFIED, but does not establish a match.
 Unrelated evidence is not required; an empty evidence list remains valid for UNVERIFIED.
@@ -216,12 +219,17 @@ included in these errors. Existing bounded retries and external-call budgets app
 Exact provenance does not establish semantic correctness: a valid ID may still be
 irrelevant, requirements may be misread, and separate experiences may be incorrectly
 combined by the model. Multilingual mock tests verify contracts and source handling,
-not actual Gemini judgment. Clarification and tailoring are not implemented.
+not actual Gemini judgment. Clarification and tailoring are not implemented. Future tailoring should use the entire
+original JD as well as extracted requirements and responsibilities. See the
+[analysis architecture](docs/analysis-engine.md).
 
 
-### Prompt v3 baseline review
+### Evaluation baselines (Prompt v3/v4)
 
-The single-call engine and prompt version 3 are the current baseline. Production
-and evaluation use the same `run_match()`. The two 2026-11-27 live runs and their
-limitations are summarized in [the evaluation baseline notes](backend/evaluations/README.md#prompt-v3-baseline--2026-11-27).
+Prompt version 3 is the preserved historical baseline; current analysis uses v4.
+Focused and Full v4 live runs are preserved, with separate original/new case populations and known semantic failures. Aggregate scores across different datasets do not establish improvement. Production
+and evaluation use the same `run_match()`. The 2026-11-27 v3 and 2026-12-03 v4 live runs and their
+limitations are summarized in [the evaluation baseline notes](backend/evaluations/README.md#prompt-v4-baseline).
 This baseline is not a guarantee of semantic accuracy or provider availability.
+
+MATCHED is an analysis judgment, not factual authorization to add experience to a future tailored CV. Original or explicitly confirmed experience and user review remain necessary.

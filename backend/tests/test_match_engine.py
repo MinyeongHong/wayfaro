@@ -5,7 +5,7 @@ import logging
 
 import httpx
 import pytest
-from pydantic import SecretStr, ValidationError
+from pydantic import SecretStr, ValidationError, TypeAdapter
 from fastapi.testclient import TestClient
 from app.config import settings
 from app.main import app
@@ -13,7 +13,7 @@ from app.services.matching.llm import MatchError, GeminiMatchLLM
 from app.services.matching.pipeline import run_match, verify_evidence
 from app.services.matching.evidence_units import build_units
 from app.services.matching.schemas import Evidence
-from app.services.matching.schemas import AnalysisCreate, Comparison, Extraction, MatchingSelection, MatchResult
+from app.services.matching.schemas import AnalysisCreate, Comparison, Extraction, MatchingSelection, MatchResult, AnalysisResult
 
 CV = "Built Python services for a small team.\r\nWorked with café 🚀 projects."
 JD = "Required: Python services. Preferred: SQL. Work authorization required."
@@ -44,13 +44,13 @@ def extraction_data():
     return {"requirements": [
         {"id": "r1", "text": "Python services", "importance": "REQUIRED", "jd_evidence_ids": ["jd_0001"]},
         {"id": "r2", "text": "SQL", "importance": "PREFERRED", "jd_evidence_ids": ["jd_0001"]}],
-        "excluded_eligibility_evidence_ids": ["jd_0001"]}
+        "responsibilities": [], "excluded_eligibility_evidence_ids": ["jd_0001"]}
 
 
 def comparison_data():
     return {"assessments": [
-        {"requirement_id": "r1", "status": "MATCHED", "rationale": "Direct CV evidence", "cv_evidence_ids": ["cv_0001"]},
-        {"requirement_id": "r2", "status": "UNVERIFIED", "rationale": "Not mentioned; experience remains unknown", "cv_evidence_ids": []}]}
+        {"requirement_id": "r1", "status": "MATCHED", "cv_evidence_ids": ["cv_0001"]},
+        {"requirement_id": "r2", "status": "UNVERIFIED", "cv_evidence_ids": []}]}
 
 
 class MockLLM:
@@ -66,6 +66,15 @@ class MockLLM:
         return schema.model_validate({"extraction": self.extraction, "comparison": self.comparison})
 
 
+def legacy_payload(result, version="3"):
+    data = result.model_dump(mode="json")
+    data.pop("responsibilities")
+    data.update(schema_version="1", prompt_version=version, cv_suggestions=[])
+    for item in data["assessments"]:
+        item["rationale"] = "Legacy interpretation"
+    return data
+
+
 def test_grounded_matching_and_no_gap_or_score():
     llm = MockLLM()
     result = run_match(CV, JD, llm)
@@ -73,8 +82,8 @@ def test_grounded_matching_and_no_gap_or_score():
     assert (result.matched_count, result.unverified_count) == (1, 1)
     assert result.provider == "gemini"
     assert result.score is None and result.work_eligibility == "NOT_ASSESSED"
-    assert [item.kind for item in result.cv_suggestions] == ["HIGHLIGHT_EXISTING_EVIDENCE", "ASK_CONFIRMATION"]
-    assert result.cv_suggestions[1].question
+    assert "cv_suggestions" not in result.model_dump()
+    assert all("rationale" not in item.model_dump() for item in result.assessments)
     assert all(item.status in ("MATCHED", "UNVERIFIED") for item in result.assessments)
     assert MatchResult.model_validate_json(result.model_dump_json()) == result
 
@@ -133,7 +142,7 @@ def test_invalid_extraction_and_duplicate_requirements():
 
 
 def test_no_requirements_returns_empty_result_with_one_call_and_guard():
-    llm = MockLLM(extraction={"requirements": [], "excluded_eligibility_evidence_ids": []}, comparison={"assessments": []})
+    llm = MockLLM(extraction={"requirements": [], "responsibilities": [], "excluded_eligibility_evidence_ids": []}, comparison={"assessments": []})
     guards = []
     result = run_match(CV, JD, llm, before_call=lambda: guards.append(True))
     assert result.assessments == [] and result.score is None
@@ -302,9 +311,9 @@ def test_models_prefix_is_normalized(configured, monkeypatch):
 
 
 def test_legacy_results_remain_readable_but_legacy_consent_is_rejected():
-    result = run_match(CV, JD, MockLLM()).model_dump(mode="json")
+    result = legacy_payload(run_match(CV, JD, MockLLM()))
     result["provider"] = "openai"
-    assert MatchResult.model_validate(result).provider == "openai"
+    assert TypeAdapter(AnalysisResult).validate_python(result).provider == "openai"
     with pytest.raises(ValidationError):
         AnalysisCreate(cv_text=CV, jd_text=JD, consent=True, policy_version="cv-match-1")
 
@@ -347,7 +356,7 @@ def test_single_pipeline_through_gemini_mock_http(configured):
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         result = run_match(CV, JD, GeminiMatchLLM(client, budget=StubCallBudget()))
     assert len(requests) == 1 and result.provider == "gemini"
-    assert result.prompt_version == "3" and result.schema_version == "1"
+    assert result.prompt_version == "4" and result.schema_version == "2"
     assert result.score is None and result.work_eligibility == "NOT_ASSESSED"
     assert result.assessments[0].cv_evidence[0].quote == build_units(CV, "cv")[0].quote
 

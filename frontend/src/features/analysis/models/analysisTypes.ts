@@ -17,19 +17,31 @@ export interface Evidence { start: number; end: number; quote: string }
 export interface Requirement {
   id: string; text: string; importance: 'REQUIRED' | 'PREFERRED' | 'UNSPECIFIED'; jd_evidence: Evidence[];
 }
-export interface Assessment {
-  requirement_id: string; status: 'MATCHED' | 'UNVERIFIED'; rationale: string; cv_evidence: Evidence[];
+export interface Responsibility {
+  id: string; text: string; jd_evidence: Evidence[];
 }
-export interface Suggestion {
+export interface Assessment {
+  requirement_id: string; status: 'MATCHED' | 'UNVERIFIED'; cv_evidence: Evidence[];
+}
+export interface LegacyAssessment extends Assessment { rationale: string }
+export interface LegacySuggestion {
   requirement_id: string; kind: 'HIGHLIGHT_EXISTING_EVIDENCE' | 'ASK_CONFIRMATION'; text: string;
   cv_evidence: Evidence[]; question: string | null;
 }
-export interface MatchResult {
-  schema_version: '1'; requirements: Requirement[]; assessments: Assessment[];
-  excluded_eligibility_evidence: Evidence[]; cv_suggestions: Suggestion[];
+interface ResultFields {
+  requirements: Requirement[]; assessments: Assessment[];
+  excluded_eligibility_evidence: Evidence[];
   matched_count: number; unverified_count: number; score: null; work_eligibility: 'NOT_ASSESSED';
-  limitations: string[]; provider: 'openai' | 'gemini'; model: string; prompt_version: '1' | '2' | '3';
+  limitations: string[]; provider: 'openai' | 'gemini'; model: string;
 }
+export interface LegacyMatchResult extends ResultFields {
+  schema_version: '1'; prompt_version: '1' | '2' | '3';
+  assessments: LegacyAssessment[]; cv_suggestions: LegacySuggestion[];
+}
+export interface CurrentMatchResult extends ResultFields {
+  schema_version: '2'; prompt_version: '4'; provider: 'gemini'; responsibilities: Responsibility[];
+}
+export type MatchResult = LegacyMatchResult | CurrentMatchResult;
 export type AnalysisStatus = 'pending' | 'processing' | 'completed' | 'failed';
 export interface AnalysisAccepted {
   analysis_id: string; task_id: string; status: AnalysisStatus; status_url: string; expires_at: string; csrf_token: string;

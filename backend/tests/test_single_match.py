@@ -22,10 +22,9 @@ def sources():
     extraction = {'requirements': [{
         'id': 'generated-' + item.id, 'text': item.requirement, 'importance': item.importance,
         'jd_evidence_ids': [unit.id for unit in units if item.jd_quotes[0] in unit.quote],
-    } for item in case.expected], 'excluded_eligibility_evidence_ids': []}
+    } for item in case.expected], 'responsibilities': [], 'excluded_eligibility_evidence_ids': []}
     comparison = {'assessments': [{
         'requirement_id': 'generated-' + item.id, 'status': item.expected_status,
-        'rationale': 'Deterministic mock only, not model quality evidence',
         'cv_evidence_ids': ['cv_0001'] if item.expected_status == 'MATCHED' else [],
     } for item in case.expected]}
     return dataset, case, cv, jd, extraction, comparison
@@ -52,7 +51,7 @@ def test_shared_engine_has_one_call_and_exact_source_units(sources):
     assert llm.calls[0][1] == {'cv_units': [u.for_llm() for u in build_units(cv, 'cv')],
                              'jd_units': [u.for_llm() for u in build_units(jd, 'jd')]}
     assert len(result.requirements) == len(case.expected) == 11
-    assert result.prompt_version == '3' and result.schema_version == '1'
+    assert result.prompt_version == '4' and result.schema_version == '2'
     assert result.score is None and result.work_eligibility == 'NOT_ASSESSED'
     assert sum(evaluate(case, result, cv, jd)['classification_counts'].values()) == 11
 
@@ -87,7 +86,7 @@ def test_single_call_rejects_orphan_assessments_when_no_requirements(sources):
     _, _, cv, jd, _, comparison = sources
     with pytest.raises(MatchError, match='ASSESSMENT_COVERAGE'):
         run_match(cv, jd, SelectionMock(
-            {'requirements': [], 'excluded_eligibility_evidence_ids': []}, comparison))
+            {'requirements': [], 'responsibilities': [], 'excluded_eligibility_evidence_ids': []}, comparison))
 
 
 
@@ -169,13 +168,12 @@ def test_related_evidence_does_not_promote_unverified(sources):
     result = run_match(cv, jd, SelectionMock(extraction, comparison))
     unverified = [item for item in result.assessments if item.status == 'UNVERIFIED']
     assert unverified and all(item.cv_evidence for item in unverified)
-    assert all(s.kind == 'ASK_CONFIRMATION' for s in result.cv_suggestions
-               if s.requirement_id in {item.requirement_id for item in unverified})
+    assert 'cv_suggestions' not in result.model_dump()
 
 
 def test_empty_extraction_and_comparison_are_accepted_with_one_call(sources):
     _, _, cv, jd, _, _ = sources
-    llm = SelectionMock({'requirements': [], 'excluded_eligibility_evidence_ids': []}, {'assessments': []})
+    llm = SelectionMock({'requirements': [], 'responsibilities': [], 'excluded_eligibility_evidence_ids': []}, {'assessments': []})
     result = run_match(cv, jd, llm)
     assert not result.requirements and not result.assessments and len(llm.calls) == 1
 
@@ -188,9 +186,8 @@ def test_korean_jd_requirements_survive_even_with_unrelated_cv():
     units = build_units(jd, 'jd')
     extraction = {'requirements': [{'id': e.id, 'text': e.requirement, 'importance': e.importance,
         'jd_evidence_ids': [u.id for u in units if e.jd_quotes[0] in u.quote]} for e in case.expected],
-        'excluded_eligibility_evidence_ids': []}
-    comparison = {'assessments': [{'requirement_id': e.id, 'status': 'UNVERIFIED',
-        'rationale': 'No relevant evidence', 'cv_evidence_ids': []} for e in case.expected]}
+        'responsibilities': [], 'excluded_eligibility_evidence_ids': []}
+    comparison = {'assessments': [{'requirement_id': e.id, 'status': 'UNVERIFIED', 'cv_evidence_ids': []} for e in case.expected]}
     result = run_match(cv, jd, SelectionMock(extraction, comparison))
     assert len(result.requirements) == 11
     assert {'A08', 'A09'} <= {r.id for r in result.requirements}
@@ -205,13 +202,12 @@ def test_related_experience_and_no_relevant_experience_keep_unverified(identifie
     jd = document_text(dataset.documents[case.jd], FIXTURES)
     extraction = {'requirements': [{'id': identifier, 'text': case.expected[0].requirement,
         'importance': 'UNSPECIFIED', 'jd_evidence_ids': ['jd_0001']}],
-        'excluded_eligibility_evidence_ids': []}
-    comparison = {'assessments': [{'requirement_id': identifier, 'status': 'UNVERIFIED',
-        'rationale': 'Related is not sufficient', 'cv_evidence_ids': ['cv_0001'] if related else []}]}
+        'responsibilities': [], 'excluded_eligibility_evidence_ids': []}
+    comparison = {'assessments': [{'requirement_id': identifier, 'status': 'UNVERIFIED', 'cv_evidence_ids': ['cv_0001'] if related else []}]}
     result = run_match(cv, jd, SelectionMock(extraction, comparison))
     assert result.unverified_count == 1 and result.matched_count == 0
     assert bool(result.assessments[0].cv_evidence) == related
-    assert result.cv_suggestions[0].kind == 'ASK_CONFIRMATION'
+    assert 'cv_suggestions' not in result.model_dump()
 
 
 def test_production_worker_and_evaluator_reference_same_engine():

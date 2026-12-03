@@ -14,8 +14,9 @@ CV와 Job Description(JD)을 텍스트로 붙여넣고, 현재 외부 AI 전송 
 판정한 뒤 충족 근거 또는 관련 경험의 근거를 선택합니다.
 
 결과는 `MATCHED`와 `UNVERIFIED`로 구분합니다. UNVERIFIED는 CV만으로 충족을 확인할 수
-없다는 뜻이며 실제 역량 부족을 의미하지 않습니다. 개선 제안은 기존 근거를 강조하거나
-사용자에게 확인을 요청하며 CV_GAP/SKILL_GAP을 확정하지 않습니다. 종합 점수는 없고,
+없다는 뜻이며 실제 역량 부족을 의미하지 않습니다. Responsibilities는 JD 근거만 있는 별도
+업무 목록으로 추출하며 중요도나 매칭 판정을 붙이지 않습니다. 신규 결과에서 일반적인 개선
+제안·확인 질문·rationale은 생성하지 않습니다. CV_GAP/SKILL_GAP을 확정하지 않습니다. 종합 점수는 없고,
 취업 자격은 `NOT_ASSESSED`로 유지합니다.
 
 Pydantic으로 결과를 검증합니다. 근거는 원문과 정확하게 일치해야 하며 위치는 Unicode
@@ -32,7 +33,7 @@ code point 기준입니다. 잘못된 offset은 정확한 quote가 원문에 유
 
 이전 Discovery migration 이력은 교체됐으며 **과거 Discovery DB와 호환되지 않습니다**.
 오래된 스키마에 upgrade하거나 stamp로 불일치를 숨기지 마세요. 현재 스키마와 호환되는 개발
-DB는 유지하며, 단일 호출 엔진과 prompt version 3 때문에 초기화할 필요는 없습니다.
+DB는 유지하며, 단일 호출 엔진과 prompt version 4 때문에 초기화할 필요는 없습니다.
 
 DB 삭제·재생성은 PostgreSQL 인스턴스, DB 이름, 연결된 클라이언트와 삭제 범위를 확인한 뒤
 별도 승인을 받아야 합니다. 다른 DB나 Docker volume을 삭제하지 않습니다. 과거 Discovery
@@ -177,14 +178,15 @@ npm run build
 - FastAPI/Starlette TestClient와 Alembic 설정의 기존 deprecation warning이 있습니다.
   이는 당시 기록이며 이번 번역 작업에서 테스트를 다시 실행한 결과가 아닙니다.
 
-### 단일 호출 Evidence ID matching — prompt version 3
+### 단일 호출 Evidence ID 분석 — prompt version 4
 
 Python이 요청 안에서 사용하는 `cv_…`, `jd_…` Evidence Unit을 생성합니다. Gemini는 요건을
 추출하고 ID를 선택하며 원문 quote나 character offset을 생성하지 않습니다. Python은 ID를
 정확한 원문 범위로 변환하고 기존 근거 검증을 통과한 결과만 제공합니다.
 
-공개 `start/end/quote`와 API `schema_version: "1"`은 유지합니다. 기존 prompt version 1·2는
-계속 조회할 수 있으며 신규 결과는 `prompt_version: "3"`입니다. Production과 Evaluation은
+신규 결과는 `schema_version: "2"` / `prompt_version: "4"`이며 업무를 추가하고
+제안·rationale을 제거했습니다. `start/end/quote`는 내부 검증과 API에 유지하고 UI에서 offset은
+숨깁니다. 기존 schema 1 / prompt version 1·2·3은 계속 조회할 수 있습니다. Production과 Evaluation은
 replay나 별도 평가 prompt 없이 같은 `run_match()` 엔진을 사용합니다. UNVERIFIED에도 관련
 CV 근거를 포함할 수 있지만 요건 충족을 확정하지 않습니다. 무관한 근거를 강제하지 않으며
 UNVERIFIED의 빈 근거도 유효합니다.
@@ -205,11 +207,15 @@ offset과 모델 응답은 오류에 포함하지 않습니다. 기존 제한된
 정확한 출처가 의미 판단의 정확성을 보장하지는 않습니다. 유효한 ID도 무관한 근거일 수 있고,
 요구사항을 잘못 읽거나 서로 다른 경험을 혼합할 수 있습니다. 다국어 mock 테스트는 계약과
 원문 처리를 검증하며 실제 Gemini 판단을 보장하지 않습니다. Clarification과 Tailoring은
-아직 구현하지 않았습니다.
+아직 구현하지 않았습니다. 향후 Tailoring은 추출된 요건·업무뿐 아니라 전체 원본 JD도
+사용해야 합니다. [분석 엔진 구조](docs/analysis-engine.md)를 참고하세요.
 
-### Prompt v3 기준 검토
+### Evaluation baseline (Prompt v3/v4)
 
-단일 호출 엔진과 prompt version 3이 현재 기준입니다. Production과 Evaluation이 같은
-`run_match()`를 사용합니다. 2026-11-27의 두 Live 실행과 한계는
-[Evaluation 기준 기록](backend/evaluations/README.md#prompt-v3-baseline--2026-11-27)에 정리돼 있습니다.
+Prompt v3는 보존된 과거 baseline이며 현재 엔진은 v4입니다. v4 Focused/Full Live 결과를 기존·신규 사례로 분리해 보존했으며 의미적 오류도 남아 있습니다.
+서로 다른 데이터셋의 aggregate accuracy로 개선을 주장하지 않습니다. Production과 Evaluation이 같은
+`run_match()`를 사용합니다. 2026-11-27 v3 및 2026-12-03 v4 Live 실행과 한계는
+[Evaluation 기준 기록](backend/evaluations/README.md#prompt-v4-baseline-ko)에 정리돼 있습니다.
 이 기준은 의미적 정확성이나 공급자 가용성을 보장한다는 뜻이 아닙니다.
+
+MATCHED 자체는 향후 CV Tailoring에 새 경험을 추가할 사실 근거가 아닙니다. 원본 또는 사용자 확인 경험과 사용자 검토가 필요합니다.

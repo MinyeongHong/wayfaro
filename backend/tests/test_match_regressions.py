@@ -116,7 +116,7 @@ def test_transformation_preserves_data_property_named_max_items():
 @pytest.mark.parametrize("schema,payload,error_location", [
     (Extraction, {**extraction_data(), "requirements": [extraction_data()["requirements"][0]] * 61}, ("requirements",)),
     (Extraction, {**extraction_data(), "excluded_eligibility_evidence_ids": ["jd_0001"] * 31}, ("excluded_eligibility_evidence_ids",)),
-    (Extraction, {"requirements": [{**extraction_data()["requirements"][0], "jd_evidence_ids": ["jd_0001"] * 6}], "excluded_eligibility_evidence_ids": []}, ("requirements", 0, "jd_evidence_ids")),
+    (Extraction, {"requirements": [{**extraction_data()["requirements"][0], "jd_evidence_ids": ["jd_0001"] * 6}], "responsibilities": [], "excluded_eligibility_evidence_ids": []}, ("requirements", 0, "jd_evidence_ids")),
     (Comparison, {"assessments": [comparison_data()["assessments"][0]] * 61}, ("assessments",)),
     (Comparison, {"assessments": [{**comparison_data()["assessments"][0], "cv_evidence_ids": ["cv_0001"] * 9}]}, ("assessments", 0, "cv_evidence_ids")),
 ])

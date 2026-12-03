@@ -230,8 +230,9 @@ def test_old_pending_consent_never_sends_documents_to_gemini(private_client, ses
 @pytest.mark.parametrize("version", ["1", "2", "3"])
 def test_old_completed_openai_analysis_can_be_read_without_rewriting(private_client, sessions, version):
     from app.services.matching.pipeline import run_match
+    from test_match_engine import legacy_payload
     created = create(private_client)
-    old_result = run_match(CV, JD, MockLLM()).model_dump(mode="json")
+    old_result = legacy_payload(run_match(CV, JD, MockLLM()), version)
     old_result["provider"] = "openai"
     old_result["prompt_version"] = version
     with sessions.begin() as db:
@@ -307,3 +308,32 @@ def test_invalid_evidence_id_never_publishes_partial_result(private_client, sess
         analysis = db.get(CVMatchAnalysis, uuid.UUID(created["analysis_id"]))
         assert analysis.result is None
     assert CV not in caplog.text and JD not in caplog.text and "cv_unknown" not in caplog.text
+
+
+@pytest.mark.parametrize('bad_duty', [False, True])
+def test_v4_responsibility_storage_validation_and_deletion(private_client, sessions, bad_duty):
+    from test_prompt_v4 import focused, payload, MockSelection
+    dataset = focused()
+    case = next(c for c in dataset.cases if c.id == 'V409')
+    value, cv, jd = payload(case, dataset)
+    if bad_duty:
+        value['extraction']['responsibilities'][0]['jd_evidence_ids'] = ['cv_0001']
+    created = private_client.post('/api/v1/analyses', json={**BODY, 'cv_text': cv, 'jd_text': jd}).json()
+    process(sessions, MockSelection(value))
+    response = private_client.get(created['status_url'])
+    assert response.status_code == 200
+    view = response.json()
+    if bad_duty:
+        assert view['result'] is None and view['status'] == 'pending'
+        assert view['error']['code'] == 'EVIDENCE_WRONG_SOURCE'
+        with sessions() as db:
+            assert db.get(CVMatchAnalysis, uuid.UUID(created['analysis_id'])).result is None
+    else:
+        result = view['result']
+        assert result['schema_version'] == '2' and result['prompt_version'] == '4'
+        assert len(result['requirements']) == 8 and len(result['responsibilities']) == 10
+        assert 'cv_suggestions' not in result
+        assert all('rationale' not in item for item in result['assessments'])
+        assert all(set(item) == {'id', 'text', 'jd_evidence'} for item in result['responsibilities'])
+    assert private_client.delete(created['status_url'], headers={'X-CSRF-Token': created['csrf_token']}).status_code == 204
+    assert private_client.get(created['status_url']).status_code == 404

@@ -20,13 +20,21 @@ const date = (value: unknown): value is string => string(value) && Number.isFini
 
 // 판정 종류, 요구사항별 대응, 근거와 집계의 구조를 검사합니다. 원문 일치 검증은 Controller가 수행합니다.
 function validResult(value: unknown): value is MatchResult {
-  if (!record(value) || value.schema_version !== '1' || value.score !== null || value.work_eligibility !== 'NOT_ASSESSED' || !['gemini', 'openai'].includes(String(value.provider)) || !string(value.model) || (value.prompt_version !== '1' && value.prompt_version !== '2' && value.prompt_version !== '3') || !strings(value.limitations)) return false;
+  if (!record(value) || value.score !== null || value.work_eligibility !== 'NOT_ASSESSED' || !['gemini', 'openai'].includes(String(value.provider)) || !string(value.model) || !strings(value.limitations)) return false;
+  const legacy = value.schema_version === '1' && ['1', '2', '3'].some(version => value.prompt_version === version);
+  const current = value.schema_version === '2' && value.prompt_version === '4' && value.provider === 'gemini';
+  if (!legacy && !current) return false;
+  if (current && !Object.keys(value).every(key => ['schema_version', 'prompt_version', 'requirements', 'responsibilities', 'assessments', 'excluded_eligibility_evidence', 'matched_count', 'unverified_count', 'score', 'work_eligibility', 'limitations', 'provider', 'model'].includes(key))) return false;
+  if (current && ('cv_suggestions' in value || !Array.isArray(value.responsibilities) || value.responsibilities.length > 60 || !value.responsibilities.every(item => record(item) && Object.keys(item).every(key => ['id', 'text', 'jd_evidence'].includes(key)) && string(item.id) && !!item.id && string(item.text) && !!item.text && evidenceList(item.jd_evidence) && item.jd_evidence.length > 0 && item.jd_evidence.length <= 5))) return false;
+  if (current && new Set((value.responsibilities as Record<string, unknown>[]).map(item => item.id)).size !== (value.responsibilities as unknown[]).length) return false;
   if (!Array.isArray(value.requirements) || !value.requirements.every(item => record(item) && string(item.id) && string(item.text) && ['REQUIRED', 'PREFERRED', 'UNSPECIFIED'].includes(String(item.importance)) && evidenceList(item.jd_evidence) && item.jd_evidence.length > 0)) return false;
+  if (current && (value.requirements.length > 60 || !value.requirements.every(item => Object.keys(item).every(key => ['id', 'text', 'importance', 'jd_evidence'].includes(key)) && item.jd_evidence.length <= 5))) return false;
   const requirementIds = value.requirements.map(item => item.id);
   if (new Set(requirementIds).size !== requirementIds.length) return false;
-  if (!Array.isArray(value.assessments) || !value.assessments.every(item => record(item) && requirementIds.includes(item.requirement_id) && ['MATCHED', 'UNVERIFIED'].includes(String(item.status)) && string(item.rationale) && evidenceList(item.cv_evidence) && (item.status !== 'MATCHED' || item.cv_evidence.length > 0))) return false;
+  if (!Array.isArray(value.assessments) || !value.assessments.every(item => record(item) && requirementIds.includes(item.requirement_id) && ['MATCHED', 'UNVERIFIED'].includes(String(item.status)) && (legacy ? string(item.rationale) : Object.keys(item).every(key => ['requirement_id', 'status', 'cv_evidence'].includes(key))) && evidenceList(item.cv_evidence) && (!current || item.cv_evidence.length <= 8) && (item.status !== 'MATCHED' || item.cv_evidence.length > 0))) return false;
   if (value.assessments.length !== requirementIds.length || new Set(value.assessments.map(item => item.requirement_id)).size !== requirementIds.length) return false;
-  if (!evidenceList(value.excluded_eligibility_evidence) || !Array.isArray(value.cv_suggestions) || !value.cv_suggestions.every(item => record(item) && requirementIds.includes(item.requirement_id) && ['HIGHLIGHT_EXISTING_EVIDENCE', 'ASK_CONFIRMATION'].includes(String(item.kind)) && string(item.text) && evidenceList(item.cv_evidence) && (item.question === null || string(item.question)))) return false;
+  if (!evidenceList(value.excluded_eligibility_evidence)) return false;
+  if (legacy && (!Array.isArray(value.cv_suggestions) || !value.cv_suggestions.every(item => record(item) && requirementIds.includes(item.requirement_id) && ['HIGHLIGHT_EXISTING_EVIDENCE', 'ASK_CONFIRMATION'].includes(String(item.kind)) && string(item.text) && evidenceList(item.cv_evidence) && (item.question === null || string(item.question))))) return false;
   return integer(value.matched_count) && integer(value.unverified_count) && value.matched_count === value.assessments.filter(item => item.status === 'MATCHED').length && value.unverified_count === value.assessments.filter(item => item.status === 'UNVERIFIED').length;
 }
 function validPolicy(value: unknown): value is AnalysisPolicy {

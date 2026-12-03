@@ -1,0 +1,2049 @@
+{
+  "report_version": "1",
+  "dataset_version": "prompt-v4-focused-1.0.0",
+  "model": "gemini-3.1-flash-lite",
+  "prompt_versions": [
+    "4"
+  ],
+  "schema_versions": [
+    "2"
+  ],
+  "configuration": {
+    "dataset": "focused",
+    "mode": "live",
+    "case_ids": [],
+    "categories": [],
+    "repeats": 1,
+    "max_cases": 10,
+    "max_http_calls": 10,
+    "max_attempts": 1,
+    "pipeline": "single",
+    "prompt_version": "4",
+    "estimated_max_http_calls": 10
+  },
+  "cases": [
+    {
+      "case_id": "V401",
+      "category": "cumulative_partial",
+      "cv_ref": "v4_cv_01",
+      "jd_ref": "v4_jd_02",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "V401_q1",
+          "requirement": "Experience with Salesforce Flow, reports, dashboards.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience with Salesforce Flow, reports, dashboards."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "4",
+        "schema_version": "2",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience with Salesforce Flow, reports, dashboards.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 53
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 64
+              }
+            ]
+          }
+        ],
+        "responsibilities": []
+      },
+      "evaluation": {
+        "responsibility_counts": {
+          "range_valid": 0,
+          "range_total": 0,
+          "actual": 0,
+          "expected": 0,
+          "aligned": 0,
+          "annotated_cases": 1,
+          "empty_correct": true,
+          "empty_total": 1,
+          "missing": 0,
+          "ambiguous_expected": 0,
+          "unaligned_actual": 0
+        },
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "V401_q1",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "V401_q1",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 2,
+          "range_total": 2,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "V401_q1",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "V401_q1",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 1006,
+              "candidatesTokenCount": 167,
+              "totalTokenCount": 1173
+            },
+            "latency_seconds": 1.0835852499876637
+          }
+        ],
+        "latency_seconds": 1.1140344590239692,
+        "token_usage": [
+          {
+            "promptTokenCount": 1006,
+            "candidatesTokenCount": 167,
+            "totalTokenCount": 1173
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "V402",
+      "category": "cumulative_complete",
+      "cv_ref": "v4_cv_03",
+      "jd_ref": "v4_jd_02",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "V402_q1",
+          "requirement": "Experience with Salesforce Flow, reports, dashboards.",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience with Salesforce Flow, reports, dashboards."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "4",
+        "schema_version": "2",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience with Salesforce Flow, reports, dashboards.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 53
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 95
+              }
+            ]
+          }
+        ],
+        "responsibilities": []
+      },
+      "evaluation": {
+        "responsibility_counts": {
+          "range_valid": 0,
+          "range_total": 0,
+          "actual": 0,
+          "expected": 0,
+          "aligned": 0,
+          "annotated_cases": 1,
+          "empty_correct": true,
+          "empty_total": 1,
+          "missing": 0,
+          "ambiguous_expected": 0,
+          "unaligned_actual": 0
+        },
+        "classification_counts": {
+          "TP": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "V402_q1",
+            "actual_index": 0,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "V402_q1",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 2,
+          "range_total": 2,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "V402_q1",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "V402_q1",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 1010,
+              "candidatesTokenCount": 178,
+              "totalTokenCount": 1188
+            },
+            "latency_seconds": 2.339397458010353
+          }
+        ],
+        "latency_seconds": 2.365654374996666,
+        "token_usage": [
+          {
+            "promptTokenCount": 1010,
+            "candidatesTokenCount": 178,
+            "totalTokenCount": 1188
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "V403",
+      "category": "illustrative_list",
+      "cv_ref": "v4_cv_04",
+      "jd_ref": "v4_jd_05",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "V403_q1",
+          "requirement": "Experience with cloud platforms such as AWS, GCP, Azure.",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience with cloud platforms such as AWS, GCP, Azure."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "4",
+        "schema_version": "2",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience with cloud platforms such as AWS, GCP, Azure.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 56
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 79
+              }
+            ]
+          }
+        ],
+        "responsibilities": []
+      },
+      "evaluation": {
+        "responsibility_counts": {
+          "range_valid": 0,
+          "range_total": 0,
+          "actual": 0,
+          "expected": 0,
+          "aligned": 0,
+          "annotated_cases": 1,
+          "empty_correct": true,
+          "empty_total": 1,
+          "missing": 0,
+          "ambiguous_expected": 0,
+          "unaligned_actual": 0
+        },
+        "classification_counts": {
+          "TP": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "V403_q1",
+            "actual_index": 0,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "V403_q1",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 2,
+          "range_total": 2,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "V403_q1",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "V403_q1",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 1012,
+              "candidatesTokenCount": 169,
+              "totalTokenCount": 1181
+            },
+            "latency_seconds": 0.9502477080095559
+          }
+        ],
+        "latency_seconds": 0.9810367500176653,
+        "token_usage": [
+          {
+            "promptTokenCount": 1012,
+            "candidatesTokenCount": 169,
+            "totalTokenCount": 1181
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "V404",
+      "category": "natural_alternative",
+      "cv_ref": "v4_cv_06",
+      "jd_ref": "v4_jd_07",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "V404_q1",
+          "requirement": "Proficiency in at least one of Python, Java, Go.",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Proficiency in at least one of Python, Java, Go."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "4",
+        "schema_version": "2",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Proficiency in at least one of Python, Java, Go.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 48
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 97
+              }
+            ]
+          }
+        ],
+        "responsibilities": []
+      },
+      "evaluation": {
+        "responsibility_counts": {
+          "range_valid": 0,
+          "range_total": 0,
+          "actual": 0,
+          "expected": 0,
+          "aligned": 0,
+          "annotated_cases": 1,
+          "empty_correct": true,
+          "empty_total": 1,
+          "missing": 0,
+          "ambiguous_expected": 0,
+          "unaligned_actual": 0
+        },
+        "classification_counts": {
+          "TP": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "V404_q1",
+            "actual_index": 0,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "V404_q1",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 2,
+          "range_total": 2,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "V404_q1",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "V404_q1",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 1012,
+              "candidatesTokenCount": 182,
+              "totalTokenCount": 1194
+            },
+            "latency_seconds": 0.9130675840133335
+          }
+        ],
+        "latency_seconds": 0.9474440409976523,
+        "token_usage": [
+          {
+            "promptTokenCount": 1012,
+            "candidatesTokenCount": 182,
+            "totalTokenCount": 1194
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "V405",
+      "category": "shared_duration",
+      "cv_ref": "v4_cv_08",
+      "jd_ref": "v4_jd_09",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "V405_q1",
+          "requirement": "Three years of backend development using Python, FastAPI, PostgreSQL.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Three years of backend development using Python, FastAPI, PostgreSQL."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "4",
+        "schema_version": "2",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Three years of backend development using Python, FastAPI, PostgreSQL.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 69
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 115
+              }
+            ]
+          }
+        ],
+        "responsibilities": []
+      },
+      "evaluation": {
+        "responsibility_counts": {
+          "range_valid": 0,
+          "range_total": 0,
+          "actual": 0,
+          "expected": 0,
+          "aligned": 0,
+          "annotated_cases": 1,
+          "empty_correct": true,
+          "empty_total": 1,
+          "missing": 0,
+          "ambiguous_expected": 0,
+          "unaligned_actual": 0
+        },
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "V405_q1",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "V405_q1",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 2,
+          "range_total": 2,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "V405_q1",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "V405_q1",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 1020,
+              "candidatesTokenCount": 170,
+              "totalTokenCount": 1190
+            },
+            "latency_seconds": 1.2991786659986246
+          }
+        ],
+        "latency_seconds": 1.3256447080057114,
+        "token_usage": [
+          {
+            "promptTokenCount": 1020,
+            "candidatesTokenCount": 170,
+            "totalTokenCount": 1190
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "V406",
+      "category": "ambiguous_technology_scope",
+      "cv_ref": "v4_cv_10",
+      "jd_ref": "v4_jd_11",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "V406_q1",
+          "requirement": "Experience with PostgreSQL, MongoDB, S3, Kubernetes, Docker, etc.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience with PostgreSQL, MongoDB, S3, Kubernetes, Docker, etc."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "4",
+        "schema_version": "2",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience with PostgreSQL, MongoDB, S3, Kubernetes, Docker, etc.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 65
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 84
+              }
+            ]
+          }
+        ],
+        "responsibilities": []
+      },
+      "evaluation": {
+        "responsibility_counts": {
+          "range_valid": 0,
+          "range_total": 0,
+          "actual": 0,
+          "expected": 0,
+          "aligned": 0,
+          "annotated_cases": 1,
+          "empty_correct": true,
+          "empty_total": 1,
+          "missing": 0,
+          "ambiguous_expected": 0,
+          "unaligned_actual": 0
+        },
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "V406_q1",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "V406_q1",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 2,
+          "range_total": 2,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "V406_q1",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "V406_q1",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 1017,
+              "candidatesTokenCount": 173,
+              "totalTokenCount": 1190
+            },
+            "latency_seconds": 2.1222950000083074
+          }
+        ],
+        "latency_seconds": 2.155687874997966,
+        "token_usage": [
+          {
+            "promptTokenCount": 1017,
+            "candidatesTokenCount": 173,
+            "totalTokenCount": 1190
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "V407",
+      "category": "parenthetical_examples",
+      "cv_ref": "v4_cv_12",
+      "jd_ref": "v4_jd_13",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "V407_q1",
+          "requirement": "Practical CRM automation experience (for example Salesforce Flow / approval processes).",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Practical CRM automation experience (for example Salesforce Flow / approval processes)."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": null,
+      "evaluation": null,
+      "failure": {
+        "kind": "provider",
+        "code": "LLM_READ_TIMEOUT",
+        "stage": null,
+        "http_status": null
+      },
+      "attempt_errors": [
+        {
+          "kind": "provider",
+          "code": "LLM_READ_TIMEOUT",
+          "stage": null,
+          "http_status": null
+        }
+      ],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": null,
+            "error_type": "READ_TIMEOUT",
+            "token_usage": null,
+            "latency_seconds": 120.00510949999443
+          }
+        ],
+        "latency_seconds": 120.04166116702254,
+        "token_usage": null
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "V408",
+      "category": "slash_shared_scope",
+      "cv_ref": "v4_cv_14",
+      "jd_ref": "v4_jd_15",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "V408_q1",
+          "requirement": "Hands-on reporting and dashboard delivery (Salesforce Reports / Dashboards), including stakeholder review.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Hands-on reporting and dashboard delivery (Salesforce Reports / Dashboards), including stakeholder review."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "4",
+        "schema_version": "2",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Hands-on reporting and dashboard delivery (Salesforce Reports / Dashboards)",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 106
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "importance": "REQUIRED",
+            "text": "Stakeholder review for reporting and dashboard delivery",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 106
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 108
+              }
+            ]
+          },
+          {
+            "requirement_index": 1,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          }
+        ],
+        "responsibilities": [
+          {
+            "index": 0,
+            "text": "Hands-on reporting and dashboard delivery (Salesforce Reports / Dashboards), including stakeholder review.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 106
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "responsibility_counts": {
+          "range_valid": 1,
+          "range_total": 1,
+          "actual": 1,
+          "expected": 0,
+          "aligned": 0,
+          "annotated_cases": 1,
+          "empty_correct": false,
+          "empty_total": 1,
+          "missing": 0,
+          "ambiguous_expected": 0,
+          "unaligned_actual": 1
+        },
+        "classification_counts": {},
+        "comparisons": [],
+        "alignment": {
+          "aligned": [],
+          "ambiguous": [
+            {
+              "actual_index": 0,
+              "expected_ids": [
+                "V408_q1"
+              ]
+            },
+            {
+              "actual_index": 1,
+              "expected_ids": [
+                "V408_q1"
+              ]
+            }
+          ],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 2,
+          "aligned": 0,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 3,
+          "range_total": 3
+        },
+        "manual_review": [
+          {
+            "actual_index": 0,
+            "expected_ids": [
+              "V408_q1"
+            ],
+            "reason": "AMBIGUOUS_OR_PARTIAL_ALIGNMENT"
+          },
+          {
+            "actual_index": 1,
+            "expected_ids": [
+              "V408_q1"
+            ],
+            "reason": "AMBIGUOUS_OR_PARTIAL_ALIGNMENT"
+          },
+          {
+            "actual_index": 0,
+            "reason": "UNALIGNED_RESPONSIBILITY_REVIEW"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 1022,
+              "candidatesTokenCount": 361,
+              "totalTokenCount": 1383
+            },
+            "latency_seconds": 3.3668661669944413
+          }
+        ],
+        "latency_seconds": 3.3969916659989394,
+        "token_usage": [
+          {
+            "promptTokenCount": 1022,
+            "candidatesTokenCount": 361,
+            "totalTokenCount": 1383
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "V409",
+      "category": "german_duties_and_requirements",
+      "cv_ref": "v4_cv_16",
+      "jd_ref": "v4_jd_17",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "V409_q1",
+          "requirement": "Erfahrung mit Salesforce Flow, Reports und Dashboards.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Erfahrung mit Salesforce Flow, Reports und Dashboards."
+          ],
+          "notes": []
+        },
+        {
+          "id": "V409_q2",
+          "requirement": "Erfahrung mit Sales Cloud und/oder Service Cloud.",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Erfahrung mit Sales Cloud und/oder Service Cloud."
+          ],
+          "notes": []
+        },
+        {
+          "id": "V409_q3",
+          "requirement": "Kenntnisse in Benutzer- und Berechtigungsverwaltung.",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Kenntnisse in Benutzer- und Berechtigungsverwaltung."
+          ],
+          "notes": []
+        },
+        {
+          "id": "V409_q4",
+          "requirement": "Erfahrung mit Datenimporten und Datenqualität.",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Erfahrung mit Datenimporten und Datenqualität."
+          ],
+          "notes": []
+        },
+        {
+          "id": "V409_q5",
+          "requirement": "Fähigkeit, Anforderungen mit Fachbereichen abzustimmen.",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Fähigkeit, Anforderungen mit Fachbereichen abzustimmen."
+          ],
+          "notes": []
+        },
+        {
+          "id": "V409_q6",
+          "requirement": "Eine Salesforce Administrator Zertifizierung.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Eine Salesforce Administrator Zertifizierung."
+          ],
+          "notes": []
+        },
+        {
+          "id": "V409_q7",
+          "requirement": "Erfahrung mit dokumentierten Release-Prozessen.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Erfahrung mit dokumentierten Release-Prozessen."
+          ],
+          "notes": []
+        },
+        {
+          "id": "V409_q8",
+          "requirement": "Gute Deutschkenntnisse für den Anwendersupport.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Gute Deutschkenntnisse für den Anwendersupport."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "4",
+        "schema_version": "2",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Erfahrung mit Salesforce Flow, Reports und Dashboards.",
+            "jd_ranges": [
+              {
+                "start": 558,
+                "end": 613
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "importance": "REQUIRED",
+            "text": "Erfahrung mit Sales Cloud und/oder Service Cloud.",
+            "jd_ranges": [
+              {
+                "start": 613,
+                "end": 663
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "importance": "REQUIRED",
+            "text": "Kenntnisse in Benutzer- und Berechtigungsverwaltung.",
+            "jd_ranges": [
+              {
+                "start": 663,
+                "end": 716
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "importance": "REQUIRED",
+            "text": "Erfahrung mit Datenimporten und Datenqualität.",
+            "jd_ranges": [
+              {
+                "start": 716,
+                "end": 763
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "importance": "REQUIRED",
+            "text": "Fähigkeit, Anforderungen mit Fachbereichen abzustimmen.",
+            "jd_ranges": [
+              {
+                "start": 763,
+                "end": 819
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "importance": "REQUIRED",
+            "text": "Eine Salesforce Administrator Zertifizierung.",
+            "jd_ranges": [
+              {
+                "start": 819,
+                "end": 865
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "importance": "REQUIRED",
+            "text": "Erfahrung mit dokumentierten Release-Prozessen.",
+            "jd_ranges": [
+              {
+                "start": 865,
+                "end": 913
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "importance": "REQUIRED",
+            "text": "Gute Deutschkenntnisse für den Anwendersupport.",
+            "jd_ranges": [
+              {
+                "start": 913,
+                "end": 961
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 81
+              }
+            ]
+          },
+          {
+            "requirement_index": 1,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 81
+              }
+            ]
+          },
+          {
+            "requirement_index": 2,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 81,
+                "end": 127
+              }
+            ]
+          },
+          {
+            "requirement_index": 3,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 127,
+                "end": 182
+              }
+            ]
+          },
+          {
+            "requirement_index": 4,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 182,
+                "end": 228
+              }
+            ]
+          },
+          {
+            "requirement_index": 5,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 6,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 7,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          }
+        ],
+        "responsibilities": [
+          {
+            "index": 0,
+            "text": "Administrieren unserer Salesforce-Umgebung.",
+            "jd_ranges": [
+              {
+                "start": 53,
+                "end": 100
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "text": "Automatisieren Geschäftsprozesse mit Salesforce Flow.",
+            "jd_ranges": [
+              {
+                "start": 100,
+                "end": 158
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "text": "Erstellen Reports und Dashboards für die Fachbereiche.",
+            "jd_ranges": [
+              {
+                "start": 158,
+                "end": 217
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "text": "Verwalten Benutzerkonten und Berechtigungen.",
+            "jd_ranges": [
+              {
+                "start": 217,
+                "end": 266
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "text": "Durchführen Datenimporte.",
+            "jd_ranges": [
+              {
+                "start": 266,
+                "end": 297
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "text": "Überwachen die Datenqualität und bearbeiten Dubletten.",
+            "jd_ranges": [
+              {
+                "start": 297,
+                "end": 356
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "text": "Abstimmen Anforderungen mit den Fachbereichen.",
+            "jd_ranges": [
+              {
+                "start": 356,
+                "end": 408
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "text": "Unterstützen Anwender bei technischen Fragen.",
+            "jd_ranges": [
+              {
+                "start": 408,
+                "end": 458
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "text": "Begleiten die Einführung neuer Releases.",
+            "jd_ranges": [
+              {
+                "start": 458,
+                "end": 503
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "text": "Dokumentieren Konfigurationen und Arbeitsabläufe.",
+            "jd_ranges": [
+              {
+                "start": 503,
+                "end": 557
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "responsibility_counts": {
+          "range_valid": 10,
+          "range_total": 10,
+          "actual": 10,
+          "expected": 10,
+          "aligned": 10,
+          "annotated_cases": 1,
+          "empty_correct": 0,
+          "empty_total": 0,
+          "missing": 0,
+          "ambiguous_expected": 0,
+          "unaligned_actual": 0
+        },
+        "classification_counts": {
+          "TN": 4,
+          "TP": 4
+        },
+        "comparisons": [
+          {
+            "expected_id": "V409_q1",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "V409_q2",
+            "actual_index": 1,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "V409_q3",
+            "actual_index": 2,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "V409_q4",
+            "actual_index": 3,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "V409_q5",
+            "actual_index": 4,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "V409_q6",
+            "actual_index": 5,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "V409_q7",
+            "actual_index": 6,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "V409_q8",
+            "actual_index": 7,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "V409_q1",
+              "actual_index": 0
+            },
+            {
+              "expected_id": "V409_q2",
+              "actual_index": 1
+            },
+            {
+              "expected_id": "V409_q3",
+              "actual_index": 2
+            },
+            {
+              "expected_id": "V409_q4",
+              "actual_index": 3
+            },
+            {
+              "expected_id": "V409_q5",
+              "actual_index": 4
+            },
+            {
+              "expected_id": "V409_q6",
+              "actual_index": 5
+            },
+            {
+              "expected_id": "V409_q7",
+              "actual_index": 6
+            },
+            {
+              "expected_id": "V409_q8",
+              "actual_index": 7
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 8,
+          "actual": 8,
+          "aligned": 8,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 14,
+          "range_total": 14,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "V409_q1",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "V409_q1",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "V409_q2",
+            "actual_index": 1,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "V409_q2",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "V409_q3",
+            "actual_index": 2,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "V409_q3",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "V409_q4",
+            "actual_index": 3,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "V409_q4",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "V409_q5",
+            "actual_index": 4,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "V409_q5",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "V409_q6",
+            "actual_index": 5,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "V409_q6",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "V409_q7",
+            "actual_index": 6,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "V409_q7",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "V409_q8",
+            "actual_index": 7,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "V409_q8",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 2010,
+              "candidatesTokenCount": 1432,
+              "totalTokenCount": 3442
+            },
+            "latency_seconds": 5.559019582986366
+          }
+        ],
+        "latency_seconds": 5.59056574999704,
+        "token_usage": [
+          {
+            "promptTokenCount": 2010,
+            "candidatesTokenCount": 1432,
+            "totalTokenCount": 3442
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "V410",
+      "category": "responsibilities_without_requirements",
+      "cv_ref": "v4_cv_18",
+      "jd_ref": "v4_jd_19",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [],
+      "actual": {
+        "prompt_version": "4",
+        "schema_version": "2",
+        "requirements": [],
+        "assessments": [],
+        "responsibilities": [
+          {
+            "index": 0,
+            "text": "Sie pflegen Salesforce-Benutzerkonten.",
+            "jd_ranges": [
+              {
+                "start": 45,
+                "end": 84
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "text": "Sie dokumentieren Supportanfragen.",
+            "jd_ranges": [
+              {
+                "start": 84,
+                "end": 119
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "responsibility_counts": {
+          "range_valid": 2,
+          "range_total": 2,
+          "actual": 2,
+          "expected": 2,
+          "aligned": 2,
+          "annotated_cases": 1,
+          "empty_correct": 0,
+          "empty_total": 0,
+          "missing": 0,
+          "ambiguous_expected": 0,
+          "unaligned_actual": 0
+        },
+        "classification_counts": {},
+        "comparisons": [],
+        "alignment": {
+          "aligned": [],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 0,
+          "actual": 0,
+          "aligned": 0,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 0,
+          "range_total": 0
+        },
+        "manual_review": []
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 1126,
+              "candidatesTokenCount": 170,
+              "totalTokenCount": 1296
+            },
+            "latency_seconds": 0.9837355830240995
+          }
+        ],
+        "latency_seconds": 1.0182732089888304,
+        "token_usage": [
+          {
+            "promptTokenCount": 1126,
+            "candidatesTokenCount": 170,
+            "totalTokenCount": 1296
+          }
+        ]
+      },
+      "repeat": 1
+    }
+  ],
+  "metrics": {
+    "classification": {
+      "TP": 7,
+      "TN": 7,
+      "FP": 0,
+      "FN": 0,
+      "accuracy": {
+        "numerator": 14,
+        "denominator": 14,
+        "value": 1.0
+      },
+      "precision": {
+        "numerator": 7,
+        "denominator": 7,
+        "value": 1.0
+      },
+      "recall": {
+        "numerator": 7,
+        "denominator": 7,
+        "value": 1.0
+      },
+      "f1": {
+        "numerator": 14,
+        "denominator": 14,
+        "value": 1.0
+      }
+    },
+    "extraction": {
+      "expected": 15,
+      "actual": 16,
+      "aligned": 14,
+      "missing": 0,
+      "unaligned_additions": 0,
+      "importance_correct": 0,
+      "importance_total": 0,
+      "alignment_rate": {
+        "numerator": 14,
+        "denominator": 15,
+        "value": 0.9333333333333333
+      },
+      "missing_rate": {
+        "numerator": 0,
+        "denominator": 15,
+        "value": 0.0
+      },
+      "unaligned_addition_rate": {
+        "numerator": 0,
+        "denominator": 16,
+        "value": 0.0
+      },
+      "importance_accuracy": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "importance_error_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      }
+    },
+    "outcomes": {
+      "pipeline_failures": 1,
+      "classification_disagreements": 0,
+      "unresolved_expected_requirements": 1,
+      "ambiguous_expected_requirements": 1
+    },
+    "responsibilities": {
+      "range_valid": 13,
+      "range_total": 13,
+      "actual": 13,
+      "expected": 12,
+      "aligned": 12,
+      "annotated_cases": 9,
+      "empty_correct": 6,
+      "empty_total": 7,
+      "missing": 0,
+      "ambiguous_expected": 0,
+      "unaligned_actual": 1,
+      "coverage": {
+        "numerator": 12,
+        "denominator": 12,
+        "value": 1.0
+      },
+      "exact_ranges": {
+        "numerator": 13,
+        "denominator": 13,
+        "value": 1.0
+      },
+      "expected_empty": {
+        "numerator": 6,
+        "denominator": 7,
+        "value": 0.8571428571428571
+      }
+    },
+    "conditions": {
+      "automatic_score": null,
+      "policy": "Manual review only; no lexical equivalence score."
+    },
+    "evidence": {
+      "exact_ranges": {
+        "numerator": 29,
+        "denominator": 29,
+        "value": 1.0
+      },
+      "primary_selection": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "related_selection": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "related_missing": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "primary_missing": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "weak_only_selection": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "expected_empty": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      }
+    },
+    "operations": {
+      "completion": {
+        "numerator": 9,
+        "denominator": 10,
+        "value": 0.9
+      },
+      "failure_types": {
+        "provider": 1
+      },
+      "http_calls": 10,
+      "pipeline_attempts": 10,
+      "retries": 0,
+      "latency_seconds": 138.93699400004698,
+      "token_usage": [
+        [
+          {
+            "promptTokenCount": 1006,
+            "candidatesTokenCount": 167,
+            "totalTokenCount": 1173
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 1010,
+            "candidatesTokenCount": 178,
+            "totalTokenCount": 1188
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 1012,
+            "candidatesTokenCount": 169,
+            "totalTokenCount": 1181
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 1012,
+            "candidatesTokenCount": 182,
+            "totalTokenCount": 1194
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 1020,
+            "candidatesTokenCount": 170,
+            "totalTokenCount": 1190
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 1017,
+            "candidatesTokenCount": 173,
+            "totalTokenCount": 1190
+          }
+        ],
+        null,
+        [
+          {
+            "promptTokenCount": 1022,
+            "candidatesTokenCount": 361,
+            "totalTokenCount": 1383
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 2010,
+            "candidatesTokenCount": 1432,
+            "totalTokenCount": 3442
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 1126,
+            "candidatesTokenCount": 170,
+            "totalTokenCount": 1296
+          }
+        ]
+      ]
+    },
+    "denominators": {
+      "classification": "Only completed, uniquely fully source-aligned requirements with valid evidence; MATCHED positive.",
+      "extraction": "Declared requirements and extracted requirements in completed pipeline runs only.",
+      "evidence": "Exact ranges: all evaluated spans. Gold selection: annotated spans in uniquely aligned requirements only.",
+      "responsibilities": "Coverage uses explicitly annotated duties only; exact ranges use all returned duty spans. Never included in requirement classification.",
+      "operations": "All selected case repetitions, including failed runs.",
+      "zero": "null means N/A. Unaligned additions are not confirmed hallucinations.",
+      "conditions": "AND/OR, level, duration and employment provenance require manual semantic review."
+    }
+  },
+  "dataset_counts": {
+    "cases": 10,
+    "requirements": 16,
+    "documents": 19,
+    "categories": {
+      "cumulative_partial": 1,
+      "cumulative_complete": 1,
+      "illustrative_list": 1,
+      "natural_alternative": 1,
+      "shared_duration": 1,
+      "ambiguous_technology_scope": 1,
+      "parenthetical_examples": 1,
+      "slash_shared_scope": 1,
+      "german_duties_and_requirements": 1,
+      "responsibilities_without_requirements": 1
+    }
+  }
+}

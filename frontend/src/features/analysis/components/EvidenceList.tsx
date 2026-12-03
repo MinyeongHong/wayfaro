@@ -18,7 +18,6 @@ export function EvidenceList({ title, spans, source }: EvidenceListProps) {
                   <blockquote className="mt-3">{span.quote}</blockquote>
                 </details>
               ) : <blockquote>{span.quote}</blockquote>}
-              <figcaption>Characters {span.start}–{span.end} · end exclusive</figcaption>
             </>
           ) : (
             <p className="text-[#833c32]">

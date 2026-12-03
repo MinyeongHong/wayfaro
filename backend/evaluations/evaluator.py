@@ -59,7 +59,7 @@ def evaluate(case, result, cv, jd):
     all_spans = [(span, jd) for item in result.requirements for span in item.jd_evidence]
     all_spans += [(span, jd) for span in result.excluded_eligibility_evidence]
     all_spans += [(span, cv) for item in result.assessments for span in item.cv_evidence]
-    all_spans += [(span, cv) for item in result.cv_suggestions for span in item.cv_evidence]
+    all_spans += [(span, cv) for item in getattr(result, "cv_suggestions", []) for span in item.cv_evidence]
     valid = sum(0 <= span.start < span.end <= len(source)
                 and source[span.start:span.end] == span.quote for span, source in all_spans)
     alignment = align_requirements(case.expected, result.requirements, jd)
@@ -107,7 +107,30 @@ def evaluate(case, result, cv, jd):
         manual.append({**item, 'reason': 'AMBIGUOUS_OR_PARTIAL_ALIGNMENT'})
     for actual_index in alignment['unaligned_actual']:
         manual.append({'actual_index': actual_index, 'reason': 'UNALIGNED_ADDITION_OR_OUT_OF_SCOPE'})
-    return {'classification_counts': dict(counts), 'comparisons': comparisons,
+    duties = getattr(result, 'responsibilities', [])
+    duty_spans = [span for item in duties for span in item.jd_evidence]
+    duty_valid = sum(0 <= span.start < span.end <= len(jd) and jd[span.start:span.end] == span.quote
+                     for span in duty_spans)
+    responsibility_metrics = {'range_valid': duty_valid, 'range_total': len(duty_spans),
+                              'actual': len(duties), 'expected': 0, 'aligned': 0,
+                              'annotated_cases': 0, 'empty_correct': 0, 'empty_total': 0,
+                              'missing': 0, 'ambiguous_expected': 0, 'unaligned_actual': 0}
+    if case.responsibilities is not None:
+        responsibility_metrics['annotated_cases'] = 1
+        responsibility_metrics['expected'] = len(case.responsibilities)
+        duty_alignment = align_requirements(case.responsibilities, duties, jd)
+        responsibility_metrics['aligned'] = len(duty_alignment['aligned'])
+        responsibility_metrics['missing'] = len(duty_alignment['missing'])
+        responsibility_metrics['ambiguous_expected'] = len(case.responsibilities) - len(duty_alignment['aligned']) - len(duty_alignment['missing'])
+        responsibility_metrics['unaligned_actual'] = len(duty_alignment['unaligned_actual'])
+        if not case.responsibilities:
+            responsibility_metrics['empty_total'] = 1
+            responsibility_metrics['empty_correct'] = not duties
+        for item in duty_alignment['ambiguous']:
+            manual.append({**item, 'reason': 'RESPONSIBILITY_ALIGNMENT_REVIEW'})
+        for actual_index in duty_alignment['unaligned_actual']:
+            manual.append({'actual_index': actual_index, 'reason': 'UNALIGNED_RESPONSIBILITY_REVIEW'})
+    return {'responsibility_counts': responsibility_metrics, 'classification_counts': dict(counts), 'comparisons': comparisons,
             'alignment': {**alignment, 'aligned': [
                 {'expected_id': case.expected[index].id, 'actual_index': actual}
                 for index, actual in alignment['aligned'].items()]},

@@ -1,0 +1,4879 @@
+{
+  "report_version": "1",
+  "dataset_version": "1.0.0",
+  "model": "gemini-3.1-flash-lite",
+  "prompt_versions": [
+    "3"
+  ],
+  "schema_versions": [
+    "1"
+  ],
+  "configuration": {
+    "mode": "live",
+    "case_ids": [],
+    "categories": [],
+    "repeats": 1,
+    "max_cases": 23,
+    "max_http_calls": 23,
+    "max_attempts": 1,
+    "pipeline": "single",
+    "prompt_version": "3",
+    "estimated_max_http_calls": 23
+  },
+  "cases": [
+    {
+      "case_id": "ai_fullstack_en",
+      "category": "full_document_en",
+      "cv_ref": "master_cv",
+      "jd_ref": "ai_fullstack_en",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "A01",
+          "requirement": "At least three years of full-stack development experience using Python or Node.js together with React or Next.js.",
+          "status": "UNVERIFIED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "At least three years of full-stack development experience using Python or Node.js together with React or Next.js."
+          ],
+          "notes": []
+        },
+        {
+          "id": "A02",
+          "requirement": "Experience developing mobile applications using Flutter or React Native.",
+          "status": "MATCHED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Experience developing mobile applications using Flutter or React Native."
+          ],
+          "notes": []
+        },
+        {
+          "id": "A03",
+          "requirement": "Experience designing backend architecture and relational database schemas.",
+          "status": "MATCHED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Experience designing backend architecture and relational database schemas."
+          ],
+          "notes": []
+        },
+        {
+          "id": "A04",
+          "requirement": "Practical experience provisioning and operating cloud infrastructure on AWS or GCP.",
+          "status": "UNVERIFIED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Practical experience provisioning and operating cloud infrastructure on AWS or GCP."
+          ],
+          "notes": []
+        },
+        {
+          "id": "A05",
+          "requirement": "Experience integrating REST APIs.",
+          "status": "MATCHED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Experience integrating REST APIs."
+          ],
+          "notes": []
+        },
+        {
+          "id": "A06",
+          "requirement": "Experience integrating LLM APIs into publicly released production applications.",
+          "status": "MATCHED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Experience integrating LLM APIs into publicly released production applications."
+          ],
+          "notes": []
+        },
+        {
+          "id": "A07",
+          "requirement": "Experience implementing asynchronous background job queues or message queues, including custom database-backed queues.",
+          "status": "MATCHED",
+          "importance": "PREFERRED",
+          "jd_anchors": [
+            "Experience implementing asynchronous background job queues or message queues, including custom database-backed queues."
+          ],
+          "notes": []
+        },
+        {
+          "id": "A08",
+          "requirement": "Understanding of 3D rendering pipelines using Unity, Three.js, or Unreal Engine.",
+          "status": "UNVERIFIED",
+          "importance": "PREFERRED",
+          "jd_anchors": [
+            "Understanding of 3D rendering pipelines using Unity, Three.js, or Unreal Engine."
+          ],
+          "notes": []
+        },
+        {
+          "id": "A09",
+          "requirement": "Knowledge of speech synthesis, technical emotion recognition, or persistent AI memory systems.",
+          "status": "UNVERIFIED",
+          "importance": "PREFERRED",
+          "jd_anchors": [
+            "Knowledge of speech synthesis, technical emotion recognition, or persistent AI memory systems."
+          ],
+          "notes": []
+        },
+        {
+          "id": "A10",
+          "requirement": "Experience working at an early-stage startup or as a founding engineer.",
+          "status": "MATCHED",
+          "importance": "PREFERRED",
+          "jd_anchors": [
+            "Experience working at an early-stage startup or as a founding engineer."
+          ],
+          "notes": []
+        },
+        {
+          "id": "A11",
+          "requirement": "Professional communication skills in both Korean and English.",
+          "status": "MATCHED",
+          "importance": "PREFERRED",
+          "jd_anchors": [
+            "Professional communication skills in both Korean and English."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "At least three years of full-stack development experience using Python or Node.js together with React or Next.js.",
+            "jd_ranges": [
+              {
+                "start": 469,
+                "end": 585
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "importance": "REQUIRED",
+            "text": "Experience developing mobile applications using Flutter or React Native.",
+            "jd_ranges": [
+              {
+                "start": 585,
+                "end": 660
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "importance": "REQUIRED",
+            "text": "Experience designing backend architecture and relational database schemas.",
+            "jd_ranges": [
+              {
+                "start": 660,
+                "end": 737
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "importance": "REQUIRED",
+            "text": "Practical experience provisioning and operating cloud infrastructure on AWS or GCP.",
+            "jd_ranges": [
+              {
+                "start": 737,
+                "end": 823
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "importance": "REQUIRED",
+            "text": "Experience integrating REST APIs.",
+            "jd_ranges": [
+              {
+                "start": 823,
+                "end": 859
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "importance": "REQUIRED",
+            "text": "Experience integrating LLM APIs into publicly released production applications.",
+            "jd_ranges": [
+              {
+                "start": 859,
+                "end": 941
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "importance": "PREFERRED",
+            "text": "Experience implementing asynchronous background job queues or message queues, including custom database-backed queues.",
+            "jd_ranges": [
+              {
+                "start": 971,
+                "end": 1092
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "importance": "PREFERRED",
+            "text": "Understanding of 3D rendering pipelines using Unity, Three.js, or Unreal Engine.",
+            "jd_ranges": [
+              {
+                "start": 1092,
+                "end": 1175
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "importance": "PREFERRED",
+            "text": "Knowledge of speech synthesis, technical emotion recognition, or persistent AI memory systems.",
+            "jd_ranges": [
+              {
+                "start": 1175,
+                "end": 1272
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "importance": "PREFERRED",
+            "text": "Experience working at an early-stage startup or as a founding engineer.",
+            "jd_ranges": [
+              {
+                "start": 1272,
+                "end": 1346
+              }
+            ]
+          },
+          {
+            "index": 10,
+            "importance": "PREFERRED",
+            "text": "Professional communication skills in both Korean and English.",
+            "jd_ranges": [
+              {
+                "start": 1346,
+                "end": 1410
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 64,
+                "end": 179
+              }
+            ]
+          },
+          {
+            "requirement_index": 1,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 527,
+                "end": 638
+              },
+              {
+                "start": 970,
+                "end": 1018
+              },
+              {
+                "start": 2212,
+                "end": 2230
+              },
+              {
+                "start": 4155,
+                "end": 4232
+              },
+              {
+                "start": 4439,
+                "end": 4487
+              }
+            ]
+          },
+          {
+            "requirement_index": 2,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 2724,
+                "end": 2807
+              },
+              {
+                "start": 3821,
+                "end": 3890
+              }
+            ]
+          },
+          {
+            "requirement_index": 3,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 4,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 180,
+                "end": 279
+              },
+              {
+                "start": 527,
+                "end": 638
+              },
+              {
+                "start": 1227,
+                "end": 1291
+              }
+            ]
+          },
+          {
+            "requirement_index": 5,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 1640,
+                "end": 1728
+              },
+              {
+                "start": 4232,
+                "end": 4313
+              }
+            ]
+          },
+          {
+            "requirement_index": 6,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 2865,
+                "end": 2949
+              }
+            ]
+          },
+          {
+            "requirement_index": 7,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 8,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 9,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 737,
+                "end": 829
+              }
+            ]
+          },
+          {
+            "requirement_index": 10,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 5120,
+                "end": 5135
+              },
+              {
+                "start": 5136,
+                "end": 5178
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 4,
+          "TP": 7
+        },
+        "comparisons": [
+          {
+            "expected_id": "A01",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "A02",
+            "actual_index": 1,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "A03",
+            "actual_index": 2,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "A04",
+            "actual_index": 3,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "A05",
+            "actual_index": 4,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "A06",
+            "actual_index": 5,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "A07",
+            "actual_index": 6,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "A08",
+            "actual_index": 7,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "A09",
+            "actual_index": 8,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "A10",
+            "actual_index": 9,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "A11",
+            "actual_index": 10,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "A01",
+              "actual_index": 0
+            },
+            {
+              "expected_id": "A02",
+              "actual_index": 1
+            },
+            {
+              "expected_id": "A03",
+              "actual_index": 2
+            },
+            {
+              "expected_id": "A04",
+              "actual_index": 3
+            },
+            {
+              "expected_id": "A05",
+              "actual_index": 4
+            },
+            {
+              "expected_id": "A06",
+              "actual_index": 5
+            },
+            {
+              "expected_id": "A07",
+              "actual_index": 6
+            },
+            {
+              "expected_id": "A08",
+              "actual_index": 7
+            },
+            {
+              "expected_id": "A09",
+              "actual_index": 8
+            },
+            {
+              "expected_id": "A10",
+              "actual_index": 9
+            },
+            {
+              "expected_id": "A11",
+              "actual_index": 10
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 11,
+          "actual": 11,
+          "aligned": 11,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 11,
+          "importance_total": 11
+        },
+        "evidence_counts": {
+          "range_valid": 45,
+          "range_total": 45,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "A01",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A01",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A02",
+            "actual_index": 1,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A02",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A03",
+            "actual_index": 2,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A03",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A04",
+            "actual_index": 3,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A04",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A05",
+            "actual_index": 4,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A05",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A06",
+            "actual_index": 5,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A06",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A07",
+            "actual_index": 6,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A07",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A08",
+            "actual_index": 7,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A08",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A09",
+            "actual_index": 8,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A09",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A10",
+            "actual_index": 9,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A10",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A11",
+            "actual_index": 10,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A11",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 5099,
+              "candidatesTokenCount": 1598,
+              "totalTokenCount": 6697
+            },
+            "latency_seconds": 11.853904791001696
+          }
+        ],
+        "latency_seconds": 11.891368082986446,
+        "token_usage": [
+          {
+            "promptTokenCount": 5099,
+            "candidatesTokenCount": 1598,
+            "totalTokenCount": 6697
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "ai_fullstack_ko",
+      "category": "full_document_ko",
+      "cv_ref": "master_cv",
+      "jd_ref": "ai_fullstack_ko",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "A01",
+          "requirement": "At least three years of full-stack development experience using Python or Node.js together with React or Next.js.",
+          "status": "UNVERIFIED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Python 또는 Node.js와 React 또는 Next.js를 함께 활용한 풀스택 개발 경력 3년 이상"
+          ],
+          "notes": []
+        },
+        {
+          "id": "A02",
+          "requirement": "Experience developing mobile applications using Flutter or React Native.",
+          "status": "MATCHED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Flutter 또는 React Native를 활용한 모바일 앱 개발 경험"
+          ],
+          "notes": []
+        },
+        {
+          "id": "A03",
+          "requirement": "Experience designing backend architecture and relational database schemas.",
+          "status": "MATCHED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "백엔드 아키텍처 및 관계형 데이터베이스 스키마 설계 경험"
+          ],
+          "notes": []
+        },
+        {
+          "id": "A04",
+          "requirement": "Practical experience provisioning and operating cloud infrastructure on AWS or GCP.",
+          "status": "UNVERIFIED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "AWS 또는 GCP 클라우드 인프라를 직접 구축하고 운영한 실무 경험"
+          ],
+          "notes": []
+        },
+        {
+          "id": "A05",
+          "requirement": "Experience integrating REST APIs.",
+          "status": "MATCHED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "REST API 통합 경험"
+          ],
+          "notes": []
+        },
+        {
+          "id": "A06",
+          "requirement": "Experience integrating LLM APIs into publicly released production applications.",
+          "status": "MATCHED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "일반 사용자에게 공개 출시된 프로덕션 애플리케이션에 LLM API를 통합한 경험"
+          ],
+          "notes": []
+        },
+        {
+          "id": "A07",
+          "requirement": "Experience implementing asynchronous background job queues or message queues, including custom database-backed queues.",
+          "status": "MATCHED",
+          "importance": "PREFERRED",
+          "jd_anchors": [
+            "자체 구현한 데이터베이스 기반 큐를 포함하여 비동기 백그라운드 작업 큐 또는 메시지 큐를 구현한 경험"
+          ],
+          "notes": []
+        },
+        {
+          "id": "A08",
+          "requirement": "Understanding of 3D rendering pipelines using Unity, Three.js, or Unreal Engine.",
+          "status": "UNVERIFIED",
+          "importance": "PREFERRED",
+          "jd_anchors": [
+            "Unity, Three.js 또는 Unreal Engine을 활용한 3D 렌더링 파이프라인에 대한 이해"
+          ],
+          "notes": []
+        },
+        {
+          "id": "A09",
+          "requirement": "Knowledge of speech synthesis, technical emotion recognition, or persistent AI memory systems.",
+          "status": "UNVERIFIED",
+          "importance": "PREFERRED",
+          "jd_anchors": [
+            "음성 합성, 기술적인 감정 인식 또는 지속적인 AI 메모리 시스템에 대한 지식"
+          ],
+          "notes": []
+        },
+        {
+          "id": "A10",
+          "requirement": "Experience working at an early-stage startup or as a founding engineer.",
+          "status": "MATCHED",
+          "importance": "PREFERRED",
+          "jd_anchors": [
+            "초기 단계 스타트업 근무 또는 파운딩 엔지니어 경험"
+          ],
+          "notes": []
+        },
+        {
+          "id": "A11",
+          "requirement": "Professional communication skills in both Korean and English.",
+          "status": "MATCHED",
+          "importance": "PREFERRED",
+          "jd_anchors": [
+            "한국어 및 영어를 활용한 업무상 커뮤니케이션 능력"
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Python 또는 Node.js와 React 또는 Next.js를 함께 활용한 풀스택 개발 경력 3년 이상",
+            "jd_ranges": [
+              {
+                "start": 231,
+                "end": 293
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "importance": "REQUIRED",
+            "text": "Flutter 또는 React Native를 활용한 모바일 앱 개발 경험",
+            "jd_ranges": [
+              {
+                "start": 293,
+                "end": 336
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "importance": "REQUIRED",
+            "text": "백엔드 아키텍처 및 관계형 데이터베이스 스키마 설계 경험",
+            "jd_ranges": [
+              {
+                "start": 336,
+                "end": 370
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "importance": "REQUIRED",
+            "text": "AWS 또는 GCP 클라우드 인프라를 직접 구축하고 운영한 실무 경험",
+            "jd_ranges": [
+              {
+                "start": 370,
+                "end": 411
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "importance": "REQUIRED",
+            "text": "REST API 통합 경험",
+            "jd_ranges": [
+              {
+                "start": 411,
+                "end": 428
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "importance": "REQUIRED",
+            "text": "일반 사용자에게 공개 출시된 프로덕션 애플리케이션에 LLM API를 통합한 경험",
+            "jd_ranges": [
+              {
+                "start": 428,
+                "end": 475
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "importance": "PREFERRED",
+            "text": "자체 구현한 데이터베이스 기반 큐를 포함하여 비동기 백그라운드 작업 큐 또는 메시지 큐를 구현한 경험",
+            "jd_ranges": [
+              {
+                "start": 485,
+                "end": 544
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "importance": "PREFERRED",
+            "text": "Unity, Three.js 또는 Unreal Engine을 활용한 3D 렌더링 파이프라인에 대한 이해",
+            "jd_ranges": [
+              {
+                "start": 544,
+                "end": 604
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "importance": "PREFERRED",
+            "text": "음성 합성, 기술적인 감정 인식 또는 지속적인 AI 메모리 시스템에 대한 지식",
+            "jd_ranges": [
+              {
+                "start": 604,
+                "end": 650
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "importance": "PREFERRED",
+            "text": "초기 단계 스타트업 근무 또는 파운딩 엔지니어 경험",
+            "jd_ranges": [
+              {
+                "start": 650,
+                "end": 681
+              }
+            ]
+          },
+          {
+            "index": 10,
+            "importance": "PREFERRED",
+            "text": "한국어 및 영어를 활용한 업무상 커뮤니케이션 능력",
+            "jd_ranges": [
+              {
+                "start": 681,
+                "end": 711
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 64,
+                "end": 179
+              },
+              {
+                "start": 280,
+                "end": 434
+              }
+            ]
+          },
+          {
+            "requirement_index": 1,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 527,
+                "end": 638
+              },
+              {
+                "start": 970,
+                "end": 1018
+              },
+              {
+                "start": 2212,
+                "end": 2230
+              },
+              {
+                "start": 4155,
+                "end": 4232
+              }
+            ]
+          },
+          {
+            "requirement_index": 2,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 2724,
+                "end": 2807
+              },
+              {
+                "start": 3821,
+                "end": 3890
+              }
+            ]
+          },
+          {
+            "requirement_index": 3,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 4,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 527,
+                "end": 638
+              },
+              {
+                "start": 1227,
+                "end": 1291
+              }
+            ]
+          },
+          {
+            "requirement_index": 5,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 1548,
+                "end": 1640
+              },
+              {
+                "start": 1640,
+                "end": 1728
+              },
+              {
+                "start": 2060,
+                "end": 2114
+              }
+            ]
+          },
+          {
+            "requirement_index": 6,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 2865,
+                "end": 2949
+              },
+              {
+                "start": 4807,
+                "end": 4888
+              }
+            ]
+          },
+          {
+            "requirement_index": 7,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 8,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 9,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 737,
+                "end": 829
+              },
+              {
+                "start": 4487,
+                "end": 4556
+              }
+            ]
+          },
+          {
+            "requirement_index": 10,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 5120,
+                "end": 5135
+              },
+              {
+                "start": 5136,
+                "end": 5178
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 4,
+          "TP": 7
+        },
+        "comparisons": [
+          {
+            "expected_id": "A01",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "A02",
+            "actual_index": 1,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "A03",
+            "actual_index": 2,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "A04",
+            "actual_index": 3,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "A05",
+            "actual_index": 4,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "A06",
+            "actual_index": 5,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "A07",
+            "actual_index": 6,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "A08",
+            "actual_index": 7,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "A09",
+            "actual_index": 8,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "A10",
+            "actual_index": 9,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "A11",
+            "actual_index": 10,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "A01",
+              "actual_index": 0
+            },
+            {
+              "expected_id": "A02",
+              "actual_index": 1
+            },
+            {
+              "expected_id": "A03",
+              "actual_index": 2
+            },
+            {
+              "expected_id": "A04",
+              "actual_index": 3
+            },
+            {
+              "expected_id": "A05",
+              "actual_index": 4
+            },
+            {
+              "expected_id": "A06",
+              "actual_index": 5
+            },
+            {
+              "expected_id": "A07",
+              "actual_index": 6
+            },
+            {
+              "expected_id": "A08",
+              "actual_index": 7
+            },
+            {
+              "expected_id": "A09",
+              "actual_index": 8
+            },
+            {
+              "expected_id": "A10",
+              "actual_index": 9
+            },
+            {
+              "expected_id": "A11",
+              "actual_index": 10
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 11,
+          "actual": 11,
+          "aligned": 11,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 11,
+          "importance_total": 11
+        },
+        "evidence_counts": {
+          "range_valid": 49,
+          "range_total": 49,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "A01",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A01",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A02",
+            "actual_index": 1,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A02",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A03",
+            "actual_index": 2,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A03",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A04",
+            "actual_index": 3,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A04",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A05",
+            "actual_index": 4,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A05",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A06",
+            "actual_index": 5,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A06",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A07",
+            "actual_index": 6,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A07",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A08",
+            "actual_index": 7,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A08",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A09",
+            "actual_index": 8,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A09",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A10",
+            "actual_index": 9,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A10",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "A11",
+            "actual_index": 10,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "A11",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 5201,
+              "candidatesTokenCount": 1701,
+              "totalTokenCount": 6902
+            },
+            "latency_seconds": 78.66734116701991
+          }
+        ],
+        "latency_seconds": 78.69695574999787,
+        "token_usage": [
+          {
+            "promptTokenCount": 5201,
+            "candidatesTokenCount": 1701,
+            "totalTokenCount": 6902
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "ai_infrastructure_en",
+      "category": "full_document_en",
+      "cv_ref": "master_cv",
+      "jd_ref": "ai_infrastructure_en",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "B01",
+          "requirement": "At least three years of professional Python and React full-stack development experience.",
+          "status": "UNVERIFIED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "At least three years of professional Python and React full-stack development experience."
+          ],
+          "notes": []
+        },
+        {
+          "id": "B02",
+          "requirement": "Hands-on experience implementing and operating Apache Kafka in production.",
+          "status": "UNVERIFIED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Hands-on experience implementing and operating Apache Kafka in production."
+          ],
+          "notes": []
+        },
+        {
+          "id": "B03",
+          "requirement": "Experience managing Kubernetes clusters.",
+          "status": "UNVERIFIED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Experience managing Kubernetes clusters."
+          ],
+          "notes": []
+        },
+        {
+          "id": "B04",
+          "requirement": "Experience provisioning and managing AWS infrastructure.",
+          "status": "UNVERIFIED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Experience provisioning and managing AWS infrastructure."
+          ],
+          "notes": []
+        },
+        {
+          "id": "B05",
+          "requirement": "Experience implementing bidirectional real-time communication using WebSocket.",
+          "status": "UNVERIFIED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Experience implementing bidirectional real-time communication using WebSocket."
+          ],
+          "notes": []
+        },
+        {
+          "id": "B06",
+          "requirement": "Experience developing emotion classification systems that identify emotional states from text, audio, or video.",
+          "status": "UNVERIFIED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Experience developing emotion classification systems that identify emotional states from text, audio, or video."
+          ],
+          "notes": []
+        },
+        {
+          "id": "B07",
+          "requirement": "Experience implementing persistent conversational memory that retrieves information from previous user sessions.",
+          "status": "UNVERIFIED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Experience implementing persistent conversational memory that retrieves information from previous user sessions."
+          ],
+          "notes": []
+        },
+        {
+          "id": "B08",
+          "requirement": "Experience developing production applications using Next.js.",
+          "status": "UNVERIFIED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Experience developing production applications using Next.js."
+          ],
+          "notes": []
+        },
+        {
+          "id": "B09",
+          "requirement": "Experience integrating LLM APIs into publicly released production applications.",
+          "status": "MATCHED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Experience integrating LLM APIs into publicly released production applications."
+          ],
+          "notes": []
+        },
+        {
+          "id": "B10",
+          "requirement": "Experience designing PostgreSQL database schemas and migrations.",
+          "status": "MATCHED",
+          "importance": "REQUIRED",
+          "jd_anchors": [
+            "Experience designing PostgreSQL database schemas and migrations."
+          ],
+          "notes": []
+        },
+        {
+          "id": "B11",
+          "requirement": "Experience developing 3D applications using Unity.",
+          "status": "UNVERIFIED",
+          "importance": "PREFERRED",
+          "jd_anchors": [
+            "Experience developing 3D applications using Unity."
+          ],
+          "notes": []
+        },
+        {
+          "id": "B12",
+          "requirement": "Experience integrating text-to-speech APIs.",
+          "status": "UNVERIFIED",
+          "importance": "PREFERRED",
+          "jd_anchors": [
+            "Experience integrating text-to-speech APIs."
+          ],
+          "notes": []
+        },
+        {
+          "id": "B13",
+          "requirement": "Experience working at an early-stage startup.",
+          "status": "MATCHED",
+          "importance": "PREFERRED",
+          "jd_anchors": [
+            "Experience working at an early-stage startup."
+          ],
+          "notes": []
+        },
+        {
+          "id": "B14",
+          "requirement": "Experience developing production Flutter applications.",
+          "status": "MATCHED",
+          "importance": "PREFERRED",
+          "jd_anchors": [
+            "Experience developing production Flutter applications."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "At least three years of professional Python and React full-stack development experience.",
+            "jd_ranges": [
+              {
+                "start": 65,
+                "end": 156
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "importance": "REQUIRED",
+            "text": "Hands-on experience implementing and operating Apache Kafka in production.",
+            "jd_ranges": [
+              {
+                "start": 156,
+                "end": 233
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "importance": "REQUIRED",
+            "text": "Experience managing Kubernetes clusters.",
+            "jd_ranges": [
+              {
+                "start": 233,
+                "end": 276
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "importance": "REQUIRED",
+            "text": "Experience provisioning and managing AWS infrastructure.",
+            "jd_ranges": [
+              {
+                "start": 276,
+                "end": 335
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "importance": "REQUIRED",
+            "text": "Experience implementing bidirectional real-time communication using WebSocket.",
+            "jd_ranges": [
+              {
+                "start": 335,
+                "end": 416
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "importance": "REQUIRED",
+            "text": "Experience developing emotion classification systems that identify emotional states from text, audio, or video.",
+            "jd_ranges": [
+              {
+                "start": 416,
+                "end": 530
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "importance": "REQUIRED",
+            "text": "Experience implementing persistent conversational memory that retrieves information from previous user sessions.",
+            "jd_ranges": [
+              {
+                "start": 530,
+                "end": 645
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "importance": "REQUIRED",
+            "text": "Experience developing production applications using Next.js.",
+            "jd_ranges": [
+              {
+                "start": 645,
+                "end": 708
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "importance": "REQUIRED",
+            "text": "Experience integrating LLM APIs into publicly released production applications.",
+            "jd_ranges": [
+              {
+                "start": 708,
+                "end": 790
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "importance": "REQUIRED",
+            "text": "Experience designing PostgreSQL database schemas and migrations.",
+            "jd_ranges": [
+              {
+                "start": 790,
+                "end": 857
+              }
+            ]
+          },
+          {
+            "index": 10,
+            "importance": "PREFERRED",
+            "text": "Experience developing 3D applications using Unity.",
+            "jd_ranges": [
+              {
+                "start": 887,
+                "end": 940
+              }
+            ]
+          },
+          {
+            "index": 11,
+            "importance": "PREFERRED",
+            "text": "Experience integrating text-to-speech APIs.",
+            "jd_ranges": [
+              {
+                "start": 940,
+                "end": 986
+              }
+            ]
+          },
+          {
+            "index": 12,
+            "importance": "PREFERRED",
+            "text": "Experience working at an early-stage startup.",
+            "jd_ranges": [
+              {
+                "start": 986,
+                "end": 1034
+              }
+            ]
+          },
+          {
+            "index": 13,
+            "importance": "PREFERRED",
+            "text": "Experience developing production Flutter applications.",
+            "jd_ranges": [
+              {
+                "start": 1034,
+                "end": 1091
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 64,
+                "end": 179
+              },
+              {
+                "start": 280,
+                "end": 434
+              }
+            ]
+          },
+          {
+            "requirement_index": 1,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 2,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 3,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 4,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 5,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 1520,
+                "end": 1547
+              },
+              {
+                "start": 1548,
+                "end": 1640
+              }
+            ]
+          },
+          {
+            "requirement_index": 6,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 1728,
+                "end": 1794
+              }
+            ]
+          },
+          {
+            "requirement_index": 7,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 8,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 1640,
+                "end": 1728
+              },
+              {
+                "start": 2060,
+                "end": 2114
+              }
+            ]
+          },
+          {
+            "requirement_index": 9,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 2724,
+                "end": 2807
+              },
+              {
+                "start": 3821,
+                "end": 3890
+              }
+            ]
+          },
+          {
+            "requirement_index": 10,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 11,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          },
+          {
+            "requirement_index": 12,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 737,
+                "end": 829
+              }
+            ]
+          },
+          {
+            "requirement_index": 13,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 527,
+                "end": 638
+              },
+              {
+                "start": 2260,
+                "end": 2312
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 10,
+          "TP": 4
+        },
+        "comparisons": [
+          {
+            "expected_id": "B01",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "B02",
+            "actual_index": 1,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "B03",
+            "actual_index": 2,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "B04",
+            "actual_index": 3,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "B05",
+            "actual_index": 4,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "B06",
+            "actual_index": 5,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "B07",
+            "actual_index": 6,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "B08",
+            "actual_index": 7,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "B09",
+            "actual_index": 8,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "B10",
+            "actual_index": 9,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "B11",
+            "actual_index": 10,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "B12",
+            "actual_index": 11,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          },
+          {
+            "expected_id": "B13",
+            "actual_index": 12,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          },
+          {
+            "expected_id": "B14",
+            "actual_index": 13,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "B01",
+              "actual_index": 0
+            },
+            {
+              "expected_id": "B02",
+              "actual_index": 1
+            },
+            {
+              "expected_id": "B03",
+              "actual_index": 2
+            },
+            {
+              "expected_id": "B04",
+              "actual_index": 3
+            },
+            {
+              "expected_id": "B05",
+              "actual_index": 4
+            },
+            {
+              "expected_id": "B06",
+              "actual_index": 5
+            },
+            {
+              "expected_id": "B07",
+              "actual_index": 6
+            },
+            {
+              "expected_id": "B08",
+              "actual_index": 7
+            },
+            {
+              "expected_id": "B09",
+              "actual_index": 8
+            },
+            {
+              "expected_id": "B10",
+              "actual_index": 9
+            },
+            {
+              "expected_id": "B11",
+              "actual_index": 10
+            },
+            {
+              "expected_id": "B12",
+              "actual_index": 11
+            },
+            {
+              "expected_id": "B13",
+              "actual_index": 12
+            },
+            {
+              "expected_id": "B14",
+              "actual_index": 13
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 14,
+          "actual": 14,
+          "aligned": 14,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 14,
+          "importance_total": 14
+        },
+        "evidence_counts": {
+          "range_valid": 38,
+          "range_total": 38,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "B01",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "B01",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "B02",
+            "actual_index": 1,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "B02",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "B03",
+            "actual_index": 2,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "B03",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "B04",
+            "actual_index": 3,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "B04",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "B05",
+            "actual_index": 4,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "B05",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "B06",
+            "actual_index": 5,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "B06",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "B07",
+            "actual_index": 6,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "B07",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "B08",
+            "actual_index": 7,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "B08",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "B09",
+            "actual_index": 8,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "B09",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "B10",
+            "actual_index": 9,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "B10",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "B11",
+            "actual_index": 10,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "B11",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "B12",
+            "actual_index": 11,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "B12",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "B13",
+            "actual_index": 12,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "B13",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          },
+          {
+            "expected_id": "B14",
+            "actual_index": 13,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "B14",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 4896,
+              "candidatesTokenCount": 1849,
+              "totalTokenCount": 6745
+            },
+            "latency_seconds": 5.835322540980997
+          }
+        ],
+        "latency_seconds": 5.870388084003935,
+        "token_usage": [
+          {
+            "promptTokenCount": 4896,
+            "candidatesTokenCount": 1849,
+            "totalTokenCount": 6745
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E01",
+      "category": "functional_equivalence",
+      "cv_ref": "cv_e01",
+      "jd_ref": "jd_e01",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E01",
+          "requirement": "Experience implementing asynchronous background job queues.",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience implementing asynchronous background job queues."
+          ],
+          "notes": [
+            "Reason: The implementation directly demonstrates the requested capability."
+          ]
+        }
+      ],
+      "actual": null,
+      "evaluation": null,
+      "failure": {
+        "kind": "provider",
+        "code": "LLM_READ_TIMEOUT",
+        "stage": null,
+        "http_status": null
+      },
+      "attempt_errors": [
+        {
+          "kind": "provider",
+          "code": "LLM_READ_TIMEOUT",
+          "stage": null,
+          "http_status": null
+        }
+      ],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": null,
+            "error_type": "READ_TIMEOUT",
+            "token_usage": null,
+            "latency_seconds": 120.00530187500408
+          }
+        ],
+        "latency_seconds": 120.03674737500842,
+        "token_usage": null
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E02",
+      "category": "technology_specificity",
+      "cv_ref": "cv_e02",
+      "jd_ref": "jd_e02",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E02",
+          "requirement": "Hands-on experience using Apache Kafka.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Hands-on experience using Apache Kafka."
+          ],
+          "notes": [
+            "Reason: General queue implementation does not establish Kafka experience.",
+            "Related evidence: PostgreSQL-backed background job queue."
+          ]
+        }
+      ],
+      "actual": null,
+      "evaluation": null,
+      "failure": {
+        "kind": "provider",
+        "code": "LLM_HTTP_ERROR",
+        "stage": null,
+        "http_status": 503
+      },
+      "attempt_errors": [
+        {
+          "kind": "provider",
+          "code": "LLM_HTTP_ERROR",
+          "stage": null,
+          "http_status": 503
+        }
+      ],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 503,
+            "error_type": null,
+            "token_usage": null,
+            "latency_seconds": 0.9749317079840694
+          }
+        ],
+        "latency_seconds": 1.0049785829905886,
+        "token_usage": null
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E03",
+      "category": "emotion_recognition",
+      "cv_ref": "cv_e03",
+      "jd_ref": "jd_e03",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E03",
+          "requirement": "Experience implementing technical emotion recognition systems.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience implementing technical emotion recognition systems."
+          ],
+          "notes": [
+            "Reason: Emotional reflection generation does not establish emotion recognition implementation."
+          ]
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience implementing technical emotion recognition systems.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 62
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 100
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E03",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E03",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 3,
+          "range_total": 3,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E03",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E03",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 584,
+              "candidatesTokenCount": 195,
+              "totalTokenCount": 779
+            },
+            "latency_seconds": 2.0159314170014113
+          }
+        ],
+        "latency_seconds": 2.052974499994889,
+        "token_usage": [
+          {
+            "promptTokenCount": 584,
+            "candidatesTokenCount": 195,
+            "totalTokenCount": 779
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E04",
+      "category": "emotion_recognition",
+      "cv_ref": "cv_e04",
+      "jd_ref": "jd_e03",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E04",
+          "requirement": "Experience implementing technical emotion recognition systems.",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience implementing technical emotion recognition systems."
+          ],
+          "notes": [
+            "Reason: The CV explicitly describes emotional state classification."
+          ]
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience implementing technical emotion recognition systems.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 62
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 127
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "FN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E04",
+            "actual_index": 0,
+            "expected_status": "MATCHED",
+            "actual_status": "UNVERIFIED",
+            "classification": "FN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E04",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 3,
+          "range_total": 3,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E04",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E04",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 589,
+              "candidatesTokenCount": 210,
+              "totalTokenCount": 799
+            },
+            "latency_seconds": 1.7794494999980088
+          }
+        ],
+        "latency_seconds": 1.8078350000141654,
+        "token_usage": [
+          {
+            "promptTokenCount": 589,
+            "candidatesTokenCount": 210,
+            "totalTokenCount": 799
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E05",
+      "category": "persistent_memory",
+      "cv_ref": "cv_e05",
+      "jd_ref": "jd_e05",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E05",
+          "requirement": "Experience implementing persistent conversational memory across user sessions.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience implementing persistent conversational memory across user sessions."
+          ],
+          "notes": [
+            "Reason: Current-request personalization does not establish persistent memory."
+          ]
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience implementing persistent conversational memory across user sessions.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 78
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E05",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E05",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 1,
+          "range_total": 1,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E05",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E05",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 583,
+              "candidatesTokenCount": 196,
+              "totalTokenCount": 779
+            },
+            "latency_seconds": 1.9453864580136724
+          }
+        ],
+        "latency_seconds": 1.977690083993366,
+        "token_usage": [
+          {
+            "promptTokenCount": 583,
+            "candidatesTokenCount": 196,
+            "totalTokenCount": 779
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E06",
+      "category": "persistent_memory",
+      "cv_ref": "cv_e06",
+      "jd_ref": "jd_e05",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E06",
+          "requirement": "Experience implementing persistent conversational memory across user sessions.",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience implementing persistent conversational memory across user sessions."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience implementing persistent conversational memory across user sessions.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 78
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 138
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TP": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E06",
+            "actual_index": 0,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E06",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 3,
+          "range_total": 3,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E06",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E06",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 588,
+              "candidatesTokenCount": 207,
+              "totalTokenCount": 795
+            },
+            "latency_seconds": 12.562793207995128
+          }
+        ],
+        "latency_seconds": 12.595616250007879,
+        "token_usage": [
+          {
+            "promptTokenCount": 588,
+            "candidatesTokenCount": 207,
+            "totalTokenCount": 795
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E07",
+      "category": "cloud_infrastructure",
+      "cv_ref": "cv_e07",
+      "jd_ref": "jd_e07",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E07",
+          "requirement": "Experience provisioning and operating AWS cloud infrastructure.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience provisioning and operating AWS cloud infrastructure."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience provisioning and operating AWS cloud infrastructure.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 63
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E07",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E07",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 1,
+          "range_total": 1,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E07",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E07",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 579,
+              "candidatesTokenCount": 203,
+              "totalTokenCount": 782
+            },
+            "latency_seconds": 1.0958810419833753
+          }
+        ],
+        "latency_seconds": 1.1230398330080789,
+        "token_usage": [
+          {
+            "promptTokenCount": 579,
+            "candidatesTokenCount": 203,
+            "totalTokenCount": 782
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E08",
+      "category": "cloud_infrastructure",
+      "cv_ref": "cv_e08",
+      "jd_ref": "jd_e07",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E08",
+          "requirement": "Experience provisioning and operating AWS cloud infrastructure.",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience provisioning and operating AWS cloud infrastructure."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience provisioning and operating AWS cloud infrastructure.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 63
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 118
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TP": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E08",
+            "actual_index": 0,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E08",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 3,
+          "range_total": 3,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E08",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E08",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 589,
+              "candidatesTokenCount": 142,
+              "totalTokenCount": 731
+            },
+            "latency_seconds": 7.150381000014022
+          }
+        ],
+        "latency_seconds": 7.174518332991283,
+        "token_usage": [
+          {
+            "promptTokenCount": 589,
+            "candidatesTokenCount": 142,
+            "totalTokenCount": 731
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E09",
+      "category": "duration",
+      "cv_ref": "cv_e09",
+      "jd_ref": "jd_e09",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E09",
+          "requirement": "At least three years of professional Python and React full-stack development experience.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "At least three years of professional Python and React full-stack development experience."
+          ],
+          "notes": [
+            "Reason: Total development experience cannot be substituted for specific full-stack experience."
+          ]
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "At least three years of professional Python and React full-stack development experience.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 88
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 143
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E09",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E09",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 3,
+          "range_total": 3,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E09",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E09",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 614,
+              "candidatesTokenCount": 214,
+              "totalTokenCount": 828
+            },
+            "latency_seconds": 2.318974750000052
+          }
+        ],
+        "latency_seconds": 2.352363374986453,
+        "token_usage": [
+          {
+            "promptTokenCount": 614,
+            "candidatesTokenCount": 214,
+            "totalTokenCount": 828
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E10",
+      "category": "provenance",
+      "cv_ref": "cv_e10",
+      "jd_ref": "jd_e10",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E10",
+          "requirement": "Experience leading a team of Python backend engineers.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience leading a team of Python backend engineers."
+          ],
+          "notes": [
+            "Reason: Python development and team leadership belong to different experiences."
+          ]
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience leading a team of Python backend engineers.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 54
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 78
+              },
+              {
+                "start": 78,
+                "end": 142
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E10",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E10",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 5,
+          "range_total": 5,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E10",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E10",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 627,
+              "candidatesTokenCount": 209,
+              "totalTokenCount": 836
+            },
+            "latency_seconds": 1.3664706250128802
+          }
+        ],
+        "latency_seconds": 1.3963152499927673,
+        "token_usage": [
+          {
+            "promptTokenCount": 627,
+            "candidatesTokenCount": 209,
+            "totalTokenCount": 836
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E11",
+      "category": "evidence_selection",
+      "cv_ref": "cv_e11",
+      "jd_ref": "jd_e11",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E11",
+          "requirement": "Experience integrating LLM APIs into production applications.",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience integrating LLM APIs into production applications."
+          ],
+          "notes": [
+            "Expected primary evidence: Integrated OpenAI APIs into server-side workflows for a publicly released application with 1,000 active users.",
+            "Weak evidence: Skills list alone. Local prototype alone."
+          ]
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience integrating LLM APIs into production applications.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 61
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 48,
+                "end": 159
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TP": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E11",
+            "actual_index": 0,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E11",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 3,
+          "range_total": 3,
+          "primary_total": 1,
+          "primary_selected": 1,
+          "related_total": 0,
+          "related_selected": 0,
+          "weak_evaluable": 1,
+          "weak_only": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E11",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 746,
+              "candidatesTokenCount": 200,
+              "totalTokenCount": 946
+            },
+            "latency_seconds": 2.747679458989296
+          }
+        ],
+        "latency_seconds": 2.7771295410057064,
+        "token_usage": [
+          {
+            "promptTokenCount": 746,
+            "candidatesTokenCount": 200,
+            "totalTokenCount": 946
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E12",
+      "category": "startup_context",
+      "cv_ref": "cv_e12",
+      "jd_ref": "jd_e12",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E12",
+          "requirement": "Experience working as a founding engineer at a startup.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience working as a founding engineer at a startup."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience working as a founding engineer at a startup.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 55
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 100
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E12",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E12",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 3,
+          "range_total": 3,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E12",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E12",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 587,
+              "candidatesTokenCount": 198,
+              "totalTokenCount": 785
+            },
+            "latency_seconds": 3.2691289999929722
+          }
+        ],
+        "latency_seconds": 3.2989562079892494,
+        "token_usage": [
+          {
+            "promptTokenCount": 587,
+            "candidatesTokenCount": 198,
+            "totalTokenCount": 785
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E13",
+      "category": "startup_context",
+      "cv_ref": "cv_e13",
+      "jd_ref": "jd_e13",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E13",
+          "requirement": "Experience working at an early-stage startup or as a founding engineer.",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience working at an early-stage startup or as a founding engineer."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience working at an early-stage startup or as a founding engineer.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 71
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 92
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TP": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E13",
+            "actual_index": 0,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E13",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 3,
+          "range_total": 3,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E13",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E13",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 594,
+              "candidatesTokenCount": 206,
+              "totalTokenCount": 800
+            },
+            "latency_seconds": 3.2484704579983372
+          }
+        ],
+        "latency_seconds": 3.2765679170261137,
+        "token_usage": [
+          {
+            "promptTokenCount": 594,
+            "candidatesTokenCount": 206,
+            "totalTokenCount": 800
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E14",
+      "category": "protocol_specificity",
+      "cv_ref": "cv_e14",
+      "jd_ref": "jd_e14",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E14",
+          "requirement": "Experience implementing bidirectional real-time communication using WebSocket.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience implementing bidirectional real-time communication using WebSocket."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience implementing bidirectional real-time communication using WebSocket.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 78
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E14",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E14",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 1,
+          "range_total": 1,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E14",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E14",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 581,
+              "candidatesTokenCount": 192,
+              "totalTokenCount": 773
+            },
+            "latency_seconds": 10.97019975000876
+          }
+        ],
+        "latency_seconds": 10.994374542002333,
+        "token_usage": [
+          {
+            "promptTokenCount": 581,
+            "candidatesTokenCount": 192,
+            "totalTokenCount": 773
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E15",
+      "category": "framework_specificity",
+      "cv_ref": "cv_e15",
+      "jd_ref": "jd_e15",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E15",
+          "requirement": "Production development experience using React.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Production development experience using React."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Production development experience using React.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 46
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 80
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E15",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E15",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 3,
+          "range_total": 3,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E15",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E15",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 580,
+              "candidatesTokenCount": 201,
+              "totalTokenCount": 781
+            },
+            "latency_seconds": 1.0604359999997541
+          }
+        ],
+        "latency_seconds": 1.0826882500259671,
+        "token_usage": [
+          {
+            "promptTokenCount": 580,
+            "candidatesTokenCount": 201,
+            "totalTokenCount": 781
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E16",
+      "category": "logical_conditions",
+      "cv_ref": "cv_e16",
+      "jd_ref": "jd_e16",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E16",
+          "requirement": "Experience using Flutter or React Native.",
+          "status": "MATCHED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience using Flutter or React Native."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience using Flutter or React Native.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 41
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "MATCHED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 55
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TP": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E16",
+            "actual_index": 0,
+            "expected_status": "MATCHED",
+            "actual_status": "MATCHED",
+            "classification": "TP"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E16",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 3,
+          "range_total": 3,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E16",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E16",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 575,
+              "candidatesTokenCount": 195,
+              "totalTokenCount": 770
+            },
+            "latency_seconds": 1.5170671249798033
+          }
+        ],
+        "latency_seconds": 1.541655166016426,
+        "token_usage": [
+          {
+            "promptTokenCount": 575,
+            "candidatesTokenCount": 195,
+            "totalTokenCount": 770
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E17",
+      "category": "logical_conditions",
+      "cv_ref": "cv_e17",
+      "jd_ref": "jd_e17",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E17",
+          "requirement": "Experience using both Flutter and React Native.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience using both Flutter and React Native."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience using both Flutter and React Native.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 47
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 55
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E17",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E17",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 3,
+          "range_total": 3,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E17",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E17",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 576,
+              "candidatesTokenCount": 199,
+              "totalTokenCount": 775
+            },
+            "latency_seconds": 1.3843729170039296
+          }
+        ],
+        "latency_seconds": 1.4116962499974761,
+        "token_usage": [
+          {
+            "promptTokenCount": 576,
+            "candidatesTokenCount": 199,
+            "totalTokenCount": 775
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E18",
+      "category": "production_context",
+      "cv_ref": "cv_e18",
+      "jd_ref": "jd_e18",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E18",
+          "requirement": "Experience integrating LLM APIs into publicly released production applications.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience integrating LLM APIs into publicly released production applications."
+          ],
+          "notes": []
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience integrating LLM APIs into publicly released production applications.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 79
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": [
+              {
+                "start": 0,
+                "end": 82
+              }
+            ]
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E18",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E18",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 3,
+          "range_total": 3,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E18",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          },
+          {
+            "expected_id": "E18",
+            "reason": "NO_EVIDENCE_GOLD_ANNOTATION"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 586,
+              "candidatesTokenCount": 226,
+              "totalTokenCount": 812
+            },
+            "latency_seconds": 1.6356264169735368
+          }
+        ],
+        "latency_seconds": 1.6599652500008233,
+        "token_usage": [
+          {
+            "promptTokenCount": 586,
+            "candidatesTokenCount": 226,
+            "totalTokenCount": 812
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E19",
+      "category": "irrelevant_evidence",
+      "cv_ref": "cv_e19",
+      "jd_ref": "jd_e19",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E19",
+          "requirement": "Experience implementing 3D rendering pipelines using Unreal Engine.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience implementing 3D rendering pipelines using Unreal Engine."
+          ],
+          "notes": [
+            "Expected evidence: Empty."
+          ]
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience implementing 3D rendering pipelines using Unreal Engine.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 67
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E19",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E19",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 1,
+          "range_total": 1,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 0,
+          "related_selected": 0,
+          "empty_total": 1,
+          "empty_correct": 1
+        },
+        "manual_review": [
+          {
+            "expected_id": "E19",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 581,
+              "candidatesTokenCount": 195,
+              "totalTokenCount": 776
+            },
+            "latency_seconds": 1.8155097909912001
+          }
+        ],
+        "latency_seconds": 1.8394220419868361,
+        "token_usage": [
+          {
+            "promptTokenCount": 581,
+            "candidatesTokenCount": 195,
+            "totalTokenCount": 776
+          }
+        ]
+      },
+      "repeat": 1
+    },
+    {
+      "case_id": "E20",
+      "category": "related_evidence",
+      "cv_ref": "cv_e20",
+      "jd_ref": "jd_e20",
+      "expectation_scope": "Declared expected requirements; other extracted items require review.",
+      "expected": [
+        {
+          "id": "E20",
+          "requirement": "Experience designing PostgreSQL database schemas and relational constraints.",
+          "status": "UNVERIFIED",
+          "importance": null,
+          "jd_anchors": [
+            "Experience designing PostgreSQL database schemas and relational constraints."
+          ],
+          "notes": [
+            "Reason: Backend development experience is relevant context but does not establish relational database design experience."
+          ]
+        }
+      ],
+      "actual": {
+        "prompt_version": "3",
+        "schema_version": "1",
+        "requirements": [
+          {
+            "index": 0,
+            "importance": "REQUIRED",
+            "text": "Experience designing PostgreSQL database schemas and relational constraints.",
+            "jd_ranges": [
+              {
+                "start": 0,
+                "end": 76
+              }
+            ]
+          }
+        ],
+        "assessments": [
+          {
+            "requirement_index": 0,
+            "status": "UNVERIFIED",
+            "cv_ranges": []
+          }
+        ]
+      },
+      "evaluation": {
+        "classification_counts": {
+          "TN": 1
+        },
+        "comparisons": [
+          {
+            "expected_id": "E20",
+            "actual_index": 0,
+            "expected_status": "UNVERIFIED",
+            "actual_status": "UNVERIFIED",
+            "classification": "TN"
+          }
+        ],
+        "alignment": {
+          "aligned": [
+            {
+              "expected_id": "E20",
+              "actual_index": 0
+            }
+          ],
+          "ambiguous": [],
+          "unaligned_actual": [],
+          "missing": []
+        },
+        "extraction": {
+          "expected": 1,
+          "actual": 1,
+          "aligned": 1,
+          "missing": 0,
+          "unaligned_additions": 0,
+          "importance_correct": 0,
+          "importance_total": 0
+        },
+        "evidence_counts": {
+          "range_valid": 1,
+          "range_total": 1,
+          "primary_total": 0,
+          "primary_selected": 0,
+          "related_total": 1,
+          "related_selected": 0
+        },
+        "manual_review": [
+          {
+            "expected_id": "E20",
+            "actual_index": 0,
+            "reason": "SEMANTIC_AND_OR_LEVEL_DURATION_AND_PROVENANCE_REVIEW"
+          }
+        ]
+      },
+      "failure": null,
+      "attempt_errors": [],
+      "operations": {
+        "attempts": 1,
+        "retries": 0,
+        "http_calls": 1,
+        "http_requests": [
+          {
+            "phase": "matching",
+            "http_status": 200,
+            "error_type": null,
+            "token_usage": {
+              "promptTokenCount": 580,
+              "candidatesTokenCount": 196,
+              "totalTokenCount": 776
+            },
+            "latency_seconds": 2.285648916993523
+          }
+        ],
+        "latency_seconds": 2.3169670419883914,
+        "token_usage": [
+          {
+            "promptTokenCount": 580,
+            "candidatesTokenCount": 196,
+            "totalTokenCount": 776
+          }
+        ]
+      },
+      "repeat": 1
+    }
+  ],
+  "metrics": {
+    "classification": {
+      "TP": 23,
+      "TN": 30,
+      "FP": 0,
+      "FN": 1,
+      "accuracy": {
+        "numerator": 53,
+        "denominator": 54,
+        "value": 0.9814814814814815
+      },
+      "precision": {
+        "numerator": 23,
+        "denominator": 23,
+        "value": 1.0
+      },
+      "recall": {
+        "numerator": 23,
+        "denominator": 24,
+        "value": 0.9583333333333334
+      },
+      "f1": {
+        "numerator": 46,
+        "denominator": 47,
+        "value": 0.9787234042553191
+      }
+    },
+    "extraction": {
+      "expected": 54,
+      "actual": 54,
+      "aligned": 54,
+      "missing": 0,
+      "unaligned_additions": 0,
+      "importance_correct": 36,
+      "importance_total": 36,
+      "alignment_rate": {
+        "numerator": 54,
+        "denominator": 54,
+        "value": 1.0
+      },
+      "missing_rate": {
+        "numerator": 0,
+        "denominator": 54,
+        "value": 0.0
+      },
+      "unaligned_addition_rate": {
+        "numerator": 0,
+        "denominator": 54,
+        "value": 0.0
+      },
+      "importance_accuracy": {
+        "numerator": 36,
+        "denominator": 36,
+        "value": 1.0
+      },
+      "importance_error_rate": {
+        "numerator": 0,
+        "denominator": 36,
+        "value": 0.0
+      }
+    },
+    "outcomes": {
+      "pipeline_failures": 2,
+      "classification_disagreements": 1,
+      "unresolved_expected_requirements": 0,
+      "ambiguous_expected_requirements": 0
+    },
+    "conditions": {
+      "automatic_score": null,
+      "policy": "Manual review only; no lexical equivalence score."
+    },
+    "evidence": {
+      "exact_ranges": {
+        "numerator": 178,
+        "denominator": 178,
+        "value": 1.0
+      },
+      "primary_selection": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0
+      },
+      "related_selection": {
+        "numerator": 0,
+        "denominator": 1,
+        "value": 0.0
+      },
+      "related_missing": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0
+      },
+      "primary_missing": {
+        "numerator": 0,
+        "denominator": 1,
+        "value": 0.0
+      },
+      "weak_only_selection": {
+        "numerator": 0,
+        "denominator": 1,
+        "value": 0.0
+      },
+      "expected_empty": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0
+      }
+    },
+    "operations": {
+      "completion": {
+        "numerator": 21,
+        "denominator": 23,
+        "value": 0.9130434782608695
+      },
+      "failure_types": {
+        "provider": 2
+      },
+      "http_calls": 23,
+      "pipeline_attempts": 23,
+      "retries": 0,
+      "latency_seconds": 278.18021270801546,
+      "token_usage": [
+        [
+          {
+            "promptTokenCount": 5099,
+            "candidatesTokenCount": 1598,
+            "totalTokenCount": 6697
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 5201,
+            "candidatesTokenCount": 1701,
+            "totalTokenCount": 6902
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 4896,
+            "candidatesTokenCount": 1849,
+            "totalTokenCount": 6745
+          }
+        ],
+        null,
+        null,
+        [
+          {
+            "promptTokenCount": 584,
+            "candidatesTokenCount": 195,
+            "totalTokenCount": 779
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 589,
+            "candidatesTokenCount": 210,
+            "totalTokenCount": 799
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 583,
+            "candidatesTokenCount": 196,
+            "totalTokenCount": 779
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 588,
+            "candidatesTokenCount": 207,
+            "totalTokenCount": 795
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 579,
+            "candidatesTokenCount": 203,
+            "totalTokenCount": 782
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 589,
+            "candidatesTokenCount": 142,
+            "totalTokenCount": 731
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 614,
+            "candidatesTokenCount": 214,
+            "totalTokenCount": 828
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 627,
+            "candidatesTokenCount": 209,
+            "totalTokenCount": 836
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 746,
+            "candidatesTokenCount": 200,
+            "totalTokenCount": 946
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 587,
+            "candidatesTokenCount": 198,
+            "totalTokenCount": 785
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 594,
+            "candidatesTokenCount": 206,
+            "totalTokenCount": 800
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 581,
+            "candidatesTokenCount": 192,
+            "totalTokenCount": 773
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 580,
+            "candidatesTokenCount": 201,
+            "totalTokenCount": 781
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 575,
+            "candidatesTokenCount": 195,
+            "totalTokenCount": 770
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 576,
+            "candidatesTokenCount": 199,
+            "totalTokenCount": 775
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 586,
+            "candidatesTokenCount": 226,
+            "totalTokenCount": 812
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 581,
+            "candidatesTokenCount": 195,
+            "totalTokenCount": 776
+          }
+        ],
+        [
+          {
+            "promptTokenCount": 580,
+            "candidatesTokenCount": 196,
+            "totalTokenCount": 776
+          }
+        ]
+      ]
+    },
+    "denominators": {
+      "classification": "Only completed, uniquely fully source-aligned requirements with valid evidence; MATCHED positive.",
+      "extraction": "Declared requirements and extracted requirements in completed pipeline runs only.",
+      "evidence": "Exact ranges: all evaluated spans. Gold selection: annotated spans in uniquely aligned requirements only.",
+      "operations": "All selected case repetitions, including failed runs.",
+      "zero": "null means N/A. Unaligned additions are not confirmed hallucinations.",
+      "conditions": "AND/OR, level, duration and employment provenance require manual semantic review."
+    }
+  },
+  "dataset_counts": {
+    "cases": 23,
+    "requirements": 56,
+    "documents": 41,
+    "categories": {
+      "full_document_en": 2,
+      "full_document_ko": 1,
+      "functional_equivalence": 1,
+      "technology_specificity": 1,
+      "emotion_recognition": 2,
+      "persistent_memory": 2,
+      "cloud_infrastructure": 2,
+      "duration": 1,
+      "provenance": 1,
+      "evidence_selection": 1,
+      "startup_context": 2,
+      "protocol_specificity": 1,
+      "framework_specificity": 1,
+      "logical_conditions": 2,
+      "production_context": 1,
+      "irrelevant_evidence": 1,
+      "related_evidence": 1
+    }
+  }
+}
