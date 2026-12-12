@@ -15,7 +15,7 @@ from sqlalchemy.orm import sessionmaker
 from app.config import settings
 from app.services.llm_budget import PostgresCallBudget
 from app.services.matching.llm import GeminiMatchLLM, MatchError
-from app.services.matching.pipeline import run_match
+from app.services.matching.pipeline import PROMPT_VERSION, run_match
 from app.workers.runner import retry_delay
 from .evaluator import evaluate
 from .reporting import actual_summary, console_summary, make_report, write_report
@@ -194,7 +194,7 @@ def main(argv=None):
                   'case_ids': args.case_id, 'categories': args.category, 'repeats': args.repeats,
                   'max_cases': args.max_cases, 'max_http_calls': args.max_http_calls,
                   'max_attempts': args.max_attempts, 'pipeline': 'single',
-                  'prompt_version': '4'}
+                  'prompt_version': PROMPT_VERSION}
         records = []
         model = None
         if args.live:

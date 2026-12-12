@@ -1,4 +1,4 @@
-"""Synthetic v4 contracts, not proof of actual model semantic accuracy."""
+"""Synthetic v4 dataset contracts on the current engine, not proof of actual model semantic accuracy."""
 
 import copy
 
@@ -96,7 +96,7 @@ def test_focused_contracts_use_one_call_and_keep_requirement_and_duty_denominato
     llm = MockSelection(value)
     result = run_match(cv, jd, llm)
     assert (
-        llm.calls == 1 and result.prompt_version == "4" and result.schema_version == "2"
+        llm.calls == 1 and result.prompt_version == "5" and result.schema_version == "2"
     )
     assert not hasattr(result, "cv_suggestions")
     assert all(not hasattr(a, "rationale") for a in result.assessments)
@@ -250,15 +250,17 @@ def test_responsibility_report_has_no_classification_and_separate_coverage():
 
 def test_prompt_covers_context_instead_of_punctuation_rules():
     for phrase in [
-        "Commas, slashes or",
-        "cumulative requirements, alternatives, illustrative examples",
-        "turning alternatives or example lists into separate mandatory",
-        "all three evidenced",
+        "Commas, slashes, parentheses",
+        "Cumulative conditions:",
+        "Alternatives:",
+        "Illustrative examples:",
+        "Do not convert\nalternatives or examples into independent mandatory",
+        "Flow alone does not establish",
         "at least one of Python",
-        "total career duration plus",
+        "overall career",
         "Responsibilities have JD evidence only",
-        "without explicit section headings",
-        "Do not generate rationale, suggestions or confirmation questions",
+        "even without section headings",
+        "Do not return rationale, suggestions, confirmation questions",
     ]:
         assert phrase in MATCHING_PROMPT
 

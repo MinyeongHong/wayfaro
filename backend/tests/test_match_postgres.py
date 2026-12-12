@@ -330,7 +330,7 @@ def test_v4_responsibility_storage_validation_and_deletion(private_client, sessi
             assert db.get(CVMatchAnalysis, uuid.UUID(created['analysis_id'])).result is None
     else:
         result = view['result']
-        assert result['schema_version'] == '2' and result['prompt_version'] == '4'
+        assert result['schema_version'] == '2' and result['prompt_version'] == '5'
         assert len(result['requirements']) == 8 and len(result['responsibilities']) == 10
         assert 'cv_suggestions' not in result
         assert all('rationale' not in item for item in result['assessments'])

@@ -51,7 +51,7 @@ def test_shared_engine_has_one_call_and_exact_source_units(sources):
     assert llm.calls[0][1] == {'cv_units': [u.for_llm() for u in build_units(cv, 'cv')],
                              'jd_units': [u.for_llm() for u in build_units(jd, 'jd')]}
     assert len(result.requirements) == len(case.expected) == 11
-    assert result.prompt_version == '4' and result.schema_version == '2'
+    assert result.prompt_version == '5' and result.schema_version == '2'
     assert result.score is None and result.work_eligibility == 'NOT_ASSESSED'
     assert sum(evaluate(case, result, cv, jd)['classification_counts'].values()) == 11
 
@@ -150,12 +150,12 @@ def test_provider_failure_is_timed_without_retry(sources, monkeypatch, failure):
 
 
 def test_prompt_separates_jd_inventory_classification_and_related_experience():
-    assert 'independently of CV relevance' in MATCHING_PROMPT
-    assert 'Never omit an unrelated or unsatisfied requirement' in MATCHING_PROMPT
-    assert 'recheck JD units for missing requirements' in MATCHING_PROMPT
-    assert 'Related experience alone does not establish a match' in MATCHING_PROMPT
-    assert 'Do not force unrelated evidence' in MATCHING_PROMPT
-    assert 'PostgreSQL schema experience' in MATCHING_PROMPT
+    assert 'Extract independently of CV relevance' in MATCHING_PROMPT
+    assert 'Never omit an unfamiliar, unrelated or unsupported requirement' in MATCHING_PROMPT
+    assert 'All JD sections and narrative passages were considered' in MATCHING_PROMPT
+    assert 'Evidence selection must not promote partial or related experience into a match' in MATCHING_PROMPT
+    assert 'Return cv_evidence_ids=[] when no meaningfully related evidence exists' in MATCHING_PROMPT
+    assert 'database-schema design' in MATCHING_PROMPT
     schema = json.dumps(MatchingSelection.model_json_schema())
     assert '"quote"' not in schema and '"start"' not in schema and '"end"' not in schema
 

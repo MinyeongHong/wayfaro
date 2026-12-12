@@ -256,9 +256,9 @@ def test_all_prompt_versions_remain_evaluable():
     cv = document_text(dataset.documents[case.cv], FIXTURES)
     jd = document_text(dataset.documents[case.jd], FIXTURES)
     result = run_match(cv, jd, AtomicLLM())
-    for version in ['1', '2', '3', '4']:
+    for version in ['1', '2', '3', '4', '5']:
         from test_match_engine import legacy_payload
-        payload = result.model_dump() if version == '4' else legacy_payload(result, version)
+        payload = {**result.model_dump(), 'prompt_version': version} if version in ('4', '5') else legacy_payload(result, version)
         parsed = TypeAdapter(AnalysisResult).validate_python(payload)
         assert evaluate(case, parsed, cv, jd)['classification_counts'] == {'TP': 1}
 
@@ -369,7 +369,7 @@ def test_json_report_preserves_versions_expected_actual_and_numeric_usage(tmp_pa
     write_report(report, path)
     parsed = json.loads(path.read_text())
     assert parsed['dataset_version'] == '1.0.0'
-    assert parsed['prompt_versions'] == ['4'] and parsed['schema_versions'] == ['2']
+    assert parsed['prompt_versions'] == ['5'] and parsed['schema_versions'] == ['2']
     assert parsed['cases'][0]['expected'][0]['status'] == 'MATCHED'
     assert parsed['cases'][0]['actual']['assessments'][0]['status'] == 'MATCHED'
     assert 'quote' not in parsed['cases'][0]['actual']['assessments'][0]
@@ -514,7 +514,7 @@ def test_single_pipeline_runs_all_23_cases_once_with_budget_and_progress(monkeyp
     assert len(report['cases']) == 23 and report['dataset_counts']['requirements'] == 56
     assert report['metrics']['operations']['retries'] == 0
     assert report['configuration']['estimated_max_http_calls'] == 23
-    assert report['configuration']['prompt_version'] == '4'
+    assert report['configuration']['prompt_version'] == '5'
     assert report['configuration']['pipeline'] == 'single'
     assert destination.name.endswith('.json')
     for record in report['cases']:

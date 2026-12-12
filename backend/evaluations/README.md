@@ -906,3 +906,15 @@ Focused는 10회 호출 중 V407 read timeout, Full은 33회 중 E01 read timeou
 향후 Tailoring에서 MATCHED 자체를 새 경력·기술·성과·수치를 추가하는 사실 근거로
 사용하면 안 됩니다. 원본 CV와 사용자 확인 경험의 소속·근거, 전체 원본 JD 및 사용자
 검토가 필요합니다. Clarification/Tailoring은 아직 구현하지 않습니다.
+
+## Current engine version / 현재 실행 버전
+
+The production/evaluation engine now generates Prompt v5 results with the unchanged
+schema 2 structure. Existing v3/v4 datasets and reviewed baselines above are historical
+artifacts, not v5 results. `runner.py` and `model_comparison.py` take metadata from the
+engine's `PROMPT_VERSION`; private comparison pacing and budgets remain unchanged.
+No v5 live evaluation has been performed as part of this update.
+
+현재 엔진은 schema 2 구조를 유지한 Prompt v5입니다. 위 v3/v4 baseline·fixture는
+과거 기록으로 보존하며 v5 성능으로 재해석하지 않습니다. 두 평가 실행기는 실제 엔진의
+공통 버전을 기록합니다. 이번 갱신에서 v5 Live 호출은 하지 않았습니다.

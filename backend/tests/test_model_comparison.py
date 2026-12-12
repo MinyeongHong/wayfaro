@@ -10,7 +10,7 @@ import pytest
 from pydantic import SecretStr
 
 from app.config import settings
-from app.services.matching.pipeline import MATCHING_PROMPT
+from app.services.matching.pipeline import MATCHING_PROMPT, PROMPT_VERSION
 from evaluations import model_comparison as comparison
 from evaluations.schemas import document_text
 
@@ -115,6 +115,10 @@ def test_15_cases_original_engine_shared_budget_private_output(monkeypatch, tmp_
     assert len(files) == 1 and files[0].stat().st_mode & 0o777 == 0o600
     report = json.loads(files[0].read_text())
     assert report['model'] == model
+    assert report['prompt_version'] == PROMPT_VERSION == '5'
+    assert report['configuration']['prompt_version'] == PROMPT_VERSION
+    assert report['synthetic']['configuration']['prompt_version'] == PROMPT_VERSION
+    assert report['synthetic']['prompt_versions'] == [PROMPT_VERSION]
     assert len(report['synthetic']['cases']) == 12 and len(report['private']['cases']) == 3
     assert report['operations']['http_calls'] == 15 and report['operations']['retries'] == 0
     assert report['operations']['latency_seconds'] == 30

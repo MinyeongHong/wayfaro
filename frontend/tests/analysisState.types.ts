@@ -40,13 +40,19 @@ analysisFlow.submissionUnknown();
 analysisFlow.success(context, { ...view, status: 'completed', result: null });
 void [queuedStep, unknownReason];
 
-// v4 업무는 JD 근거만 가지며 판정이나 중요도를 붙일 수 없습니다.
+// v4/v5 업무는 JD 근거만 가지며 판정이나 중요도를 붙일 수 없습니다.
 import type { Responsibility, CurrentMatchResult } from '../src/features/analysis/models/analysisTypes';
 const duty: Responsibility = { id: 'd1', text: 'Support users', jd_evidence: [] };
 // @ts-expect-error 업무에 MATCHED/UNVERIFIED를 부여하지 않습니다.
 const matchedDuty: Responsibility = { ...duty, status: 'MATCHED' };
 // @ts-expect-error 업무에 중요도를 부여하지 않습니다.
 const preferredDuty: Responsibility = { ...duty, importance: 'PREFERRED' };
-// @ts-expect-error 신규 결과는 prompt 4와 schema 2를 사용합니다.
+// @ts-expect-error 현재 결과는 prompt 4/5와 schema 2를 사용합니다.
 const oldSchema: CurrentMatchResult['schema_version'] = '1';
 void [duty, matchedDuty, preferredDuty, oldSchema];
+
+const currentPrompt: CurrentMatchResult['prompt_version'] = '5';
+const compatiblePrompt: CurrentMatchResult['prompt_version'] = '4';
+// @ts-expect-error 지원하지 않는 미래 prompt version을 허용하지 않습니다.
+const futurePrompt: CurrentMatchResult['prompt_version'] = '6';
+void [currentPrompt, compatiblePrompt, futurePrompt];

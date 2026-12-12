@@ -88,7 +88,7 @@ def test_multilingual_pipeline_resolves_only_original_units(cv, jd):
                 "cv_evidence_ids": [unit["id"] for unit in document["cv_units"]]}]}}
 
     result = run_match(cv, jd, SelectionLLM())
-    assert result.prompt_version == "4" and result.schema_version == "2"
+    assert result.prompt_version == "5" and result.schema_version == "2"
     assert result.assessments[0].status == "MATCHED"
     for span in result.assessments[0].cv_evidence:
         assert cv[span.start:span.end] == span.quote

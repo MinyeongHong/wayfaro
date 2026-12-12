@@ -39,7 +39,7 @@ export interface LegacyMatchResult extends ResultFields {
   assessments: LegacyAssessment[]; cv_suggestions: LegacySuggestion[];
 }
 export interface CurrentMatchResult extends ResultFields {
-  schema_version: '2'; prompt_version: '4'; provider: 'gemini'; responsibilities: Responsibility[];
+  schema_version: '2'; prompt_version: '4' | '5'; provider: 'gemini'; responsibilities: Responsibility[];
 }
 export type MatchResult = LegacyMatchResult | CurrentMatchResult;
 export type AnalysisStatus = 'pending' | 'processing' | 'completed' | 'failed';

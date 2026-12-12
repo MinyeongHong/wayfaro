@@ -1,4 +1,4 @@
-"""Prompt v4 model comparison: 12 synthetic cases + 3 explicitly opted-in private pairs."""
+"""Production-prompt model comparison: 12 synthetic cases + 3 explicitly opted-in private pairs."""
 import argparse
 import copy
 from datetime import datetime, timezone
@@ -15,6 +15,7 @@ from sqlalchemy.orm import sessionmaker
 from app.config import settings
 from app.services.llm_budget import PostgresCallBudget
 from app.services.matching.llm import GeminiMatchLLM
+from app.services.matching.pipeline import PROMPT_VERSION
 from .reporting import make_report
 from .runner import CallCounter, CountingClient, run_case, validate_live_database
 from .schemas import Case, Document, FIXTURES, load_dataset
@@ -89,7 +90,7 @@ def private_dataset(root):
 
 
 def comparison_report(synthetic, private, records, model):
-    config = {'architecture': 'A', 'prompt_version': '4', 'pipeline': 'single',
+    config = {'architecture': 'A', 'prompt_version': PROMPT_VERSION, 'pipeline': 'single',
               'max_attempts': 1, 'repeats': 1, 'max_http_calls': 15,
               'minimum_http_interval_seconds': MIN_HTTP_INTERVAL_SECONDS,
               'latency_policy': 'Start-to-start pacing; latency_seconds excludes pacing wait.',
@@ -114,7 +115,7 @@ def comparison_report(synthetic, private, records, model):
                 'responsibility_evidence': {key: record['evaluation']['responsibility_counts'][key]
                                             for key in ('range_valid', 'range_total')},
                 'manual_review': ['NO_PRIVATE_GOLD_ANNOTATION', 'CHECK_CLASSIFICATION_AND_SEMANTIC_RELEVANCE']}
-    return {'report_version': 'model-comparison-1', 'model': model, 'prompt_version': '4',
+    return {'report_version': 'model-comparison-1', 'model': model, 'prompt_version': PROMPT_VERSION,
             'configuration': config, 'operations': all_metrics, 'synthetic': public_part,
             'private': {'cases': private_records, 'metrics': private_metrics},
             'limits': ['Accuracy is scored on the 12 synthetic cases only, not the 3 private cases.',
@@ -148,7 +149,7 @@ def main(argv=None):
     engine = None
     try:
         synthetic = synthetic_dataset()
-        print('Architecture A / Prompt v4; model=' + args.model)
+        print(f'Architecture A / Prompt v{PROMPT_VERSION}; model=' + args.model)
         print('Synthetic cases: ' + ', '.join(CASE_IDS))
         print('Private pairs: 3; maximum HTTP attempts: 15; retries: 0; minimum start interval: 13s.', flush=True)
         if not args.live:
