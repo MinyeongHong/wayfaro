@@ -899,3 +899,37 @@ test('schema 2 preserves v4/v5/v6 reads and accepts v7 with the same strict evid
   data.result.assessments[0].rationale = 'Unallowed field';
   await assert.rejects(analysisRepository.fetchAnalysis(aid, signal), e => e.kind === 'invalid');
 });
+
+test('Claude policy is shown and its explicit consent version is submitted without Gemini fallback', async t => {
+  const claudePolicy = { ...policy, provider: 'Claude', policy_version: 'cv-match-claude-1',
+    notice: 'Your CV and job description are sent to the Claude API for comparison.',
+    provider_retention_notice: 'Claude API retention depends on account terms.',
+    provider_policy_url: 'https://privacy.claude.com/' };
+  const h = harness({ getPolicy: async () => claudePolicy });
+  await h.ready();
+  const markup = render(React.createElement(AnalysisPage, { controller: h.controller }));
+  assert(markup.includes('Claude')); assert(markup.includes('https://privacy.claude.com/'));
+  h.controller.pause();
+  let submitted;
+  mockFetch(t, (_url, options) => { submitted = JSON.parse(options.body); return json(accepted, 202); });
+  await analysisRepository.addAnalysis({ cv_text: CV, jd_text: JD, consent: true, policy_version: claudePolicy.policy_version }, new AbortController().signal);
+  assert.equal(submitted.policy_version, 'cv-match-claude-1'); assert.equal(submitted.consent, true);
+});
+
+test('Claude schema v2 keeps exact evidence checks and legacy provider restrictions', async t => {
+  let data;
+  mockFetch(t, () => json(data));
+  const signal = new AbortController().signal;
+  for (const version of ['4', '5', '6', '7']) {
+    data = { ...view('completed'), result: { ...resultV4(), provider: 'claude', model: 'claude-haiku-5-5', prompt_version: version } };
+    const parsed = await analysisRepository.fetchAnalysis(aid, signal);
+    assert(resultEvidenceMatches({ cv: CV, jd: JD }, parsed.result));
+    data.result.assessments[0].cv_evidence[0].quote = 'Invented experience';
+    const invalidEvidence = await analysisRepository.fetchAnalysis(aid, signal);
+    assert.equal(resultEvidenceMatches({ cv: CV, jd: JD }, invalidEvidence.result), false);
+  }
+  for (const version of ['1', '2', '3']) {
+    data = { ...view('completed'), result: { ...result(), provider: 'claude', prompt_version: version } };
+    await assert.rejects(analysisRepository.fetchAnalysis(aid, signal), e => e.kind === 'invalid');
+  }
+});

@@ -10,7 +10,7 @@ CV와 Job Description(JD)을 텍스트로 붙여넣고, 현재 외부 AI 전송 
 
 ## 범위와 결과의 의미
 
-단일 Gemini 호출에서 CV 관련성과 독립적으로 JD의 경력 요구사항을 추출하고, 각 요건을
+선택한 LLM 공급자의 단일 호출에서 CV 관련성과 독립적으로 JD의 경력 요구사항을 추출하고, 각 요건을
 판정한 뒤 충족 근거 또는 관련 경험의 근거를 선택합니다.
 
 결과는 `MATCHED`와 `UNVERIFIED`로 구분합니다. UNVERIFIED는 CV만으로 충족을 확인할 수
@@ -69,7 +69,12 @@ Compose는 프로젝트 루트 환경 설정을 읽어 서버 설정을 전달�
 일관되게 맞춰야 합니다.
 
 - `DATABASE_URL`: 호환되는 PostgreSQL DB 주소.
-- `GEMINI_API_KEY`, `GEMINI_MODEL`: 서버 전용 키와 모델. `VITE_*`에 넣지 않습니다.
+- `LLM_PROVIDER`: `claude`(기본값) 또는 `gemini`. API와 Worker를 동일하게 설정합니다.
+- `GEMINI_API_KEY`, `GEMINI_MODEL`: Gemini 서버 전용 키와 모델.
+- `CLAUDE_API_KEY`, `CLAUDE_MODEL`: Claude 서버 전용 키와 모델. 모델 ID는 `claude-haiku-5-5`입니다.
+  키를 `VITE_*`에 넣지 않습니다. 설정이 없으면 실패하며 다른 공급자로 자동 전환하지 않습니다.
+  Claude는 thinking을 명시적으로 비활성화하고 native structured JSON을 사용합니다.
+  지원하지 않는 제약은 전송용 스키마에서만 제외하며 로컬 Pydantic·근거 제한은 유지합니다.
 - `CV_MATCH_RETENTION_HOURS`: 임시 문서·결과 보관 시간. 기본 24시간, 범위 1–168시간.
 - `CV_MATCH_COOKIE_SECURE`: 기본 true. 로컬 HTTP 테스트에서만 false를 사용합니다.
 - `CV_MATCH_ALLOWED_ORIGINS`: 신뢰할 프론트엔드 Origin의 정확한 문자열을 담은 JSON 배열.
@@ -102,7 +107,10 @@ DELETE에는 `X-CSRF-Token`이 필요하고 GET에는 필요하지 않습니다.
 
 ## 개인정보 보호와 Worker 동작
 
-문서를 Google Gemini API에 전송하기 전에 동의가 필요합니다. Wayfaro에서 삭제해도 이미
+선택한 Gemini 또는 Claude API에 문서를 전송하기 전에 해당 공급자에 대한 동의가 필요합니다.
+정책 API가 현재 공급자를 안내합니다. 공급자 변경 후에는 새 동의가 필요하며, 이전 공급자
+정책으로 대기 중인 작업은 전송 전에 `CONSENT_RENEWAL_REQUIRED`로 실패합니다.
+공급자 변경과 무관하게 기존 결과 조회·삭제는 가능합니다. Wayfaro에서 삭제해도 이미
 공급자에게 전송된 내용을 회수할 수는 없습니다. 정책 API가 제공하는 공급자 정책 URL을
 확인하세요. 일반 테스트에는 실제 공급자 호출이 필요하지 않습니다.
 
@@ -117,7 +125,7 @@ PostgreSQL Worker는 `cv_compare`를 처리하며 `SKIP LOCKED`로 작업을 분
 최대 1시간까지 적용합니다. `Retry-After`는 최대 24시간까지 대기를 늘릴 수 있습니다.
 지원하지 않는 작업 유형은 최종 실패합니다. Redis, Celery, 과거 작업 handler는 없습니다.
 
-Gemini 진단에는 안전한 코드, 숫자 HTTP 상태와 확인 가능한 `extraction`/`comparison` 검증
+LLM 진단에는 안전한 코드, 숫자 HTTP 상태와 확인 가능한 `extraction`/`comparison` 검증
 단계만 포함합니다. 단일 외부 호출 실패를 특정 하위 단계의 실패로 잘못 표시하지 않습니다.
 ReadTimeout은 HTTP 오류와 구분합니다. 공급자 원본 응답, 인증 헤더, 문서와 키는 진단에
 포함하지 않습니다. HTTP 400만으로 특정 스키마 호환성 문제를 단정하지 않습니다.
@@ -180,7 +188,7 @@ npm run build
 
 ### 단일 호출 Evidence ID 분석 — prompt version 7
 
-Python이 요청 안에서 사용하는 `cv_…`, `jd_…` Evidence Unit을 생성합니다. Gemini는 요건을
+Python이 요청 안에서 사용하는 `cv_…`, `jd_…` Evidence Unit을 생성합니다. 선택한 공급자는 요건을
 추출하고 ID를 선택하며 원문 quote나 character offset을 생성하지 않습니다. Python은 ID를
 정확한 원문 범위로 변환하고 기존 근거 검증을 통과한 결과만 제공합니다.
 
@@ -223,3 +231,16 @@ Prompt v3는 보존된 과거 baseline이며 현재 엔진은 v7입니다. Priva
 MATCHED 자체는 향후 CV Tailoring에 새 경험을 추가할 사실 근거가 아닙니다. 원본 또는 사용자 확인 경험과 사용자 검토가 필요합니다.
 
 v7는 v5의 추출 정책만 변경하며 구체적인 업무 역량·경험 맥락을 보존하고 주관적 주장을 제외합니다. [v6 기대값 검토](backend/evaluations/PROMPT_V6_REVIEW.md)는 과거 기록이며 v7 gold annotation이 아닙니다. 실제 v7 의미적 개선은 아직 검증하지 않았습니다.
+
+
+## 활성 공급자 체크포인트
+
+Claude Haiku 5.5(`claude-haiku-5-5`)를 기본 활성 공급자로 사용합니다. Gemini는
+`LLM_PROVIDER=gemini`를 명시하면 계속 사용할 수 있으며 자동 fallback은 없습니다.
+Prompt v7, schema v2, architecture A 및 단일 호출 엔진은 유지합니다.
+사용자가 Claude smoke test 성공을 확인했습니다. 로컬 private 보고서에서도 v7/schema v2
+평가 4건의 완료를 확인했으며, 각 사례는 HTTP 1회·재시도 0회였습니다.
+원문·근거·보고서는 Git에서 제외하며 공개하지 않습니다. 이는 해당 입력에서의 실행 확인이며,
+의미 정확성 개선이나 검증된 공개 Claude baseline을 뜻하지 않습니다.
+이번 정리에서는 추가 Live 호출을 하지 않았습니다. API와 Worker의 공급자를 동일하게
+설정해야 하며, 공급자 변경 후에는 해당 공급자에 대한 새 동의가 필요합니다.

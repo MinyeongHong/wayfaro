@@ -22,6 +22,9 @@ services:
   api:
     build: ./backend
     environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-claude}
+      CLAUDE_API_KEY: ${CLAUDE_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-haiku-5-5}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
       REQUEST_LIMIT_SECRET: ${REQUEST_LIMIT_SECRET:-}
@@ -49,6 +52,9 @@ services:
     build: ./backend
     command: ["python", "-m", "app.workers.runner"]
     environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-claude}
+      CLAUDE_API_KEY: ${CLAUDE_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-haiku-5-5}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
       REQUEST_LIMIT_SECRET: ${REQUEST_LIMIT_SECRET:-}

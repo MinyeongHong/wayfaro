@@ -36,6 +36,8 @@ def private_client(sessions, monkeypatch):
     from app.api.dependencies import get_db
     from app.config import settings
     from app.main import app
+    # Existing integration fixtures explicitly consent to Gemini.
+    monkeypatch.setattr(settings, "llm_provider", "gemini")
     monkeypatch.setattr(settings, "gemini_api_key", SecretStr("mock-key"))
     monkeypatch.setattr(settings, "gemini_model", "mock-model")
     monkeypatch.setattr(settings, "cv_match_cookie_secure", False)

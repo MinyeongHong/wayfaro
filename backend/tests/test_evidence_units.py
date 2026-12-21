@@ -75,6 +75,7 @@ def test_multilingual_pipeline_resolves_only_original_units(cv, jd):
     calls = []
 
     class SelectionLLM:
+        provider = "gemini"
         model = "mock-model"
 
         def generate(self, schema, instruction, document):

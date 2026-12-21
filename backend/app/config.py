@@ -4,6 +4,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://jobmatcher:jobmatcher@localhost:5432/jobmatcher"
+    llm_provider: str = "claude"
+    claude_api_key: SecretStr | None = None
+    claude_model: str = "claude-haiku-5-5"
     gemini_api_key: SecretStr | None = None
     gemini_model: str = ""
     cv_match_retention_hours: int = Field(24, ge=1, le=168)

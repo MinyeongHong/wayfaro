@@ -32,14 +32,14 @@ interface ResultFields {
   requirements: Requirement[]; assessments: Assessment[];
   excluded_eligibility_evidence: Evidence[];
   matched_count: number; unverified_count: number; score: null; work_eligibility: 'NOT_ASSESSED';
-  limitations: string[]; provider: 'openai' | 'gemini'; model: string;
+  limitations: string[]; provider: 'openai' | 'gemini' | 'claude'; model: string;
 }
 export interface LegacyMatchResult extends ResultFields {
-  schema_version: '1'; prompt_version: '1' | '2' | '3';
+  provider: 'openai' | 'gemini'; schema_version: '1'; prompt_version: '1' | '2' | '3';
   assessments: LegacyAssessment[]; cv_suggestions: LegacySuggestion[];
 }
 export interface CurrentMatchResult extends ResultFields {
-  schema_version: '2'; prompt_version: '4' | '5' | '6' | '7'; provider: 'gemini'; responsibilities: Responsibility[];
+  schema_version: '2'; prompt_version: '4' | '5' | '6' | '7'; provider: 'gemini' | 'claude'; responsibilities: Responsibility[];
 }
 export type MatchResult = LegacyMatchResult | CurrentMatchResult;
 export type AnalysisStatus = 'pending' | 'processing' | 'completed' | 'failed';

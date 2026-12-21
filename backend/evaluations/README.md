@@ -168,7 +168,7 @@ The runner does not create, migrate, or reset databases. It writes only non-cont
 To evaluate the entire dataset without retries, with a maximum of 23 HTTP calls:
 
 ```bash
-RUN_GEMINI_EVALUATION=1 PYTHONPATH=. ../.venv/bin/python - <<'PY'
+LLM_PROVIDER=gemini RUN_GEMINI_EVALUATION=1 PYTHONPATH=. ../.venv/bin/python - <<'PY'
 import os
 import sys
 from dotenv import load_dotenv
@@ -182,7 +182,7 @@ os.execv(sys.executable, [
 PY
 ```
 
-Both `--live` and `RUN_GEMINI_EVALUATION=1` are required.
+This example explicitly selects Gemini. Both `--live` and `RUN_GEMINI_EVALUATION=1` are required.
 
 The previous `--pipeline single` option has been removed.
 
@@ -581,7 +581,7 @@ Runner는 DB 생성, migration, reset을 수행하지 않습니다. 평가 DB에
 전체 Dataset을 재시도 없이 최대 23회 호출로 평가하려면 다음 명령을 실행합니다.
 
 ```bash
-RUN_GEMINI_EVALUATION=1 PYTHONPATH=. ../.venv/bin/python - <<'PY'
+LLM_PROVIDER=gemini RUN_GEMINI_EVALUATION=1 PYTHONPATH=. ../.venv/bin/python - <<'PY'
 import os
 import sys
 from dotenv import load_dotenv
@@ -595,7 +595,7 @@ os.execv(sys.executable, [
 PY
 ```
 
-`--live`와 `RUN_GEMINI_EVALUATION=1`이 모두 필요합니다.
+이 예시는 Gemini를 명시적으로 선택합니다. `--live`와 `RUN_GEMINI_EVALUATION=1`이 모두 필요합니다.
 
 기존 `--pipeline single` 옵션은 제거됐습니다.
 
@@ -746,7 +746,7 @@ Live is NOT automatic. After explicit approval, keep the same model and isolated
 
 ```bash
 # Focused: at most 10 HTTP calls, no retries.
-RUN_GEMINI_EVALUATION=1 PYTHONPATH=. ../.venv/bin/python - <<'PY'
+LLM_PROVIDER=gemini RUN_GEMINI_EVALUATION=1 PYTHONPATH=. ../.venv/bin/python - <<'PY'
 import os
 import sys
 from dotenv import load_dotenv
@@ -924,3 +924,71 @@ no validated public v7 baseline or improvement in semantic accuracy has been est
 [v6 기대값 검토](PROMPT_V6_REVIEW.md)는 과거 기록입니다. Private v7 Live 평가는 수행했으며
 해당 데이터와 보고서는 비공개로 유지합니다. 검증된 공개 v7 baseline이나 의미적 정확성 개선은
 아직 확립되지 않았습니다.
+
+
+## Provider selection / 공급자 선택
+
+Claude Haiku 5.5 is the active default (`LLM_PROVIDER=claude`). Configure it with
+`LLM_PROVIDER=claude`, `CLAUDE_MODEL=claude-haiku-5-5` and a server-only
+`CLAUDE_API_KEY`. Both evaluation entry points reuse the production adapter,
+Prompt v7, `run_match()`, deterministic validation and the shared PostgreSQL
+call budget. No fallback or adapter retries are introduced. Claude reports
+numeric input/output/cache token usage; Gemini metadata remains unchanged.
+Model comparison `--model` overrides only that evaluation adapter; when omitted,
+the selected provider's model environment variable is used.
+
+Offline validation performs no HTTP calls:
+
+```bash
+cd backend
+PYTHONPATH=. ../.venv/bin/python -m evaluations.runner --dataset full
+```
+
+An additional explicitly authorized Claude synthetic evaluation can use the existing
+isolated, migrated `wayfaro_eval_*` database (never the development database):
+
+```bash
+LLM_PROVIDER=claude CLAUDE_MODEL=claude-haiku-5-5 RUN_CLAUDE_EVALUATION=1 \
+  PYTHONPATH=. ../.venv/bin/python -m evaluations.runner --live --dataset full \
+  --case-id E01 --max-cases 1 --max-attempts 1 --max-http-calls 1
+```
+
+Supply `CLAUDE_API_KEY` and `EVALUATION_DATABASE_URL` through the server environment;
+do not print them. `RUN_LLM_EVALUATION=1` is an alternative explicit opt-in for the
+selected provider. The existing `RUN_GEMINI_EVALUATION=1` authorizes Gemini only,
+not Claude. Private comparison still requires `--allow-private-upload`, preserves
+13-second pacing and writes only into Git-ignored private reports. Historical
+baselines and fixtures are unchanged. Additional live calls still require explicit approval.
+
+기본 공급자는 Claude Haiku 5.5입니다. 위 환경변수로 설정하며, 평가도 운영과
+같은 단일 호출 엔진·근거 검증·PostgreSQL 예산을 사용합니다. Gemini 전용 opt-in으로는
+Claude 호출을 허용하지 않습니다. Claude 전용 또는 현재 공급자에 대한 공통 opt-in이
+별도로 필요합니다. 키·평가 DB URL을 출력하지 않으며 개발 DB를 사용하지 않습니다.
+기존 baseline은 그대로 보존하며, mock 검증으로 실제 Claude의 의미 판단 정확성이나
+계정별 모델 접근 가능성을 보장하지 않습니다.
+
+
+## Active provider checkpoint
+
+Claude Haiku 5.5 (`claude-haiku-5-5`) is now the active default. Gemini remains
+available through explicit `LLM_PROVIDER=gemini` selection, without automatic fallback.
+Prompt v7, schema v2, architecture A and the single-call engine are unchanged.
+The user confirmed a successful Claude smoke test. Local private reports also record
+four completed evaluations: one HTTP call per case, no retries, with Prompt v7 and
+schema v2. Private inputs, evidence and reports remain Git-ignored and are not published.
+These checks confirm execution on the tested inputs, not semantic accuracy gains or
+a validated public Claude baseline. No additional live calls were made for this checkpoint.
+API and worker must use the same provider; a provider change requires fresh consent.
+
+
+## 활성 공급자 체크포인트
+
+Claude Haiku 5.5(`claude-haiku-5-5`)를 기본 활성 공급자로 사용합니다. Gemini는
+`LLM_PROVIDER=gemini`를 명시하면 계속 사용할 수 있으며 자동 fallback은 없습니다.
+Prompt v7, schema v2, architecture A 및 단일 호출 엔진은 유지합니다.
+사용자가 Claude smoke test 성공을 확인했습니다. 로컬 private 보고서에서도 v7/schema v2
+평가 4건의 완료를 확인했으며, 각 사례는 HTTP 1회·재시도 0회였습니다.
+원문·근거·보고서는 Git에서 제외하며 공개하지 않습니다. 이는 해당 입력에서의 실행 확인이며,
+의미 정확성 개선이나 검증된 공개 Claude baseline을 뜻하지 않습니다.
+이번 정리에서는 추가 Live 호출을 하지 않았습니다. API와 Worker의 공급자를 동일하게
+설정해야 하며, 공급자 변경 후에는 해당 공급자에 대한 새 동의가 필요합니다.

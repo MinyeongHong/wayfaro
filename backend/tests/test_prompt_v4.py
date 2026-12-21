@@ -73,6 +73,7 @@ def payload(case, dataset):
 
 
 class MockSelection:
+    provider = "gemini"
     model = "mock-model"
 
     def __init__(self, value):

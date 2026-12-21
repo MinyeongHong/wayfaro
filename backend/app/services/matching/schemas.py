@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 POLICY_VERSION = "cv-match-gemini-1"
+CLAUDE_POLICY_VERSION = "cv-match-claude-1"
 
 
 class StrictModel(BaseModel):
@@ -15,7 +16,7 @@ class AnalysisCreate(StrictModel):
     cv_text: str = Field(min_length=30, max_length=40000, repr=False)
     jd_text: str = Field(min_length=30, max_length=40000, repr=False)
     consent: Literal[True]
-    policy_version: Literal["cv-match-gemini-1"]
+    policy_version: Literal["cv-match-gemini-1", "cv-match-claude-1"]
 
     @field_validator("consent", mode="before")
     @classmethod
@@ -140,7 +141,7 @@ class MatchResult(StrictModel):
     score: None
     work_eligibility: Literal["NOT_ASSESSED"]
     limitations: list[str]
-    provider: Literal["gemini"]
+    provider: Literal["gemini", "claude"]
     model: str
 
 

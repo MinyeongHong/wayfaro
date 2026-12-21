@@ -56,13 +56,15 @@ def test_offline_and_opt_in_never_read_real_documents_or_use_external_io(monkeyp
     assert 'PRIVATE_SYNTHETIC_TEXT' not in capsys.readouterr().out
 
 
-@pytest.mark.parametrize('model', comparison.MODELS)
+@pytest.mark.parametrize('model', comparison.MODELS + ('claude-haiku-5-5',))
 def test_15_cases_original_engine_shared_budget_private_output(monkeypatch, tmp_path, capsys, model):
     write_inputs(tmp_path)
     monkeypatch.setattr(comparison, 'PRIVATE_ROOT', tmp_path)
-    monkeypatch.setenv('RUN_GEMINI_EVALUATION', '1')
+    provider = 'claude' if model.startswith('claude-') else 'gemini'
+    monkeypatch.setattr(settings, 'llm_provider', provider)
+    monkeypatch.setenv('RUN_' + provider.upper() + '_EVALUATION', '1')
     monkeypatch.setenv('EVALUATION_DATABASE_URL', 'postgresql+psycopg://test:PRIVATE_DB@localhost/wayfaro_eval_mock')
-    monkeypatch.setattr(settings, 'gemini_api_key', SecretStr('PRIVATE_KEY'))
+    monkeypatch.setattr(settings, provider + '_api_key', SecretStr('PRIVATE_KEY'))
     requests, reservations = [], []
     clock = FakeClock()
     original_pacer = comparison.SpacedClient
@@ -91,13 +93,21 @@ def test_15_cases_original_engine_shared_budget_private_output(monkeypatch, tmp_
         requests.append(request)
         clock.sleep(2)  # Simulated provider latency, distinct from pacing.
         assert len(requests) == len(reservations)
-        assert model + ':generateContent' in str(request.url)
         body = json.loads(request.content)
-        assert body['systemInstruction']['parts'][0]['text'] == MATCHING_PROMPT
+        if provider == 'claude':
+            assert request.url == 'https://api.anthropic.com/v1/messages'
+            assert body['system'] == MATCHING_PROMPT and body['model'] == model
+            assert body['thinking'] == {'type': 'disabled'}
+        else:
+            assert model + ':generateContent' in str(request.url)
+            assert body['systemInstruction']['parts'][0]['text'] == MATCHING_PROMPT
         # Empty extraction is sufficient here to exercise unchanged real A execution;
         # mock output is not evidence of semantic quality.
         generated = {'extraction': {'requirements': [], 'responsibilities': [],
                      'excluded_eligibility_evidence_ids': []}, 'comparison': {'assessments': []}}
+        if provider == 'claude':
+            return httpx.Response(200, json={'stop_reason': 'end_turn', 'content': [
+                {'type': 'text', 'text': json.dumps(generated)}], 'usage': {'input_tokens': 10, 'output_tokens': 5}})
         return httpx.Response(200, json={'candidates': [{'finishReason': 'STOP', 'content': {'parts': [
             {'text': json.dumps(generated)}]}}], 'usageMetadata': {'promptTokenCount': 10, 'candidatesTokenCount': 5}})
 
@@ -107,14 +117,14 @@ def test_15_cases_original_engine_shared_budget_private_output(monkeypatch, tmp_
     monkeypatch.setattr(comparison, 'PostgresCallBudget', Budget)
     original_client = httpx.Client
     monkeypatch.setattr(comparison.httpx, 'Client', lambda **kwargs: original_client(transport=httpx.MockTransport(handler), **kwargs))
-    original_model = settings.gemini_model
+    original_model = getattr(settings, provider + '_model')
     assert comparison.main(['--model', model, '--live', '--allow-private-upload']) == 0
-    assert settings.gemini_model == original_model
+    assert getattr(settings, provider + '_model') == original_model
     assert len(requests) == len(reservations) == 15
     files = list((tmp_path / 'reports').glob('*.json'))
     assert len(files) == 1 and files[0].stat().st_mode & 0o777 == 0o600
     report = json.loads(files[0].read_text())
-    assert report['model'] == model
+    assert report['model'] == model and report['provider'] == provider
     assert report['prompt_version'] == PROMPT_VERSION == '7'
     assert report['configuration']['prompt_version'] == PROMPT_VERSION
     assert report['synthetic']['configuration']['prompt_version'] == PROMPT_VERSION
@@ -138,6 +148,7 @@ def test_15_cases_original_engine_shared_budget_private_output(monkeypatch, tmp_
 
 
 def test_missing_private_input_fails_before_network(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(settings, 'llm_provider', 'gemini')
     monkeypatch.setattr(comparison, 'PRIVATE_ROOT', tmp_path)
     monkeypatch.setenv('RUN_GEMINI_EVALUATION', '1')
     monkeypatch.setattr(comparison, 'create_engine', lambda *args, **kwargs: pytest.fail('DB used'))

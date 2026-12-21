@@ -54,6 +54,7 @@ def comparison_data():
 
 
 class MockLLM:
+    provider = "gemini"
     model = "mock-model"
 
     def __init__(self, extraction=None, comparison=None):
@@ -160,6 +161,7 @@ def test_output_schema_is_strict_and_has_no_gap_classification():
 
 @pytest.fixture
 def configured(monkeypatch):
+    monkeypatch.setattr(settings, "llm_provider", "gemini")
     monkeypatch.setattr(settings, "gemini_api_key", SecretStr("mock-key"))
     monkeypatch.setattr(settings, "gemini_model", "mock-model")
 
@@ -224,7 +226,8 @@ def test_network_failure_is_sanitized(configured):
             GeminiMatchLLM(client, budget=StubCallBudget()).generate(Extraction, "instruction", {})
 
 
-def test_policy_and_validation_never_echo_input_or_log(caplog):
+def test_policy_and_validation_never_echo_input_or_log(caplog, monkeypatch):
+    monkeypatch.setattr(settings, "llm_provider", "gemini")
     with caplog.at_level(logging.INFO), TestClient(app) as client:
         policy = client.get("/api/v1/analyses/policy")
         assert policy.status_code == 200
@@ -335,7 +338,8 @@ def test_missing_gemini_key_does_not_fall_back_to_other_provider(configured, mon
             GeminiMatchLLM(client, budget=StubCallBudget()).generate(Extraction, "instruction", {})
 
 
-def test_policy_identifies_gemini_and_has_no_openai_storage_claim():
+def test_policy_identifies_gemini_and_has_no_openai_storage_claim(monkeypatch):
+    monkeypatch.setattr(settings, "llm_provider", "gemini")
     with TestClient(app) as client:
         policy = client.get("/api/v1/analyses/policy").json()
     assert policy["provider"] == "Gemini"

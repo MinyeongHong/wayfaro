@@ -103,6 +103,8 @@ class MatchError(Exception):
 
 
 class GeminiMatchLLM:
+    provider = "gemini"
+
     def __init__(self, client=None, *, budget=None, operation="cv_compare", before_request=None):
         self.client = client
         self.budget = budget if budget is not None else PostgresCallBudget()
