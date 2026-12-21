@@ -19,6 +19,7 @@ from evaluations.runner import (CallCounter, CountingClient, main, run_case,
 
 class AtomicLLM:
     """Select the given source IDs, with explicitly configured mock classification."""
+    provider = 'gemini'
     model = 'mock-model'
 
     def __init__(self, status='MATCHED', ids=None):
@@ -378,6 +379,7 @@ def test_json_report_preserves_versions_expected_actual_and_numeric_usage(tmp_pa
 
 
 def test_live_cli_mocked_end_to_end_limits_repeats_and_restores_logging(monkeypatch, capsys):
+    monkeypatch.setattr(settings, 'llm_provider', 'gemini')
     import logging
     from contextlib import contextmanager
     import evaluations.runner as runner
@@ -441,6 +443,7 @@ def test_live_flag_without_environment_is_insufficient_and_environment_without_f
 
 @pytest.mark.parametrize('failure', [None, 'http', 'timeout'])
 def test_single_pipeline_runs_all_23_cases_once_with_budget_and_progress(monkeypatch, capsys, failure):
+    monkeypatch.setattr(settings, 'llm_provider', 'gemini')
     from contextlib import contextmanager
     from app.services.matching.evidence_units import build_units
     import evaluations.runner as runner

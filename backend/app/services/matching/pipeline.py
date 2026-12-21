@@ -306,7 +306,7 @@ def run_match(cv_text, jd_text, llm, *, before_call=lambda: None):
         assessments=assessments, excluded_eligibility_evidence=excluded,
         matched_count=sum(item.status == "MATCHED" for item in assessments),
         unverified_count=sum(item.status == "UNVERIFIED" for item in assessments), score=None,
-        work_eligibility="NOT_ASSESSED", provider="gemini", model=llm.model, prompt_version=PROMPT_VERSION,
+        work_eligibility="NOT_ASSESSED", provider=llm.provider, model=llm.model, prompt_version=PROMPT_VERSION,
         limitations=["미언급은 실제 역량 부족을 뜻하지 않습니다. CV_GAP과 SKILL_GAP은 확정하지 않습니다.",
                      "정확한 인용 검증은 의미적 판단의 정확성을 보장하지 않습니다. 원문과 함께 확인하세요.",
                      "필수·우대 요구사항의 추출 누락이나 오분류가 있을 수 있습니다. 종합 점수는 제공하지 않습니다."])

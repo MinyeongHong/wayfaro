@@ -11,7 +11,7 @@ SQLAlchemy and PostgreSQL are the only application infrastructure.
 
 ## Scope and result semantics
 
-A single Gemini call extracts all JD career requirements independently of CV relevance,
+A single call to the selected LLM provider extracts all JD career requirements independently of CV relevance,
 then classifies each requirement and selects supporting or related CV evidence.
 Results distinguish `MATCHED` and `UNVERIFIED`: unverified means the CV does not
 establish the requirement, not that the person lacks the skill. Responsibilities are
@@ -72,7 +72,12 @@ See `.env.example`. Backend settings are loaded from environment variables and a
 values and forwards server settings. Configure API and worker consistently.
 
 - `DATABASE_URL`: compatible PostgreSQL database.
-- `GEMINI_API_KEY`, `GEMINI_MODEL`: server-only secrets/model; never `VITE_*`.
+- `LLM_PROVIDER`: `claude` (default) or `gemini`. Configure API and worker identically.
+- `GEMINI_API_KEY`, `GEMINI_MODEL`: Gemini server-only credentials/model.
+- `CLAUDE_API_KEY`, `CLAUDE_MODEL`: Claude server-only credentials/model; use `claude-haiku-5-5`.
+  Never place either key in `VITE_*`. Missing configuration fails closed; no provider fallback.
+  Claude uses native structured JSON with thinking explicitly disabled. Only its transmission
+  schema omits unsupported constraints; local Pydantic and evidence limits remain unchanged.
 - `CV_MATCH_RETENTION_HOURS`: temporary document/result retention, default 24, range 1–168.
 - `CV_MATCH_COOKIE_SECURE`: default true; use false only for local HTTP testing.
 - `CV_MATCH_ALLOWED_ORIGINS`: JSON array of exact trusted frontend origins.
@@ -105,7 +110,10 @@ never automatically resent. Users can resume GET polling or explicitly start ove
 
 ## Privacy and worker behavior
 
-Consent is required before sending documents to Google's Gemini API. Deletion from
+Consent is required before sending documents to the selected Gemini or Claude API.
+The policy endpoint names the active provider. Switching providers requires new consent;
+queued requests with the previous provider's policy fail with `CONSENT_RENEWAL_REQUIRED`
+before transmission. Existing results remain readable/deletable across provider changes. Deletion from
 Wayfaro cannot retract content already sent to the provider; review the policy URL
 returned by the policy endpoint. No real provider call is needed for ordinary tests.
 
@@ -122,7 +130,7 @@ attempt limit, with exponential backoff starting at five seconds, capped at one 
 `Retry-After` can extend this up to 24 hours. Unknown task types fail terminally.
 No Redis, Celery or legacy task handlers are present.
 
-Gemini diagnostics expose only safe codes, numeric HTTP status and the failing
+LLM diagnostics expose only safe codes, numeric HTTP status and the failing
 `extraction`/`comparison` validation stage when known. A single provider call failure
 does not falsely attribute a substage. ReadTimeout is distinct from HTTP errors. Provider
 response bodies, authentication headers, documents and keys are never diagnostic
@@ -191,7 +199,7 @@ See the [frontend reading guide (Korean)](frontend/README.md).
 ### Single-call Evidence ID analysis (prompt version 7)
 
 New analyses use Python-generated, request-local `cv_…` and `jd_…` evidence units.
-Gemini extracts requirements and selects IDs; it does not generate source quotations
+The selected provider extracts requirements and selects IDs; it does not generate source quotations
 or character offsets. Python resolves IDs to exact original slices and runs the
 existing evidence verifier before publishing any result. New results use
 `schema_version: "2"` / `prompt_version: "7"`; the existing responsibilities and
@@ -237,3 +245,16 @@ This baseline is not a guarantee of semantic accuracy or provider availability.
 MATCHED is an analysis judgment, not factual authorization to add experience to a future tailored CV. Original or explicitly confirmed experience and user review remain necessary.
 
 Prompt v7 is based on v5 with extraction-policy changes only: preserve concrete work capabilities and factual experience contexts, and exclude subjective claims. The [v6 expectation-policy review](backend/evaluations/PROMPT_V6_REVIEW.md) is historical and is not v7 gold annotation. No v7 live semantic improvement has been established.
+
+
+## Active provider checkpoint
+
+Claude Haiku 5.5 (`claude-haiku-5-5`) is now the active default. Gemini remains
+available through explicit `LLM_PROVIDER=gemini` selection, without automatic fallback.
+Prompt v7, schema v2, architecture A and the single-call engine are unchanged.
+The user confirmed a successful Claude smoke test. Local private reports also record
+four completed evaluations: one HTTP call per case, no retries, with Prompt v7 and
+schema v2. Private inputs, evidence and reports remain Git-ignored and are not published.
+These checks confirm execution on the tested inputs, not semantic accuracy gains or
+a validated public Claude baseline. No additional live calls were made for this checkpoint.
+API and worker must use the same provider; a provider change requires fresh consent.

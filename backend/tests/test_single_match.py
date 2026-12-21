@@ -31,6 +31,7 @@ def sources():
 
 
 class SelectionMock:
+    provider = 'gemini'
     model = 'mock-model'
 
     def __init__(self, extraction, comparison):

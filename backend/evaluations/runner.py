@@ -14,12 +14,19 @@ from sqlalchemy.orm import sessionmaker
 
 from app.config import settings
 from app.services.llm_budget import PostgresCallBudget
-from app.services.matching.llm import GeminiMatchLLM, MatchError
+from app.services.matching.llm import MatchError
+from app.services.matching.providers import create_match_llm, ensure_configured, provider_name
 from app.services.matching.pipeline import PROMPT_VERSION, run_match
 from app.workers.runner import retry_delay
 from .evaluator import evaluate
 from .reporting import actual_summary, console_summary, make_report, write_report
 from .schemas import FIXTURES, document_text, load_dataset
+
+
+def live_opt_in():
+    # A Gemini-specific opt-in never authorizes sending documents to Claude.
+    return (os.environ.get('RUN_LLM_EVALUATION') == '1'
+            or os.environ.get('RUN_' + provider_name().upper() + '_EVALUATION') == '1')
 
 
 class CallCounter:
@@ -37,8 +44,8 @@ class CallCounter:
 
 class CountingClient:
     """Count actual post attempts, including timeouts; adapter still reserves first."""
-    def __init__(self, client, counter):
-        self.client, self.counter = client, counter
+    def __init__(self, client, counter, provider="gemini"):
+        self.client, self.counter, self.provider = client, counter, provider
 
     def post(self, *args, **kwargs):
         self.counter.check()
@@ -54,9 +61,12 @@ class CountingClient:
             detail['http_status'] = response.status_code
             # Never retain raw provider output or headers; numeric usage metadata only.
             try:
-                metadata = response.json().get('usageMetadata', {})
-                usage = {key: metadata[key] for key in ('promptTokenCount', 'candidatesTokenCount',
-                         'totalTokenCount', 'thoughtsTokenCount', 'cachedContentTokenCount')
+                data = response.json()
+                metadata = data.get('usage', {}) if self.provider == 'claude' else data.get('usageMetadata', {})
+                keys = (('input_tokens', 'output_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens')
+                        if self.provider == 'claude' else ('promptTokenCount', 'candidatesTokenCount',
+                        'totalTokenCount', 'thoughtsTokenCount', 'cachedContentTokenCount'))
+                usage = {key: metadata[key] for key in keys
                          if type(metadata.get(key)) is int and metadata[key] >= 0}
                 if usage:
                     self.counter.usage.append(usage)
@@ -79,7 +89,7 @@ class CountingClient:
 
 
 SAFE_CODES = {
-    'LLM_NOT_CONFIGURED', 'LLM_INVALID_MODEL', 'LLM_REQUEST_TOO_LARGE', 'LLM_CALLS_DISABLED',
+    'LLM_INVALID_PROVIDER', 'LLM_NOT_CONFIGURED', 'LLM_INVALID_MODEL', 'LLM_REQUEST_TOO_LARGE', 'LLM_CALLS_DISABLED',
     'LLM_BUDGET_EXCEEDED', 'LLM_CONCURRENCY_LIMIT', 'LLM_BUDGET_UNAVAILABLE', 'LLM_INVALID_RESERVATION',
     'LLM_HTTP_ERROR', 'LLM_READ_TIMEOUT', 'LLM_TIMEOUT', 'LLM_NETWORK_ERROR', 'LLM_REFUSED',
     'LLM_INVALID_OUTPUT', 'LLM_INCOMPLETE', 'EVALUATION_CALL_LIMIT',
@@ -198,14 +208,14 @@ def main(argv=None):
         records = []
         model = None
         if args.live:
-            if os.environ.get('RUN_GEMINI_EVALUATION') != '1':
-                raise ValueError('Live calls require both --live and RUN_GEMINI_EVALUATION=1')
+            if not live_opt_in():
+                raise ValueError('Live calls require explicit opt-in for the selected provider')
             selected = select_cases(dataset, args.case_id, args.category, args.max_cases)
             upper = len(selected) * args.repeats * args.max_attempts
             config['estimated_max_http_calls'] = min(upper, args.max_http_calls)
             print(f'Maximum HTTP attempts: {min(upper, args.max_http_calls)} (uncapped plan: {upper}).', flush=True)
-            if not settings.gemini_api_key or not settings.gemini_model.strip():
-                raise ValueError('Gemini server configuration is required')
+            ensure_configured()
+            config['provider'] = provider_name()
             candidate = validate_live_database(os.environ.get('EVALUATION_DATABASE_URL'))
             # Explicit database only. No creation, migration, reset, stamping or development fallback.
             previous_logging = logging.root.manager.disable
@@ -222,7 +232,7 @@ def main(argv=None):
                     raise ValueError('Evaluation database must already have the call_limits migration')
                 counter = CallCounter(args.max_http_calls)
                 with httpx.Client(timeout=httpx.Timeout(120, connect=10), follow_redirects=False) as client:
-                    adapter = GeminiMatchLLM(CountingClient(client, counter),
+                    adapter = create_match_llm(CountingClient(client, counter, provider_name()),
                         budget=PostgresCallBudget(sessionmaker(engine)), operation='cv_compare')
                     model = adapter.model
                     total = len(selected) * args.repeats

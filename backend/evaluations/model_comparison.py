@@ -12,12 +12,11 @@ import httpx
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import sessionmaker
 
-from app.config import settings
 from app.services.llm_budget import PostgresCallBudget
-from app.services.matching.llm import GeminiMatchLLM
+from app.services.matching.providers import create_match_llm, ensure_configured, provider_name, provider_model
 from app.services.matching.pipeline import PROMPT_VERSION
 from .reporting import make_report
-from .runner import CallCounter, CountingClient, run_case, validate_live_database
+from .runner import CallCounter, CountingClient, live_opt_in, run_case, validate_live_database
 from .schemas import Case, Document, FIXTURES, load_dataset
 
 MODELS = ('gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen','gemini-3.8-flash')
@@ -90,7 +89,7 @@ def private_dataset(root):
 
 
 def comparison_report(synthetic, private, records, model):
-    config = {'architecture': 'A', 'prompt_version': PROMPT_VERSION, 'pipeline': 'single',
+    config = {'architecture': 'A', 'provider': provider_name(), 'prompt_version': PROMPT_VERSION, 'pipeline': 'single',
               'max_attempts': 1, 'repeats': 1, 'max_http_calls': 15,
               'minimum_http_interval_seconds': MIN_HTTP_INTERVAL_SECONDS,
               'latency_policy': 'Start-to-start pacing; latency_seconds excludes pacing wait.',
@@ -115,7 +114,7 @@ def comparison_report(synthetic, private, records, model):
                 'responsibility_evidence': {key: record['evaluation']['responsibility_counts'][key]
                                             for key in ('range_valid', 'range_total')},
                 'manual_review': ['NO_PRIVATE_GOLD_ANNOTATION', 'CHECK_CLASSIFICATION_AND_SEMANTIC_RELEVANCE']}
-    return {'report_version': 'model-comparison-1', 'model': model, 'prompt_version': PROMPT_VERSION,
+    return {'report_version': 'model-comparison-1', 'model': model, 'provider': provider_name(), 'prompt_version': PROMPT_VERSION,
             'configuration': config, 'operations': all_metrics, 'synthetic': public_part,
             'private': {'cases': private_records, 'metrics': private_metrics},
             'limits': ['Accuracy is scored on the 12 synthetic cases only, not the 3 private cases.',
@@ -140,7 +139,7 @@ def save_private_report(report, root):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--model', choices=MODELS, required=True)
+    parser.add_argument('--model', help='Defaults to the selected provider model environment variable')
     parser.add_argument('--live', action='store_true')
     parser.add_argument('--allow-private-upload', action='store_true')
     args = parser.parse_args(argv)
@@ -148,6 +147,7 @@ def main(argv=None):
     previous_logging = logging.root.manager.disable
     engine = None
     try:
+        args.model = args.model or provider_model()
         synthetic = synthetic_dataset()
         print(f'Architecture A / Prompt v{PROMPT_VERSION}; model=' + args.model)
         print('Synthetic cases: ' + ', '.join(CASE_IDS))
@@ -159,13 +159,12 @@ def main(argv=None):
             print('Missing private files: ' + (', '.join(missing) if missing else 'none'))
             return 0
         stage = 'explicit_opt_in'
-        if os.environ.get('RUN_GEMINI_EVALUATION') != '1' or not args.allow_private_upload:
+        if not live_opt_in() or not args.allow_private_upload:
             raise ValueError('Explicit private upload consent required')
         stage = 'private_inputs'
         private = private_dataset(PRIVATE_ROOT)
         stage = 'server_configuration'
-        if not settings.gemini_api_key or not settings.gemini_api_key.get_secret_value().strip():
-            raise ValueError('Gemini server key required')
+        ensure_configured(args.model)
         stage = 'isolated_database'
         candidate = validate_live_database(os.environ.get('EVALUATION_DATABASE_URL'))
         logging.disable(logging.CRITICAL)
@@ -180,10 +179,9 @@ def main(argv=None):
         stage = 'execution'
         records, counter = [], CallCounter(15)
         with httpx.Client(timeout=httpx.Timeout(120, connect=10), follow_redirects=False) as client:
-            paced = SpacedClient(CountingClient(client, counter))
-            adapter = GeminiMatchLLM(paced,
+            paced = SpacedClient(CountingClient(client, counter, provider_name()))
+            adapter = create_match_llm(paced, model=args.model,
                                     budget=PostgresCallBudget(sessionmaker(engine)), operation='cv_compare')
-            adapter.model = args.model  # This evaluation instance only; never change server settings/.env.
             for dataset in (synthetic, private):
                 for case in dataset.cases:
                     counter.phase = 'matching'

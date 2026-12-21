@@ -15,7 +15,7 @@ login or permanent CV storage. Do not restore removed product features implicitl
 
 - `backend/app/api/`: policy, analysis creation/status/deletion, owned tasks, health.
 - `backend/app/models/core.py`: BackgroundJob, AnalysisSession, CVMatchAnalysis and non-content request/call accounting models.
-- `backend/app/services/matching/`: Gemini adapter, comparison pipeline, schemas,
+- `backend/app/services/matching/`: Claude and Gemini adapters, comparison pipeline, schemas,
   evidence verification, temporary storage, privacy, cleanup and analysis worker.
 - `backend/app/workers/runner.py`: PostgreSQL claim, lease, heartbeat and retry.
 - `backend/alembic/versions/0001_cv_comparison.py`: initial revision `cv_initial`; `0002_call_limits.py` adds operational tables.
@@ -47,10 +47,12 @@ Never put CV/JD text in URLs, logs or queue payloads. Frontend documents, result
 analysis handles stay in memory: no localStorage, sessionStorage or analytics.
 Never automatically resend an ambiguous POST. Preserve anonymous ownership, cookies,
 CSRF, origin checks, consent, expiry, physical deletion and sanitized error handling.
-No actual Gemini calls without explicit approval. Reserve the shared PostgreSQL call
+No actual LLM calls without explicit approval. Reserve the shared PostgreSQL call
 budget before every external attempt, including retries. Never refund ambiguous calls.
 Request frequency and call budgets are separate; GET/DELETE must remain available. Secrets/model come from server
-GEMINI_API_KEY/GEMINI_MODEL; never expose secrets to VITE_* or logs.
+CLAUDE_API_KEY/CLAUDE_MODEL (default provider: claude), or GEMINI_API_KEY/GEMINI_MODEL
+when LLM_PROVIDER=gemini is explicitly selected. Never automatically fall back between
+providers or expose secrets to VITE_* or logs.
 
 Use exact supporting quotes with Unicode code-point offsets. Repair incorrect offsets
 only for a unique exact quote; accept repeated quotes only at correct original offsets.

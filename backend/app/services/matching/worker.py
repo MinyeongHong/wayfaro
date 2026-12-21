@@ -2,10 +2,10 @@
 import logging
 from sqlalchemy import select
 from app.models.core import AnalysisSession, CVMatchAnalysis
-from .llm import MatchError, GeminiMatchLLM
+from .llm import MatchError
+from .providers import create_match_llm, provider_name, provider_policy
 from .pipeline import run_match
 from app.services.llm_budget import PostgresCallBudget
-from .schemas import POLICY_VERSION
 from .storage import now, remove_analysis
 
 logger = logging.getLogger(__name__)
@@ -13,6 +13,8 @@ logger = logging.getLogger(__name__)
 
 def process_match_task(task_id, token, session_factory, llm=None):
     from app.workers.runner import LeaseLost, check_lease, finish_failure, owned_task, release
+
+    adapter = llm
 
     def read_live(db):
         task = owned_task(db, task_id, token)
@@ -25,8 +27,9 @@ def process_match_task(task_id, token, session_factory, llm=None):
         if analysis.expires_at <= current or owner is None or owner.expires_at <= current:
             remove_analysis(db, analysis, code="ANALYSIS_EXPIRED")
             return None, None
-        # Existing OpenAI consent does not authorize sending documents to Gemini.
-        if analysis.policy_version != POLICY_VERSION:
+        # Never route a document to a provider outside its recorded consent.
+        if (analysis.policy_version != provider_policy()['policy_version']
+                or (adapter is not None and adapter.provider != provider_name())):
             raise MatchError("CONSENT_RENEWAL_REQUIRED")
         return task, analysis
 
@@ -42,7 +45,7 @@ def process_match_task(task_id, token, session_factory, llm=None):
             if analysis is None:
                 return
             cv_text, jd_text = analysis.cv_text, analysis.jd_text
-        adapter = llm or GeminiMatchLLM(
+        adapter = llm or create_match_llm(
             budget=PostgresCallBudget(session_factory), before_request=check_before_call)
         result = run_match(cv_text, jd_text, adapter, before_call=check_before_call)
         with session_factory.begin() as db:
