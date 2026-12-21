@@ -356,7 +356,7 @@ def test_single_pipeline_through_gemini_mock_http(configured):
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         result = run_match(CV, JD, GeminiMatchLLM(client, budget=StubCallBudget()))
     assert len(requests) == 1 and result.provider == "gemini"
-    assert result.prompt_version == "5" and result.schema_version == "2"
+    assert result.prompt_version == "7" and result.schema_version == "2"
     assert result.score is None and result.work_eligibility == "NOT_ASSESSED"
     assert result.assessments[0].cv_evidence[0].quote == build_units(CV, "cv")[0].quote
 

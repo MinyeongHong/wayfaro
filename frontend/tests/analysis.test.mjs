@@ -791,7 +791,7 @@ test('public results accept prompt versions 1, 2 and 3 without changing evidence
     assert.equal(parsed.result.prompt_version, version);
     assert(resultEvidenceMatches({ cv: CV, jd: JD }, parsed.result));
   }
-  for (const version of ['4', '5', 1, 2, 3, null]) {
+  for (const version of ['4', '5', '6', '7', 1, 2, 3, null]) {
     data = view('completed'); data.result.prompt_version = version;
     await assert.rejects(analysisRepository.fetchAnalysis(aid, signal), error => error.kind === 'invalid');
   }
@@ -878,11 +878,11 @@ test('responsibility list preserves German source and has no assessment or impor
 });
 
 
-test('schema 2 preserves v4 reads and accepts v5 with the same strict evidence contract', async t => {
+test('schema 2 preserves v4/v5/v6 reads and accepts v7 with the same strict evidence contract', async t => {
   let data;
   mockFetch(t, () => json(data));
   const signal = new AbortController().signal;
-  for (const version of ['4', '5']) {
+  for (const version of ['4', '5', '6', '7']) {
     data = { ...view('completed'), result: { ...resultV4(), prompt_version: version } };
     const parsed = await analysisRepository.fetchAnalysis(aid, signal);
     assert.equal(parsed.result.prompt_version, version);
@@ -891,11 +891,11 @@ test('schema 2 preserves v4 reads and accepts v5 with the same strict evidence c
     const invalidEvidence = await analysisRepository.fetchAnalysis(aid, signal);
     assert.equal(resultEvidenceMatches({ cv: CV, jd: JD }, invalidEvidence.result), false);
   }
-  for (const version of ['6', 5, null]) {
+  for (const version of ['8', 7, null]) {
     data = { ...view('completed'), result: { ...resultV4(), prompt_version: version } };
     await assert.rejects(analysisRepository.fetchAnalysis(aid, signal), e => e.kind === 'invalid');
   }
-  data = { ...view('completed'), result: { ...resultV4(), prompt_version: '5' } };
+  data = { ...view('completed'), result: { ...resultV4(), prompt_version: '7' } };
   data.result.assessments[0].rationale = 'Unallowed field';
   await assert.rejects(analysisRepository.fetchAnalysis(aid, signal), e => e.kind === 'invalid');
 });

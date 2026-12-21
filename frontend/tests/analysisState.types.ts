@@ -47,12 +47,18 @@ const duty: Responsibility = { id: 'd1', text: 'Support users', jd_evidence: [] 
 const matchedDuty: Responsibility = { ...duty, status: 'MATCHED' };
 // @ts-expect-error 업무에 중요도를 부여하지 않습니다.
 const preferredDuty: Responsibility = { ...duty, importance: 'PREFERRED' };
-// @ts-expect-error 현재 결과는 prompt 4/5와 schema 2를 사용합니다.
+// @ts-expect-error 현재 결과는 prompt 4/5/6/7과 schema 2를 사용합니다.
 const oldSchema: CurrentMatchResult['schema_version'] = '1';
 void [duty, matchedDuty, preferredDuty, oldSchema];
 
-const currentPrompt: CurrentMatchResult['prompt_version'] = '5';
+const currentPrompt: CurrentMatchResult['prompt_version'] = '7';
 const compatiblePrompt: CurrentMatchResult['prompt_version'] = '4';
 // @ts-expect-error 지원하지 않는 미래 prompt version을 허용하지 않습니다.
-const futurePrompt: CurrentMatchResult['prompt_version'] = '6';
+const futurePrompt: CurrentMatchResult['prompt_version'] = '8';
 void [currentPrompt, compatiblePrompt, futurePrompt];
+
+const compatibleV5: CurrentMatchResult['prompt_version'] = '5';
+void compatibleV5;
+
+const compatibleV6: CurrentMatchResult['prompt_version'] = '6';
+void compatibleV6;

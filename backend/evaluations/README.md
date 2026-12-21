@@ -909,12 +909,18 @@ Focused는 10회 호출 중 V407 read timeout, Full은 33회 중 E01 read timeou
 
 ## Current engine version / 현재 실행 버전
 
-The production/evaluation engine now generates Prompt v5 results with the unchanged
-schema 2 structure. Existing v3/v4 datasets and reviewed baselines above are historical
-artifacts, not v5 results. `runner.py` and `model_comparison.py` take metadata from the
-engine's `PROMPT_VERSION`; private comparison pacing and budgets remain unchanged.
-No v5 live evaluation has been performed as part of this update.
+The production/evaluation engine now generates Prompt v7 results with the unchanged
+schema 2 structure. Schema 1 / prompt 1–3 and schema 2 / prompt 4–6 remain readable.
+The supplied v7 prompt is based on v5 with extraction-policy changes only. Evaluation
+metadata already uses the engine's active `PROMPT_VERSION`; pacing and budgets remain
+unchanged. Existing fixtures, expected labels, baselines and reports are preserved.
+The [v6 expectation-policy review](PROMPT_V6_REVIEW.md) is historical, not v7 gold.
+Private v7 live evaluations have been conducted. Their data and reports remain private;
+no validated public v7 baseline or improvement in semantic accuracy has been established.
 
-현재 엔진은 schema 2 구조를 유지한 Prompt v5입니다. 위 v3/v4 baseline·fixture는
-과거 기록으로 보존하며 v5 성능으로 재해석하지 않습니다. 두 평가 실행기는 실제 엔진의
-공통 버전을 기록합니다. 이번 갱신에서 v5 Live 호출은 하지 않았습니다.
+현재 엔진은 schema 2 구조를 유지한 Prompt v7이며 기존 v1~v6 조회를 보존합니다.
+제공된 v7는 v5의 추출 정책만 변경했습니다. 두 평가 실행기는 실제 공통 실행 버전을
+기록합니다. 기존 fixture·기대값·baseline·보고서와 pacing·예산은 그대로 유지합니다.
+[v6 기대값 검토](PROMPT_V6_REVIEW.md)는 과거 기록입니다. Private v7 Live 평가는 수행했으며
+해당 데이터와 보고서는 비공개로 유지합니다. 검증된 공개 v7 baseline이나 의미적 정확성 개선은
+아직 확립되지 않았습니다.

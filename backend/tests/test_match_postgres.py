@@ -330,10 +330,26 @@ def test_v4_responsibility_storage_validation_and_deletion(private_client, sessi
             assert db.get(CVMatchAnalysis, uuid.UUID(created['analysis_id'])).result is None
     else:
         result = view['result']
-        assert result['schema_version'] == '2' and result['prompt_version'] == '5'
+        assert result['schema_version'] == '2' and result['prompt_version'] == '7'
         assert len(result['requirements']) == 8 and len(result['responsibilities']) == 10
         assert 'cv_suggestions' not in result
         assert all('rationale' not in item for item in result['assessments'])
         assert all(set(item) == {'id', 'text', 'jd_evidence'} for item in result['responsibilities'])
     assert private_client.delete(created['status_url'], headers={'X-CSRF-Token': created['csrf_token']}).status_code == 204
     assert private_client.get(created['status_url']).status_code == 404
+
+
+@pytest.mark.parametrize('version', ['4', '5', '6'])
+def test_completed_schema2_result_keeps_old_prompt_version(private_client, sessions, version):
+    from app.services.matching.pipeline import run_match
+    created = create(private_client)
+    saved = run_match(CV, JD, MockLLM()).model_dump(mode='json')
+    saved['prompt_version'] = version
+    with sessions.begin() as db:
+        analysis = db.get(CVMatchAnalysis, uuid.UUID(created['analysis_id']))
+        analysis.result = saved
+        db.get(BackgroundJob, analysis.task_id).status = 'completed'
+    response = private_client.get(created['status_url'])
+    assert response.status_code == 200 and response.json()['result'] == saved
+    with sessions() as db:
+        assert db.get(CVMatchAnalysis, uuid.UUID(created['analysis_id'])).result == saved

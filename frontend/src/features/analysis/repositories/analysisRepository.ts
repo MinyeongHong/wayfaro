@@ -22,7 +22,7 @@ const date = (value: unknown): value is string => string(value) && Number.isFini
 function validResult(value: unknown): value is MatchResult {
   if (!record(value) || value.score !== null || value.work_eligibility !== 'NOT_ASSESSED' || !['gemini', 'openai'].includes(String(value.provider)) || !string(value.model) || !strings(value.limitations)) return false;
   const legacy = value.schema_version === '1' && ['1', '2', '3'].some(version => value.prompt_version === version);
-  const current = value.schema_version === '2' && ['4', '5'].some(version => value.prompt_version === version) && value.provider === 'gemini';
+  const current = value.schema_version === '2' && ['4', '5', '6', '7'].some(version => value.prompt_version === version) && value.provider === 'gemini';
   if (!legacy && !current) return false;
   if (current && !Object.keys(value).every(key => ['schema_version', 'prompt_version', 'requirements', 'responsibilities', 'assessments', 'excluded_eligibility_evidence', 'matched_count', 'unverified_count', 'score', 'work_eligibility', 'limitations', 'provider', 'model'].includes(key))) return false;
   if (current && ('cv_suggestions' in value || !Array.isArray(value.responsibilities) || value.responsibilities.length > 60 || !value.responsibilities.every(item => record(item) && Object.keys(item).every(key => ['id', 'text', 'jd_evidence'].includes(key)) && string(item.id) && !!item.id && string(item.text) && !!item.text && evidenceList(item.jd_evidence) && item.jd_evidence.length > 0 && item.jd_evidence.length <= 5))) return false;

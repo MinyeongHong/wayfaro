@@ -5,7 +5,7 @@ from .llm import MatchError, validation_error_code
 from .schemas import Assessment, MatchingSelection, MatchResult, Requirement, Responsibility
 from .evidence_units import build_units, resolve_ids
 
-PROMPT_VERSION = "5"
+PROMPT_VERSION = "7"
 
 MATCHING_PROMPT = """Compare the CV with the JD using the supplied Evidence Units and return one
 MatchingSelection response.
@@ -40,7 +40,9 @@ Inspect introductory paragraphs, role descriptions, narrative candidate profiles
 closing sections for explicit candidate expectations and actual duties.
 
 Extract independently of CV relevance or whether the candidate can satisfy an item.
-Never omit an unfamiliar, unrelated or unsupported requirement.
+An assessable requirement is one that could in principle be supported by factual CV
+information, even if this CV contains no such evidence. Never omit an unfamiliar,
+unrelated or unsupported assessable requirement.
 
 Requirements:
 - Qualifications, skills, experience, knowledge and capabilities expected of the candidate.
@@ -48,12 +50,22 @@ Requirements:
 - Include narrative expectations as well as bullets. Expressions such as "you can",
   "you have", "we look for someone who" or "you are comfortable doing" can express
   requirements even outside a qualifications section.
-- Include behavioral capabilities when the JD specifies a work-relevant action,
-  ability or way of handling a situation: for example, clarifying ambiguous needs,
-  explaining technical trade-offs or coordinating work across teams.
-- Do not turn abstract values, enthusiasm, employer branding or generic personality
-  praise into assessable requirements unless the surrounding text defines a concrete
-  work-related capability. A value label alone is insufficient.
+- Include behavioral capabilities when the JD specifies a concrete work activity,
+  responsibility or demonstrable capability: for example, clarifying ambiguous needs,
+  explaining technical trade-offs, coordinating work across teams or owning a product
+  lifecycle. Include specific work environments or experience contexts when explicitly
+  required, rather than a candidate's attitude toward those environments.
+- Exclude subjective traits, motivation, enthusiasm, mindset, cultural fit and generic
+  quality or soft-skill claims that cannot be assessed from factual CV evidence, even
+  when listed as must-haves. Examples include "passionate about AI", "proactive problem
+  solver", "excellent communication skills", "thrive in a fast-paced environment" and
+  "write clean, efficient and reusable code" without concrete criteria or practices.
+- When an item mixes subjective wording with an explicit assessable capability or
+  experience, retain only the assessable proposition and its applicable conditions.
+  Do not invent a concrete qualification to replace a subjective statement. Preserve
+  stated level, duration, scope and other qualifiers of assessable competencies.
+  For example, exclude generic communication praise but retain an explicit capability
+  to explain technical decisions to stakeholders.
 - Do not invent a qualification merely because a future duty would benefit from it.
 
 Responsibilities:

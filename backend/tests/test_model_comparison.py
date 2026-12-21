@@ -115,7 +115,7 @@ def test_15_cases_original_engine_shared_budget_private_output(monkeypatch, tmp_
     assert len(files) == 1 and files[0].stat().st_mode & 0o777 == 0o600
     report = json.loads(files[0].read_text())
     assert report['model'] == model
-    assert report['prompt_version'] == PROMPT_VERSION == '5'
+    assert report['prompt_version'] == PROMPT_VERSION == '7'
     assert report['configuration']['prompt_version'] == PROMPT_VERSION
     assert report['synthetic']['configuration']['prompt_version'] == PROMPT_VERSION
     assert report['synthetic']['prompt_versions'] == [PROMPT_VERSION]

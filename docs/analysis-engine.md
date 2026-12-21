@@ -1,6 +1,6 @@
 # Analysis engine / 분석 엔진
 
-## Prompt v5
+## Prompt v7
 
 ```text
 POST /analyses -> PostgreSQL queue -> Worker
@@ -12,7 +12,7 @@ POST /analyses -> PostgreSQL queue -> Worker
      -> strict Pydantic validation
      -> resolve_ids + verify_evidence (source-specific exact quotes/code-point offsets)
      -> coverage/duplicate checks, responsibilities ordered by JD position
-     -> MatchResult: schema 2 / prompt 5
+     -> MatchResult: schema 2 / prompt 7
   -> fenced result persistence -> owned GET -> React tabs
 ```
 
@@ -59,7 +59,7 @@ Python은 원문 단위 생성, ID·출처·개수·원문 일치와 판정 cove
 이 검증만으로 기술적 동등성이나 의미적 충족을 확정하지 않습니다. 의미 검증을 위한 추가
 LLM 호출은 없으며 Offline mock과 Live semantic evaluation을 구분합니다.
 
-신규 결과는 schema 2 / prompt 5이고 제안·확인 질문·rationale을 생성하지 않습니다.
+신규 결과는 schema 2 / prompt 7이고 제안·확인 질문·rationale을 생성하지 않습니다.
 기존 schema 1 / prompt 1–3은 별도 legacy 모델로 그대로 읽으며 원본 JSON을 재작성하지 않습니다.
 UI는 legacy 제안·질문을 숨기고 업무가 추출되지 않았던 결과임을 구분합니다. offset은 검증과
 API에는 남고 화면에서는 숨깁니다. 탭은 로컬 상태이며 Controller·polling 정책은 바꾸지 않습니다.
@@ -101,3 +101,33 @@ career matching에서 제외하며 법적 취업 자격으로 오분류하지 �
 우선 근거로 선택하고 결제/구독·LLM 통합/학습·일반 활용/agentic 개발을 구분합니다.
 Schema 2 필드와 Backend 검증 구조는 유지하고 prompt 4/5를 모두 읽습니다. Evaluation도
 공통 실행 버전을 사용합니다. Migration·추가 호출은 없으며 의미적 개선은 아직 검증하지 않았습니다.
+
+## Prompt v6 update / v6 적용
+
+The supplied v6 prompt is preserved verbatim. It orders extraction, evidence selection
+and assessment inside the same single call, using factual assessability rather than
+subjective traits as its inclusion criterion. Schema 2 reads prompt 4/5/6; schema 1
+reads prompt 1/2/3. No deterministic evidence checks, API fields, queue or budget policies
+changed. The earlier v5 scope section above is historical. Evaluation metadata already
+uses the engine's active `PROMPT_VERSION`. See the [gold-policy review](../backend/evaluations/PROMPT_V6_REVIEW.md).
+No live semantic improvement has been established.
+
+제공된 v6 원문은 수정 없이 보존했습니다. 한 번의 호출에서 추출→근거 선택→판정을 수행하며
+주관적 성향이 아닌 사실적 평가 가능성을 추출 기준으로 사용합니다. schema 2의 prompt 4/5/6과
+schema 1의 prompt 1/2/3을 읽습니다. 기존 Backend 검증·API 필드·큐·예산은 유지합니다.
+위 v5 변경 설명은 과거 기록이며, 실제 평가 정확도 개선을 주장하지 않습니다.
+
+## Prompt v7 update / v7 적용
+
+The supplied v7 text is preserved verbatim. Relative to v5, only the requirement
+extraction section changes; assessment and evidence-selection wording is unchanged.
+Concrete work activities, demonstrable capabilities and explicit experience contexts
+remain eligible, while subjective claims are excluded independently of the supplied CV.
+Schema 1 reads prompts 1–3; schema 2 reads prompts 4–7. Evaluation metadata continues
+using the same active `PROMPT_VERSION`. All preceding v5/v6 policy notes are historical.
+No fixture, gold label, baseline, worker or call-budget policy changed. No live call was made.
+
+제공된 v7 원문을 그대로 유지했습니다. v5와 비교해 추출 섹션 외 문구가 동일하며 구체적인
+업무 활동·입증 가능한 역량·명시적 경험 맥락을 포함하고 주관적 주장을 제외합니다.
+기존 v1~v6 결과 조회와 schema 2를 유지합니다. 위 v5/v6 정책 설명은 과거 기록이며
+기대값·baseline·비동기 처리·예산은 변경하지 않았습니다. 실제 의미 정확성은 검증하지 않았습니다.

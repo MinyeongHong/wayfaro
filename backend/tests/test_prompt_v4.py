@@ -96,7 +96,7 @@ def test_focused_contracts_use_one_call_and_keep_requirement_and_duty_denominato
     llm = MockSelection(value)
     result = run_match(cv, jd, llm)
     assert (
-        llm.calls == 1 and result.prompt_version == "5" and result.schema_version == "2"
+        llm.calls == 1 and result.prompt_version == "7" and result.schema_version == "2"
     )
     assert not hasattr(result, "cv_suggestions")
     assert all(not hasattr(a, "rationale") for a in result.assessments)

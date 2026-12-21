@@ -130,7 +130,7 @@ class LegacyMatchResult(StrictModel):
 
 class MatchResult(StrictModel):
     schema_version: Literal["2"]
-    prompt_version: Literal["4", "5"]
+    prompt_version: Literal["4", "5", "6", "7"]
     requirements: list[Requirement]
     responsibilities: list[Responsibility]
     assessments: list[Assessment]
